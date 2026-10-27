@@ -3913,12 +3913,38 @@ else:
                     pct_hist = float(qf.get("percentual", 0) or 0)
                     cor_hist = cor_percentual_acerto(pct_hist)
                     revs_hist = qf.get("revisoes", [])
-                    st.markdown(
-                        f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_hist};border-radius:7px;margin:6px 0'>"
-                        f"<strong>{html.escape(str(qf.get('tema','Tema')))}</strong> · <span style='color:{cor_hist};font-weight:800'>{pct_hist:.1f}%</span><br>"
-                        f"<small>{html.escape(str(qf.get('area','Geral')))}" + (f" · {html.escape(str(qf.get('subespecialidade')))}" if qf.get('subespecialidade') else "") + f" · {safe_int(qf.get('questoes'))} questões · {safe_int(qf.get('acertos'))} acertos · {safe_int(qf.get('erros'))} erros · Revisões: {', '.join(revs_hist)}</small></div>",
-                        unsafe_allow_html=True
-                    )
+                    id_hist = str(qf.get("id", ""))
+                    hist_col, del_col = st.columns([6, 1.2])
+                    with hist_col:
+                        st.markdown(
+                            f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_hist};border-radius:7px;margin:6px 0'>"
+                            f"<strong>{html.escape(str(qf.get('tema','Tema')))}</strong> · <span style='color:{cor_hist};font-weight:800'>{pct_hist:.1f}%</span><br>"
+                            f"<small>{html.escape(str(qf.get('area','Geral')))}" + (f" · {html.escape(str(qf.get('subespecialidade')))}" if qf.get('subespecialidade') else "") + f" · {safe_int(qf.get('questoes'))} questões · {safe_int(qf.get('acertos'))} acertos · {safe_int(qf.get('erros'))} erros · Revisões: {', '.join(revs_hist)}</small></div>",
+                            unsafe_allow_html=True
+                        )
+                    with del_col:
+                        if id_hist and st.button("🗑️ Excluir", key=f"rf_excluir_questoes_{id_hist}", help="Excluir este registro de questões e remover suas revisões da agenda", use_container_width=True):
+                            st.session_state["rf_confirmar_exclusao_questoes_id"] = id_hist
+                    if st.session_state.get("rf_confirmar_exclusao_questoes_id") == id_hist:
+                        st.warning(f"Excluir o registro de questões de '{qf.get('tema', 'Tema')}'? As revisões vinculadas a este registro também sairão da agenda da Revisão Final.")
+                        conf_col, canc_col = st.columns(2)
+                        with conf_col:
+                            if st.button("Confirmar exclusão", key=f"rf_confirmar_excluir_questoes_{id_hist}", type="primary", use_container_width=True):
+                                try:
+                                    db.collection("revisoes_finais").document(id_hist).delete()
+                                    st.session_state.dados["revisoes_finais"] = [
+                                        reg for reg in st.session_state.dados.get("revisoes_finais", [])
+                                        if str(reg.get("id", "")) != id_hist
+                                    ]
+                                    st.session_state.pop("rf_confirmar_exclusao_questoes_id", None)
+                                    st.toast("Registro excluído; revisões removidas da agenda.", icon="🗑️")
+                                    st.rerun()
+                                except Exception as erro_exclusao_rf:
+                                    st.error(f"Não foi possível excluir o registro: {erro_exclusao_rf}")
+                        with canc_col:
+                            if st.button("Cancelar", key=f"rf_cancelar_excluir_questoes_{id_hist}", use_container_width=True):
+                                st.session_state.pop("rf_confirmar_exclusao_questoes_id", None)
+                                st.rerun()
 
     elif menu == "🗓️ Cronograma IA":
         # =============================================================
