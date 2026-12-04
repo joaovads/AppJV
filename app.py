@@ -183,21 +183,22 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] .stMarkdown {{ margin:0 !important; }}
 [data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.rp6-group) {{ margin:0 !important; height:auto !important; }}
 [data-testid="stSidebar"] [class*="st-key-rp5nav_"],[data-testid="stSidebar"] [class*="st-key-rp5nav_"] [data-testid="stVerticalBlock"] {{ gap:2px !important; }}
+/* Menu: apenas texto. O estilo vale para o botão e para os blocos de texto dentro dele,
+   sem trocar fontes de descendentes (isso quebrava os ícones do Streamlit). */
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) .stButton {{ width:100% !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button {{
-  width:100% !important; display:flex !important; justify-content:flex-start !important; align-items:center !important; gap:10px !important;
+  width:100% !important; display:flex !important; justify-content:flex-start !important; align-items:center !important;
   height:36px !important; min-height:36px !important; padding:0 12px !important; margin:0 !important;
-  border:0 !important; border-radius:8px !important; background:transparent !important; color:var(--rp-muted) !important;
-  box-shadow:none !important; text-align:left !important; font-weight:450 !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button * {{
-  justify-content:flex-start !important; text-align:left !important; margin:0 !important; width:auto !important;
-  color:inherit !important; font-weight:inherit !important; font-family:var(--rp-sans) !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button p {{ font-size:.9rem !important; line-height:1.2 !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button [data-testid="stIconMaterial"],
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button span[class*="Icon"] {{ font-size:18px !important; opacity:.85; flex:none !important; }}
+  border:0 !important; border-radius:8px !important; background:transparent !important; color:var(--rp-muted) !important; box-shadow:none !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button > :is(div,span:not([data-testid="stIconMaterial"])),
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button [data-testid="stMarkdownContainer"] {{
+  display:block !important; width:100% !important; min-width:0 !important; margin:0 !important; text-align:left !important; color:inherit !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button p {{
+  margin:0 !important; font-size:.9rem !important; font-weight:450 !important; line-height:1.2 !important; color:inherit !important;
+  text-align:left !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button:hover {{ background:color-mix(in srgb, var(--rp-ink) 6%, transparent) !important; color:var(--rp-text) !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:color-mix(in srgb, var(--rp-ink) 11%, transparent) !important; color:var(--rp-text) !important; font-weight:600 !important; box-shadow:none !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] [data-testid="stIconMaterial"] {{ opacity:1; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:color-mix(in srgb, var(--rp-ink) 11%, transparent) !important; color:var(--rp-text) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] p {{ font-weight:600 !important; }}
 [data-testid="stSidebar"] .st-key-busca_global {{ margin:2px 0 6px !important; }}
 [data-testid="stSidebar"] .st-key-busca_global :is([data-baseweb="input"],[data-baseweb="base-input"],[data-testid="stTextInputRootElement"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:8px !important; }}
 [data-testid="stSidebar"] .st-key-busca_global input {{ background:transparent !important; font-size:.88rem !important; padding:8px 10px !important; }}
@@ -797,32 +798,85 @@ def excluir_material_nuvem(mat):
     batch.commit()
 
 
-def faixa_revisao(pct):
-    """Intervalo da próxima revisão pela % de acertos (mesmas faixas das cores de desempenho)."""
+DEGRAUS_REVISAO = [1, 3, 7, 15, 30, 60]  # dias
+
+
+def nome_faixa(pct):
     pct = safe_float(pct)
-    if pct > 80: return 7, "R7 · Domínio (>80%)"
-    if pct >= 70: return 3, "R3 · Consolidação (70–80%)"
-    if pct >= 60: return 2, "R2 · Atenção (60–69%)"
-    return 1, "R1 · Recuperação (<60%)"
+    if pct >= 80: return "Domínio"
+    if pct >= 70: return "Consolidação"
+    if pct >= 60: return "Atenção"
+    return "Recuperação"
 
 
-def agendar_revisao_por_acerto(area, tema, pct, data_base, extra=None):
-    """Cria a PRÓXIMA revisão do tema a partir da % de acertos e substitui a pendente anterior
-    do mesmo tema. Não depende de aulas assistidas. Retorna o documento criado."""
+def proximo_degrau(pct, degrau_atual=None):
+    """Escada de revisão. Primeira vez: a % define onde o tema entra.
+    Depois: >=80% sobe um degrau, 70–79% repete, 60–69% desce um, <60% volta ao início."""
+    pct = safe_float(pct)
+    if degrau_atual is None or str(degrau_atual).strip() == "":
+        return 0 if pct < 60 else 1 if pct < 70 else 2 if pct < 80 else 3
+    d = max(0, min(safe_int(degrau_atual), len(DEGRAUS_REVISAO) - 1))
+    if pct >= 80: return min(d + 1, len(DEGRAUS_REVISAO) - 1)
+    if pct >= 70: return d
+    if pct >= 60: return max(d - 1, 0)
+    return 0
+
+
+def faixa_revisao(pct, degrau_atual=None):
+    """Retorna (dias, ciclo, degrau) da próxima revisão."""
+    deg = proximo_degrau(pct, degrau_atual)
+    dias = DEGRAUS_REVISAO[deg]
+    return dias, f"R{dias} · {nome_faixa(pct)} ({safe_float(pct):.0f}%)", deg
+
+
+def _ajustar_data_revisao(base, dias, ocupacao=None):
+    """Aplica as preferências do usuário: reta final (teto de 30 dias e nunca depois da prova)
+    e limite diário (o excedente passa para o próximo dia livre)."""
+    prefs = st.session_state.get("user_settings") or {}
+    prova = parse_data(prefs.get("data_prova")) if prefs.get("data_prova") else None
+    if prova and 0 <= (prova - base).days <= 60:
+        dias = min(dias, 30)
+    data_rev = base + timedelta(days=dias)
+    if prova and base < prova <= data_rev:
+        data_rev = max(base + timedelta(days=1), prova - timedelta(days=1))
+    limite = safe_int(prefs.get("limite_revisoes_dia"))
+    if limite > 0 and ocupacao is not None:
+        for _ in range(21):
+            if ocupacao.get(data_rev, 0) < limite: break
+            data_rev += timedelta(days=1)
+    return data_rev
+
+
+def agendar_revisao_por_acerto(area, tema, pct, data_base, degrau_atual="auto", extra=None, manter_degrau=False):
+    """Cria a PRÓXIMA revisão do tema pela escada de % de acertos e substitui a pendente anterior
+    do mesmo tema. degrau_atual="auto" usa o degrau da revisão pendente do tema (se houver)."""
     tema = str(tema or "").strip()
     if not tema:
         return None
-    dias, ciclo = faixa_revisao(pct)
-    nova_data = parse_data(str(data_base)) + timedelta(days=dias)
     chave_tema = limpar_texto(tema).casefold()
-    batch = db.batch(); ids_del = set()
-    for r_pend in st.session_state.dados.get("revisoes", []):
-        if str(r_pend.get('status', '')).lower() in ('pendente', 'pendentes') and limpar_texto(r_pend.get('tema')).casefold() == chave_tema and r_pend.get('id'):
-            batch.delete(db.collection("revisoes").document(str(r_pend['id']))); ids_del.add(str(r_pend['id']))
+    pendentes_tema = [r for r in st.session_state.dados.get("revisoes", [])
+                      if str(r.get('status', '')).lower() in ('pendente', 'pendentes') and limpar_texto(r.get('tema')).casefold() == chave_tema and r.get('id')]
+    if degrau_atual == "auto":
+        degraus = [r.get("degrau") for r in pendentes_tema if r.get("degrau") is not None]
+        degrau_atual = degraus[-1] if degraus else None
+    dias, ciclo, deg = faixa_revisao(pct, degrau_atual)
+    if manter_degrau and degrau_atual is not None:  # revisão concluída sem questões: repete o intervalo
+        deg = max(0, min(safe_int(degrau_atual), len(DEGRAUS_REVISAO) - 1)); dias = DEGRAUS_REVISAO[deg]
+        ciclo = f"R{dias} · {nome_faixa(pct)} ({safe_float(pct):.0f}%)"
+    ids_del = {str(r['id']) for r in pendentes_tema}
+    ocupacao = {}
+    for r in st.session_state.dados.get("revisoes", []):
+        if str(r.get('status', '')).lower() in ('pendente', 'pendentes') and str(r.get('id')) not in ids_del:
+            d_r = parse_data(r.get('data_agendada')); ocupacao[d_r] = ocupacao.get(d_r, 0) + 1
+    base = parse_data(str(data_base))
+    nova_data = _ajustar_data_revisao(base, dias, ocupacao)
+    batch = db.batch()
+    for rid in ids_del:
+        batch.delete(db.collection("revisoes").document(rid))
     ref = db.collection("revisoes").document()
     nova = {"usuario_id": str(st.session_state.user_id), "area": area, "tema": tema, "ciclo": ciclo,
             "data_agendada": str(nova_data), "status": "Pendente", "percentual": round(safe_float(pct), 1),
-            "cor_percentual": cor_percentual_acerto(pct), "origem": "acertos"}
+            "cor_percentual": cor_percentual_acerto(pct), "origem": "acertos", "degrau": deg, "intervalo": dias}
     if extra: nova.update(extra)
     batch.set(ref, nova); batch.commit()
     nova["id"] = ref.id
@@ -2495,16 +2549,16 @@ else:
             with _rp_box(f"rp5nav_{grupo}"):
                 for interno, rotulo, ic in itens:
                     badge = ""  # a contagem do dia aparece no cabeçalho da página
-                    _rp_btn(st, rotulo + badge, ic, key=f"rp_nav_{interno}", use_container_width=True,
+                    _rp_btn(st, rotulo, None, key=f"rp_nav_{interno}", use_container_width=True,
                             type="primary" if interno == menu else "secondary",
                             on_click=_selecionar_menu, args=(interno,))
         with _rp_box("rp5_footer"):
             st.markdown(f"<div class='rp8-user'>{avatar}<div><b>{html.escape(nome_u)}</b><small>{frase_streak}</small></div></div>", unsafe_allow_html=True)
-            _rp_btn(st, "Configurações", ":material/settings:", key="rp_nav_cfg", use_container_width=True,
+            _rp_btn(st, "Configurações", None, key="rp_nav_cfg", use_container_width=True,
                     type="primary" if menu in ("⚙️ Configurações", "📱 Instalar App") else "secondary", on_click=_selecionar_menu, args=("⚙️ Configurações",))
-            if _rp_btn(st, "Sincronizar dados", ":material/sync:", key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
+            if _rp_btn(st, "Sincronizar dados", None, key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
                 invalidar_cache(); st.rerun()
-            if _rp_btn(st, "Sair", ":material/logout:", key="rp_logout", use_container_width=True):
+            if _rp_btn(st, "Sair", None, key="rp_logout", use_container_width=True):
                 db.collection("usuarios").document(u_id).update({"token_sessao": None})
                 if cookie_controller: cookie_controller.remove('mr_token')
                 st.session_state.clear(); st.rerun()
@@ -4777,7 +4831,7 @@ else:
                 sub_q = col_sub.selectbox("Subespecialidade", SUB_CG, key="q_sub_cg")
                 
             with st.form("q_form", clear_on_submit=True):
-                st.caption("A próxima revisão é marcada pela sua % de acertos: abaixo de 60% em 1 dia (R1), 60–69% em 2 dias (R2), 70–80% em 3 dias (R3) e acima de 80% em 7 dias (R7).")
+                st.caption("Revisões em escada pela % de acertos (1 → 3 → 7 → 15 → 30 → 60 dias). Primeira sessão: <60% revisa em 1 dia, 60–69% em 3, 70–79% em 7, 80%+ em 15. A cada revisão: 80%+ sobe um degrau, 70–79% repete, 60–69% desce um, <60% volta para 1 dia.")
                 c1, c2 = st.columns(2)
                 s = c1.text_input("Subtema (Ex: Insuficiência Cardíaca)")
                 d = c2.date_input("Data", hoje, format="DD/MM/YYYY")
@@ -5787,7 +5841,7 @@ else:
         if antigas_pend:
             with st.container(border=True):
                 st.markdown(f"**{len(antigas_pend)} revisões pendentes seguem o sistema antigo** (criadas por aulas assistidas ou por intervalos anteriores).")
-                st.caption("Reorganizar arquiva essas revisões (nada é apagado) e cria, para cada tema com questões registradas, uma única revisão pela sua última % de acertos: R1 em 1 dia, R2 em 2, R3 em 3, R7 em 7. Datas que já passaram ficam para hoje. Você pode desfazer depois.")
+                st.caption("Reorganizar arquiva essas revisões (nada é apagado) e cria, para cada tema com questões registradas, uma única revisão pela sua última % de acertos: abaixo de 60% em 1 dia, 60–69% em 3, 70–79% em 7 e 80% ou mais em 15. Datas que já passaram ficam para hoje. Você pode desfazer depois.")
                 if st.button("Reorganizar agenda pela % de acertos", type="primary", key="reorg_agenda"):
                     with st.spinner("Reorganizando sua agenda..."):
                         agora_txt = get_agora().strftime("%Y-%m-%d %H:%M:%S")
@@ -5802,11 +5856,11 @@ else:
                             if chave_t in ja_tem: continue
                             ac_, er_ = safe_int(qs.get("acertos")), safe_int(qs.get("erros"))
                             pct_ = ac_ / (ac_ + er_) * 100
-                            dias_, ciclo_ = faixa_revisao(pct_)
+                            dias_, ciclo_, deg_ = faixa_revisao(pct_)
                             data_ = max(parse_data(qs.get("data")) + timedelta(days=dias_), hoje)
                             nova_ = {"usuario_id": u_id, "area": qs.get("area", "Geral"), "tema": qs.get("subtema"), "ciclo": ciclo_,
                                      "data_agendada": str(data_), "status": "Pendente", "percentual": round(pct_, 1),
-                                     "cor_percentual": cor_percentual_acerto(pct_), "origem": "acertos", "criada_na_reorganizacao": True}
+                                     "cor_percentual": cor_percentual_acerto(pct_), "origem": "acertos", "degrau": deg_, "intervalo": dias_, "criada_na_reorganizacao": True}
                             ref_ = db.collection("revisoes").document(); nova_["id"] = ref_.id; novas.append(nova_)
                             ops.append(lambda b, rf=ref_, d=dict(nova_): b.set(rf, {k: v for k, v in d.items() if k != "id"}))
                         _commit_em_lotes(ops)
@@ -5886,7 +5940,7 @@ else:
             
             if "Atuais" in ordem: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'], reverse=True)
             elif "Antigas" in ordem: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'])
-            else: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'])
+            else: lista_pendentes.sort(key=lambda x: (x['data_agendada_obj'], safe_float(x.get('percentual'), 100.0)))
 
             if not lista_pendentes: st.success("🎉 Tudo em dia para os filtros selecionados!")
             
@@ -5931,7 +5985,7 @@ else:
                                         _d = desempenho_por_tema[limpar_texto(r['tema'])]
                                         pct_base = _d['ac'] / (_d['ac'] + _d['er']) * 100 if (_d['ac'] + _d['er']) else None
                                     if pct_base is not None:
-                                        prox = agendar_revisao_por_acerto(r.get('area'), r['tema'], pct_base, hoje)
+                                        prox = agendar_revisao_por_acerto(r.get('area'), r['tema'], pct_base, hoje, degrau_atual=r.get('degrau'), manter_degrau=(q == 0))
                                         st.toast(f"Concluída. {prox['ciclo']}: próxima em {formatar_data_br(prox['data_agendada'])}", icon="✅")
                                     else:
                                         st.toast("Revisão concluída. Informe as questões feitas para planejar a próxima.", icon="✅")
@@ -5986,6 +6040,19 @@ else:
                                 st.rerun()
 
     elif menu == "⚙️ Configurações":
+        with st.form("form_plano_revisoes"):
+            st.markdown("**Planejamento das revisões**")
+            st.caption("Com a data da prova, os intervalos ficam no máximo em 30 dias nos últimos 2 meses e nenhuma revisão cai depois da prova. O limite diário empurra o excedente para o próximo dia livre.")
+            _prova_atual = user_settings.get("data_prova")
+            c_pv1, c_pv2 = st.columns(2)
+            tem_prova = c_pv1.checkbox("Definir data da prova", value=bool(_prova_atual))
+            data_prova_in = c_pv1.date_input("Data da prova", value=parse_data(_prova_atual) if _prova_atual else hoje + timedelta(days=180), format="DD/MM/YYYY")
+            limite_in = c_pv2.number_input("Limite de revisões por dia (0 = sem limite)", min_value=0, max_value=200, value=safe_int(user_settings.get("limite_revisoes_dia")))
+            if st.form_submit_button("Salvar planejamento"):
+                upd_plano = {"data_prova": str(data_prova_in) if tem_prova else None, "limite_revisoes_dia": int(limite_in)}
+                db.collection("usuarios").document(u_id).update(upd_plano)
+                st.session_state.user_settings.update(upd_plano)
+                st.toast("Planejamento salvo.", icon="✅")
         st.button("Instalar como aplicativo no celular ou computador", key="cfg_instalar", on_click=_selecionar_menu, args=("📱 Instalar App",))
         uf = st.file_uploader("Foto de Perfil", type=['jpg', 'png'])
         if uf and st.button("Confirmar Foto", use_container_width=True):
