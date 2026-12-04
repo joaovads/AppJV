@@ -22,6 +22,8 @@ import firebase_admin
 from firebase_admin import credentials, firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 import html
+import unicodedata
+import hmac
 import streamlit.components.v1 as components
 
 # ==========================================
@@ -927,39 +929,127 @@ def aplicar_ui_v3(modo):
     """
     st.markdown(css, unsafe_allow_html=True)
 
-def render_shell(menu, nome, modo):
-    """Cabeçalho 4.0: workspace editorial, sem aparência de template."""
+def aplicar_ui_elite(modo):
+    """Camada premium final: profundidade, tipografia e micro-interações."""
+    dark = modo == "Escuro"
+    glow = "rgba(229,107,79,.16)" if dark else "rgba(201,79,54,.10)"
+    card = "linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))" if dark else "linear-gradient(180deg,#fffdf8,#faf7f1)"
+    sh = "0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.55)" if dark else "0 1px 2px rgba(30,25,20,.05),0 12px 28px -16px rgba(30,25,20,.22)"
+    st.markdown(f"""<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap');
+    .stApp {{background-image:radial-gradient(1200px 500px at 85% -10%,{glow},transparent 60%) !important;background-attachment:fixed !important;}}
+    .rp-topbar-title,h1,h2 {{font-family:Fraunces,Georgia,serif !important;letter-spacing:-.02em !important;}}
+    h3,h4,h5 {{letter-spacing:-.01em !important;font-weight:650 !important;}}
+    [data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stExpander"] details,[data-testid="stForm"] {{
+      background:{card} !important;border:1px solid var(--v4-border,rgba(127,127,127,.2)) !important;border-radius:16px !important;box-shadow:{sh} !important;
+      transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}}
+    [data-testid="stMetric"] {{padding:16px 18px !important;}}
+    [data-testid="stMetric"]:hover {{transform:translateY(-2px);border-color:var(--v4-accent,#e56b4f) !important;}}
+    [data-testid="stMetricValue"] {{font-weight:750 !important;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}}
+    [data-testid="stMetricLabel"] p {{text-transform:uppercase;font-size:.72rem !important;letter-spacing:.08em;opacity:.75;}}
+    .stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button {{border-radius:12px !important;font-weight:600 !important;transition:all .15s ease !important;}}
+    .stButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover {{transform:translateY(-1px);box-shadow:0 6px 18px -8px var(--v4-accent,#e56b4f) !important;}}
+    .stButton>button[kind="primary"],[data-testid="stFormSubmitButton"]>button {{background:linear-gradient(135deg,var(--v4-accent,#e56b4f),var(--v4-accent2,#f08a70)) !important;border:0 !important;color:#fff !important;}}
+    .stTabs [data-baseweb="tab-list"] {{gap:4px;background:rgba(127,127,127,.08);padding:4px;border-radius:12px;}}
+    .stTabs [data-baseweb="tab"] {{border-radius:9px !important;padding:6px 14px !important;}}
+    .stTabs [aria-selected="true"] {{background:var(--v4-surface,#fff) !important;box-shadow:0 2px 8px rgba(0,0,0,.12);}}
+    .stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"] {{display:none !important;}}
+    input,textarea,[data-baseweb="select"]>div {{border-radius:10px !important;}}
+    input:focus,textarea:focus {{box-shadow:0 0 0 3px {glow} !important;}}
+    [data-testid="stSidebar"] .stButton>button {{justify-content:flex-start !important;border-radius:10px !important;}}
+    .rp-acao {{padding:12px 16px;border-radius:12px;border:1px solid var(--v4-border,rgba(127,127,127,.2));background:{card};margin:2px 0;}}
+    ::-webkit-scrollbar {{width:10px;height:10px}} ::-webkit-scrollbar-thumb {{background:rgba(127,127,127,.35);border-radius:10px;border:2px solid transparent;background-clip:padding-box}}
+    @media (max-width:768px) {{.main .block-container {{padding:1rem .8rem 4rem !important;}} [data-testid="stMetric"] {{padding:12px !important;}}}}
+    @media (prefers-reduced-motion:reduce) {{*{{transition:none !important}}}}
+    </style>""", unsafe_allow_html=True)
+
+
+def render_shell(menu, nome, modo, rev_hoje=None, streak=0, on_nav=None):
+    """Cabeçalho 5.0: título, contexto do dia e ações rápidas, padrão apps premium."""
     nomes = {
         "🏠 Dashboard": ("Visão geral", "O que importa agora: ritmo, desempenho e próximas ações."),
         "🗓️ Cronograma IA": ("Plano de estudo", "Organize a semana e avance aula por aula."),
+        "🧠 Revisão Final": ("Revisão final", "Reta final organizada por semana e por área."),
         "⚡ Revisão HIIT": ("Revisão HIIT", "Recupere rapidamente os conteúdos que exigem reforço."),
-        "🎯 Questões": ("Banco de questões", "Registre sessões, acompanhe acertos e encontre seus pontos fracos."),
-        "📚 Registro de Aulas": ("Aulas estudadas", "Histórico do conteúdo visto e do progresso por área."),
+        "🎯 Questões": ("Questões", "Registre sessões, acompanhe acertos e ataque pontos fracos."),
+        "📚 Registro de Aulas": ("Aulas", "Histórico do conteúdo visto e do progresso por área."),
         "📝 Anotações Rápidas": ("Caderno", "Notas de estudo organizadas para consulta rápida."),
         "📅 Agenda de Revisões": ("Agenda", "Revisões previstas, atrasos e histórico."),
-        "✨ AI Tutor & Flashcards": ("Tutor e cartões", "Estudo ativo, perguntas e revisão de cartões."),
-        "📁 Materiais e Simulados": ("Biblioteca", "Materiais, documentos e simulados em um único espaço."),
+        "✨ AI Tutor & Flashcards": ("Tutor e cartões", "Estudo ativo, perguntas e revisão espaçada."),
+        "📁 Materiais e Simulados": ("Biblioteca", "Materiais, documentos e simulados em um só lugar."),
         "🏥 Simulados & OSCE": ("Simulados e OSCE", "Treino de prova objetiva e estações práticas."),
-        "📍 GPS da Aprovação": ("Mapa de desempenho", "Indicadores para acompanhar sua preparação."),
-        "⏱️ Modo Foco": ("Foco", "Blocos de estudo concentrado e histórico de sessões."),
-        "⚙️ Configurações": ("Configurações", "Preferências, conta e comportamento do ambiente."),
-        "📱 Instalar App": ("Aplicativo", "Instale o Residência PRO para acesso rápido."),
+        "📍 GPS da Aprovação": ("GPS da aprovação", "Prontidão, tendência e a rota de hoje."),
+        "⏱️ Modo Foco": ("Modo foco", "Blocos de estudo concentrado e histórico de sessões."),
+        "⚙️ Configurações": ("Configurações", "Preferências, conta e aparência."),
+        "📱 Instalar App": ("Instalar app", "Tenha o Residência PRO na tela inicial."),
         "👑 Admin": ("Administração", "Gestão do ambiente e usuários."),
     }
-    titulo, subtitulo = nomes.get(menu, ("Residência PRO", "Ambiente de preparação para residência médica."))
-    st.markdown(
-        f"""<div class='rp-topbar'>
-            <div>
-                <div class='rp-kicker'>RESIDÊNCIA PRO / {titulo.upper()}</div>
-                <div class='rp-topbar-title'>{titulo}</div>
-                <div class='rp-topbar-sub'>{subtitulo}</div>
-            </div>
-            <div class='rp-status'><span class='rp-dot'></span>{html.escape(str(nome))}</div>
-        </div>""",
-        unsafe_allow_html=True,
-    )
+    titulo, subtitulo = nomes.get(menu, ("Residência PRO", "Preparação para residência médica."))
+    agora = get_agora()
+    dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+    meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+    saud = "Bom dia" if agora.hour < 12 else "Boa tarde" if agora.hour < 18 else "Boa noite"
+    primeiro = html.escape(str(nome or "").split(" ")[0].title())
+    chips = f"<span class='rp5-chip'>📆 {dias[agora.weekday()]}, {agora.day} {meses[agora.month-1]}</span>"
+    if streak: chips += f"<span class='rp5-chip'>🔥 {streak}d</span>"
+    if rev_hoje: chips += f"<span class='rp5-chip rp5-chip-warn'>⏰ {rev_hoje} revisões hoje</span>"
+    kicker = f"{saud}, {primeiro}" if menu == "🏠 Dashboard" else f"Residência PRO  ›  {titulo}"
+    st.markdown(f"""<div class='rp5-top'><div><div class='rp5-kicker'>{kicker}</div>
+        <h1 class='rp5-title'>{titulo}</h1><div class='rp5-sub'>{subtitulo}</div></div>
+        <div class='rp5-chips'>{chips}</div></div>""", unsafe_allow_html=True)
 
 
+def aplicar_ui_shell5(modo):
+    """Estrutura 5.0: sidebar tipo Linear/Notion, header editorial e tab bar mobile."""
+    d = modo == "Escuro"
+    sb = "#0c0f12" if d else "#f1eee8"; tx = "#f3f0e9" if d else "#1d2125"; mu = "#8b949b" if d else "#6f767b"
+    hv = "rgba(255,255,255,.05)" if d else "rgba(0,0,0,.045)"; act = "rgba(229,107,79,.14)" if d else "rgba(201,79,54,.10)"
+    bd = "rgba(255,255,255,.07)" if d else "rgba(0,0,0,.08)"; ac = "#e56b4f" if d else "#c94f36"
+    bar = "rgba(15,18,21,.82)" if d else "rgba(255,253,248,.86)"
+    st.markdown(f"""<style>
+    /* esconde a navegação antiga e ruído do Streamlit */
+    .rp-brand,.rp-nav-caption,.rp-topbar,#MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"] {{display:none !important;}}
+    [data-testid="stSidebar"] {{background:{sb} !important;border-right:1px solid {bd} !important;width:272px !important;}}
+    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{padding:18px 14px 12px !important;}}
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{gap:2px !important;}}
+    .rp5-brand {{display:flex;gap:10px;align-items:center;padding:4px 6px 16px;}}
+    .rp5-brand b {{display:block;font-size:.95rem;color:{tx};letter-spacing:-.01em}} .rp5-brand small {{color:{mu};font-size:.72rem}}
+    .rp5-logo {{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,{ac},#f2a285);box-shadow:0 6px 16px -6px {ac};font-family:Fraunces,Georgia,serif}}
+    .rp5-profile {{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid {bd};border-radius:14px;margin-bottom:10px;background:{hv}}}
+    .rp5-av {{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:{act};color:{ac};font-weight:700;font-size:.85rem;flex:none}}
+    .rp5-pinfo b {{display:block;color:{tx};font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}} .rp5-pinfo small {{color:{mu};font-size:.72rem}}
+    .rp5-group {{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:{mu};padding:14px 10px 4px;}}
+    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button {{
+      justify-content:flex-start !important;text-align:left !important;height:34px !important;min-height:34px !important;padding:0 10px !important;
+      border:0 !important;border-radius:8px !important;background:transparent !important;color:{mu} !important;font-weight:500 !important;font-size:.875rem !important;box-shadow:none !important;transform:none !important;}}
+    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button:hover {{background:{hv} !important;color:{tx} !important;}}
+    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button[kind="primary"] {{background:{act} !important;color:{ac} !important;font-weight:650 !important;box-shadow:inset 2px 0 0 {ac} !important;}}
+    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button p {{font-size:.875rem !important;}}
+    .rp5-spacer {{height:18px;border-bottom:1px solid {bd};margin-bottom:10px}}
+    .st-key-rp5_footer .stButton>button {{height:34px !important;min-height:34px !important;font-size:.8rem !important;background:transparent !important;border:1px solid {bd} !important;color:{mu} !important;box-shadow:none !important}}
+    /* header */
+    .rp5-top {{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:6px 0 18px;margin-bottom:22px;border-bottom:1px solid {bd};}}
+    .rp5-kicker {{font-size:.78rem;color:{mu};font-weight:500;margin-bottom:4px}}
+    .rp5-title {{font-family:Fraunces,Georgia,serif !important;font-size:2.1rem !important;line-height:1.1 !important;margin:0 !important;padding:0 !important;color:{tx} !important;letter-spacing:-.025em !important}}
+    .rp5-sub {{color:{mu};font-size:.92rem;margin-top:6px}}
+    .rp5-chips {{display:flex;gap:8px;flex-wrap:wrap}}
+    .rp5-chip {{font-size:.76rem;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid {bd};background:{hv};color:{tx};white-space:nowrap}}
+    .rp5-chip-warn {{color:{ac};background:{act};border-color:transparent}}
+    .main .block-container,[data-testid="stMainBlockContainer"] {{max-width:1320px !important;padding-top:1.6rem !important}}
+    /* tab bar mobile */
+    .st-key-rp5_tabbar {{display:none !important}}
+    @media (max-width:768px) {{
+      .st-key-rp5_tabbar {{display:block !important;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:999;
+        background:{bar};backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid {bd};border-radius:20px;padding:6px !important;box-shadow:0 12px 40px -12px rgba(0,0,0,.45)}}
+      .st-key-rp5_tabbar [data-testid="stHorizontalBlock"] {{flex-wrap:nowrap !important;gap:4px !important}}
+      .st-key-rp5_tabbar [data-testid="stColumn"],.st-key-rp5_tabbar [data-testid="column"] {{min-width:0 !important;flex:1 1 0 !important;width:auto !important}}
+      .st-key-rp5_tabbar .stButton>button {{flex-direction:column !important;height:50px !important;min-height:50px !important;padding:2px !important;border:0 !important;background:transparent !important;color:{mu} !important;font-size:.66rem !important;gap:0 !important;box-shadow:none !important}}
+      .st-key-rp5_tabbar .stButton>button p {{font-size:.66rem !important}}
+      .st-key-rp5_tabbar .stButton>button[kind="primary"] {{background:{act} !important;color:{ac} !important}}
+      .main .block-container,[data-testid="stMainBlockContainer"] {{padding-bottom:110px !important;padding-left:.8rem !important;padding-right:.8rem !important}}
+      .rp5-title {{font-size:1.6rem !important}} .rp5-top {{margin-bottom:14px;padding-bottom:12px}}
+    }}
+    </style>""", unsafe_allow_html=True)
 
 
 def preservar_posicao_caderno(chave="rp_caderno_scroll"):
@@ -1072,6 +1162,10 @@ def remover_imagem_firestore(colecao, state_key, doc_id, imagens=None, indice=No
             doc_ref, _ = escolhido
             doc_ref.delete()
             restantes_qtd = max(0, len(candidatos) - 1)
+            try:
+                db.collection(colecao).document(str(doc_id)).update({"imagens_qtd": restantes_qtd})
+            except Exception:
+                pass
             for item in st.session_state.dados.get(state_key, []):
                 if str(item.get("id")) == str(doc_id):
                     # Não mantém os base64 restantes na sessão; eles serão buscados
@@ -1108,6 +1202,31 @@ def remover_imagem_firestore(colecao, state_key, doc_id, imagens=None, indice=No
     except Exception as exc:
         st.error(f"Não foi possível remover a imagem: {exc}")
         return False
+
+
+def paste_e_novo(res, chave):
+    """True apenas para uma imagem colada ainda não processada.
+    O componente de colagem devolve a MESMA imagem em todo rerun; sem isso a imagem
+    voltava a ser anexada depois de salvar a nota ou limpar a fila."""
+    img = getattr(res, "image_data", None)
+    if img is None:
+        return False
+    try:
+        h = hashlib.md5(img.tobytes()).hexdigest()
+    except Exception:
+        return True
+    k = f"_paste_ultimo_{chave}"
+    if st.session_state.get(k) == h:
+        return False
+    st.session_state[k] = h
+    return True
+
+
+def safe_float(valor, padrao=0.0):
+    try:
+        return float(str(valor).replace("%", "").replace(",", ".").strip())
+    except Exception:
+        return padrao
 
 
 def remover_imagem_temp(lista_key, indice):
@@ -1194,6 +1313,75 @@ def db_delete(col_name, state_key, doc_id):
             pass
     if state_key in st.session_state.dados:
         st.session_state.dados[state_key] = [i for i in st.session_state.dados[state_key] if str(i.get("id")) != str(doc_id)]
+
+def limpar_revisoes_orfas(col_rev, state_rev, state_q, subtema):
+    """Ao excluir uma sessão de questões, remove as revisões PENDENTES do mesmo tema
+    quando não resta nenhuma outra sessão desse tema. Histórico concluído é preservado."""
+    tema = str(subtema or "").strip()
+    if not tema:
+        return 0
+    if any(str(q.get("subtema", "")).strip() == tema for q in st.session_state.dados.get(state_q, [])):
+        return 0
+    alvo = [r for r in st.session_state.dados.get(state_rev, [])
+            if str(r.get("tema", "")).strip() == tema and str(r.get("status", "")).lower() in ("pendente", "pendentes") and r.get("id")]
+    if not alvo:
+        return 0
+    batch = db.batch()
+    for r in alvo:
+        batch.delete(db.collection(col_rev).document(str(r["id"])))
+    batch.commit()
+    ids = {str(r["id"]) for r in alvo}
+    st.session_state.dados[state_rev] = [r for r in st.session_state.dados.get(state_rev, []) if str(r.get("id")) not in ids]
+    return len(alvo)
+
+
+# Materiais: o disco do Streamlit Cloud é apagado a cada reinício/deploy.
+# O PDF passa a ser guardado também no Firestore, em partes (< 1 MiB por documento).
+MAT_CHUNK = 700_000
+
+def salvar_material_nuvem(mat_id, dados_bytes):
+    b64 = base64.b64encode(dados_bytes).decode("utf-8")
+    partes = [b64[i:i + MAT_CHUNK] for i in range(0, len(b64), MAT_CHUNK)]
+    batch, n = db.batch(), 0
+    for i, parte in enumerate(partes):
+        batch.set(db.collection("materiais_arquivos").document(f"{mat_id}_{i:04d}"), {
+            "material_id": str(mat_id), "usuario_id": str(st.session_state.user_id), "ordem": i, "dados": parte})
+        n += 1
+        if n >= 10:  # mantém cada commit bem abaixo do limite de 10 MiB
+            batch.commit(); batch, n = db.batch(), 0
+    if n:
+        batch.commit()
+    return len(partes)
+
+
+def carregar_material_bytes(mat):
+    caminho = str(mat.get("path", "") or "")
+    if caminho and os.path.exists(caminho):
+        with open(caminho, "rb") as f:
+            return f.read()
+    n = safe_int(mat.get("partes"))
+    if not n or not mat.get("id"):
+        return None
+    refs = [db.collection("materiais_arquivos").document(f"{mat['id']}_{i:04d}") for i in range(n)]
+    pedacos = {}
+    for snap in db.get_all(refs):
+        if snap.exists:
+            d = snap.to_dict() or {}
+            pedacos[safe_int(d.get("ordem"))] = d.get("dados", "")
+    if len(pedacos) != n:
+        return None
+    return base64.b64decode("".join(pedacos[i] for i in range(n)))
+
+
+def excluir_material_nuvem(mat):
+    n = safe_int(mat.get("partes"))
+    if not n or not mat.get("id"):
+        return
+    batch = db.batch()
+    for i in range(n):
+        batch.delete(db.collection("materiais_arquivos").document(f"{mat['id']}_{i:04d}"))
+    batch.commit()
+
 
 def invalidar_cache(colecoes=None):
     try:
@@ -1585,6 +1773,7 @@ def salvar_anotacao_com_imagens(colecao, state_key, data):
     principal = dict(data)
     principal.pop("imagens_b64", None)
     principal.pop("imagem_b64", None)
+    principal["imagens_qtd"] = len(imagens)
     doc_ref = db.collection(colecao).document()
     doc_ref.set(principal)
     doc_id = doc_ref.id
@@ -1666,6 +1855,10 @@ def adicionar_imagem_anotacao(colecao, doc_id, imagem_b64, state_key):
             "imagem_b64": imagem_b64,
             "data_criacao": str(get_agora().date())
         })
+        try:
+            db.collection(colecao).document(str(doc_id)).update({"imagens_qtd": firestore.Increment(1)})
+        except Exception:
+            pass
         for item in st.session_state.dados.get(state_key, []):
             if str(item.get("id")) == str(doc_id):
                 item["imagens_b64"] = []
@@ -1796,7 +1989,33 @@ def extrair_json_seguro(texto):
             return parsed
         except: pass
         
-    # Auto-Reparo: Fechar chaves pendentes caso a Groq API decepe a string por tokens
+    # Reparo por pilha: fecha strings/colchetes/chaves na ORDEM correta. Se ainda
+    # falhar, descarta o último item incompleto e tenta de novo (resposta cortada por tokens).
+    def _fechar_json(txt):
+        pilha, em_str, esc = [], False, False
+        for ch in txt:
+            if em_str:
+                if esc: esc = False
+                elif ch == '\\': esc = True
+                elif ch == '"': em_str = False
+            elif ch == '"': em_str = True
+            elif ch in '{[': pilha.append('}' if ch == '{' else ']')
+            elif ch in '}]' and pilha: pilha.pop()
+        txt = (txt + ('"' if em_str else '')).rstrip()
+        txt = re.sub(r'[,:]\s*$', '', txt)
+        return txt + ''.join(reversed(pilha))
+    tentativa = t
+    for _ in range(40):
+        try:
+            parsed = json.loads(_fechar_json(tentativa))
+            if isinstance(parsed, list): return {"tarefas": parsed, "questoes": parsed}
+            return parsed
+        except Exception:
+            corte = tentativa.rfind(',')
+            if corte <= 0: break
+            tentativa = tentativa[:corte]
+
+    # Auto-Reparo legado (mantido como última tentativa)
     fix = t
     if fix.count('"') % 2 != 0: fix += '"'
     fix = fix.strip()
@@ -1888,8 +2107,35 @@ def renderizar_mensagem_osce(texto):
 def get_agora(): 
     return datetime.now(timezone.utc) - timedelta(hours=3)
 
-def hash_senha(senha): return hashlib.sha256(str.encode(senha)).hexdigest()
-def is_super_admin(nome): return str(nome).lower().strip() in ['joao', 'joão', 'joao victor']
+def hash_senha(senha):
+    sal = os.urandom(16).hex()
+    dk = hashlib.pbkdf2_hmac("sha256", str(senha).encode(), bytes.fromhex(sal), 200_000).hex()
+    return f"pbkdf2${sal}${dk}"
+
+def verificar_senha(senha, armazenado):
+    """Aceita PBKDF2 novo e SHA-256 legado. Retorna (ok, precisa_migrar)."""
+    armazenado = str(armazenado or "")
+    if armazenado.startswith("pbkdf2$"):
+        try:
+            _, sal, dk = armazenado.split("$", 2)
+            calc = hashlib.pbkdf2_hmac("sha256", str(senha).encode(), bytes.fromhex(sal), 200_000).hex()
+            return hmac.compare_digest(calc, dk), False
+        except Exception:
+            return False, False
+    legado = hashlib.sha256(str(senha).encode()).hexdigest()
+    return (bool(armazenado) and hmac.compare_digest(legado, armazenado)), True
+
+def _nome_chave(nome):
+    t = unicodedata.normalize("NFKD", str(nome or "")).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"\s+", " ", t).strip().casefold()
+
+NOMES_ADMIN = {"joao", "joao victor"}
+def is_super_admin(nome):
+    try:
+        ids = [x.strip() for x in str(st.secrets.get("ADMIN_IDS", "")).split(",") if x.strip()]
+        if ids: return str(st.session_state.get("user_id", "")) in ids
+    except Exception: pass
+    return _nome_chave(nome) in NOMES_ADMIN
 
 @lru_cache(maxsize=4096)
 def _parse_data_str_cached(d_str):
@@ -2238,9 +2484,11 @@ def garantir_dados_menu(user_id, menu):
             chave = futuros[futuro]
             try:
                 dados[chave] = futuro.result()
+                carregados.add(chave)
             except Exception:
-                dados[chave] = []
-            carregados.add(chave)
+                # Não marca como carregada: a próxima interação tenta de novo.
+                dados.setdefault(chave, [])
+                st.toast(f"Não foi possível carregar '{chave}'. Tente 'Sincronizar'.", icon="⚠️")
 
 def gerar_calendario_html(aulas_lista, ano, mes):
     modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
@@ -2566,11 +2814,19 @@ if not st.session_state.logado:
     if "temp_theme" not in st.session_state: st.session_state.temp_theme = "Escuro"
     aplicar_css_tema(st.session_state.temp_theme)
     aplicar_ui_premium(st.session_state.temp_theme)
+    aplicar_ui_elite(st.session_state.temp_theme)
     
-    st.title("🏥 Residência PRO ⚡")
+    st.markdown("""<style>
+      .main .block-container,[data-testid="stMainBlockContainer"]{max-width:460px !important;padding-top:7vh !important;margin:0 auto !important}
+      [data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],#MainMenu,footer,[data-testid="stToolbar"]{display:none !important}
+      .rp-login-brand{text-align:center;margin-bottom:22px}
+      .rp-login-logo{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;color:#fff;font:700 1.6rem Fraunces,Georgia,serif;background:linear-gradient(135deg,#e56b4f,#f2a285);box-shadow:0 14px 30px -12px #e56b4f}
+      .rp-login-title{font:600 1.9rem Fraunces,Georgia,serif;letter-spacing:-.02em}
+      .rp-login-sub{opacity:.65;font-size:.9rem;margin-top:4px}
+    </style><div class="rp-login-brand"><div class="rp-login-logo">R</div><div class="rp-login-title">Residência PRO</div><div class="rp-login-sub">Seu workspace de preparação para a residência</div></div>""", unsafe_allow_html=True)
     st.session_state.temp_theme = st.radio("Tema Visual:", ["Escuro", "Claro"], horizontal=True, index=0 if st.session_state.temp_theme == "Escuro" else 1)
     
-    aba_l, aba_c = st.tabs(["🔑 Acesso VIP", "📝 Nova Conta"])
+    aba_l, aba_c = st.tabs(["Entrar", "Criar conta"])
     with aba_l:
         if cookie_controller is None: st.warning("⚠️ Biblioteca 'streamlit-cookies-controller' não detectada.")
         with st.form("login_form"):
@@ -2586,7 +2842,11 @@ if not st.session_state.logado:
                         candidatos_login = db.collection("usuarios").get()
                     for doc in candidatos_login:
                         dados_login = doc.to_dict() or {}
-                        if dados_login.get("senha") == hash_senha(p) or dados_login.get("senha") == hash_senha(p_limpo):
+                        if _nome_chave(dados_login.get("nome")) != _nome_chave(u_limpo): continue
+                        ok_p, migrar = verificar_senha(p, dados_login.get("senha"))
+                        if not ok_p: ok_p, migrar = verificar_senha(p_limpo, dados_login.get("senha"))
+                        if ok_p:
+                            if migrar: db.collection("usuarios").document(doc.id).update({"senha": hash_senha(p_limpo or p)})
                             st.session_state.logado, st.session_state.user_id, st.session_state.user_nome = True, doc.id, dados_login.get('nome', '')
                             logou = True
                             if lembrar and cookie_controller:
@@ -2609,8 +2869,9 @@ if not st.session_state.logado:
                 elif nu_limpo:
                     # Compatibilidade com contas antigas/capitalização diferente.
                     candidatos_cadastro = db.collection("usuarios").get()
-                    existe = any(str(doc.to_dict().get("nome", "")).strip().lower() == nu_limpo.lower() for doc in candidatos_cadastro)
-                if existe: st.error("Usuário já existe.")
+                    existe = any(_nome_chave(doc.to_dict().get("nome", "")) == _nome_chave(nu_limpo) for doc in candidatos_cadastro)
+                if existe or _nome_chave(nu_limpo) in NOMES_ADMIN: st.error("Usuário já existe ou nome indisponível.")
+                elif len(np_limpo) < 6: st.error("A senha precisa ter pelo menos 6 caracteres.")
                 elif not nu_limpo or not np_limpo:
                     st.error("Preencha o usuário e a senha para criar a conta.")
                 else:
@@ -2688,6 +2949,8 @@ else:
     # Camada de desempenho: evita efeitos visuais que causam repaints durante reruns.
     aplicar_css_tema(modo_atual)
     aplicar_ui_v3(modo_atual)
+    aplicar_ui_elite(modo_atual)
+    aplicar_ui_shell5(modo_atual)
     if not st.session_state.get("rp_performance_ready"):
         st.session_state.rp_performance_ready = True
 
@@ -2707,85 +2970,39 @@ else:
     dados_anotacoes_hiit = _dados_cache.get("anotacoes_hiit", [])
     dados_flashcards_hiit = _dados_cache.get("flashcards_hiit", [])
 
-    # BARRA LATERAL — HUB DE NAVEGAÇÃO 2.1
-    with st.sidebar:
-        st.markdown("<div class='rp-brand'><div class='rp-brand-title'>🏥 RESIDÊNCIA PRO</div><div class='rp-brand-sub'>AMBIENTE DE ESTUDO · 4.0</div></div>", unsafe_allow_html=True)
-        if user_settings.get('foto_perfil_b64'):
-            st.markdown(f'<img src="data:image/jpeg;base64,{user_settings["foto_perfil_b64"]}" class="profile-img">', unsafe_allow_html=True)
-        st.markdown(f'<div style="text-align:center;font-weight:850;font-size:.95rem;color:var(--rp-text);margin-bottom:8px">{st.session_state.user_nome}</div>', unsafe_allow_html=True)
-        total_atividade = sum(len(_dados_cache.get(k, [])) for k in ["aulas","revisoes","questoes","flashcards","simulados","focus","materiais","cronogramas","anotacoes"])
-        st.markdown(f'<div style="text-align:center;margin-bottom:12px"><span class="rp-chip">● {total_atividade} registros</span></div>', unsafe_allow_html=True)
-        if st.button("🔄 Sincronizar dados", key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
-            invalidar_cache()
-            st.rerun()
-        if st.button("🚪 Sair da Conta", use_container_width=True):
-            db.collection("usuarios").document(u_id).update({"token_sessao": None})
-            if cookie_controller: cookie_controller.remove('mr_token')
-            st.session_state.clear()
-            st.rerun()
-        st.markdown("---")
+    # ==========================================
+    # SHELL PREMIUM 5.0 — sidebar agrupada, perfil compacto, tab bar mobile
+    # ==========================================
+    def _rp_btn(alvo, label, icone=None, **kw):
+        try: return alvo.button(label, icon=icone, **kw) if icone else alvo.button(label, **kw)
+        except TypeError: return alvo.button(label, **kw)
+    def _rp_box(chave, **kw):
+        try: return st.container(key=chave, **kw)
+        except TypeError: return st.container(**kw)
 
-    # ==========================================
-    # NAVEGAÇÃO 4.0 — workspace de estudo
-    # ==========================================
-    opcoes_internas = [
-        "🏠 Dashboard", "🗓️ Cronograma IA", "🧠 Revisão Final", "⚡ Revisão HIIT", "🎯 Questões",
-        "📚 Registro de Aulas", "📝 Anotações Rápidas", "📅 Agenda de Revisões",
-        "✨ AI Tutor & Flashcards", "📁 Materiais e Simulados", "🏥 Simulados & OSCE",
-        "📍 GPS da Aprovação", "⏱️ Modo Foco", "⚙️ Configurações", "📱 Instalar App"
+    NAV_GRUPOS = [
+        ("Início", [("🏠 Dashboard", "Visão geral", ":material/space_dashboard:"), ("🗓️ Cronograma IA", "Plano de estudo", ":material/calendar_month:"), ("📅 Agenda de Revisões", "Agenda", ":material/event_repeat:")]),
+        ("Praticar", [("🎯 Questões", "Questões", ":material/quiz:"), ("⚡ Revisão HIIT", "Revisão HIIT", ":material/bolt:"), ("🧠 Revisão Final", "Revisão final", ":material/psychology:"), ("🏥 Simulados & OSCE", "Simulados e OSCE", ":material/stethoscope:"), ("✨ AI Tutor & Flashcards", "Tutor e cartões", ":material/auto_awesome:")]),
+        ("Conteúdo", [("📚 Registro de Aulas", "Aulas", ":material/menu_book:"), ("📝 Anotações Rápidas", "Caderno", ":material/edit_note:"), ("📁 Materiais e Simulados", "Biblioteca", ":material/folder_open:")]),
+        ("Desempenho", [("📍 GPS da Aprovação", "GPS da aprovação", ":material/explore:"), ("⏱️ Modo Foco", "Modo foco", ":material/timer:")]),
+        ("Conta", [("⚙️ Configurações", "Configurações", ":material/settings:"), ("📱 Instalar App", "Instalar app", ":material/install_mobile:")]),
     ]
-    rotulos_menu = {
-        "🏠 Dashboard":"Visão geral", "🗓️ Cronograma IA":"Plano de estudo",
-        "🧠 Revisão Final":"Revisão Final", "⚡ Revisão HIIT":"Revisão HIIT", "🎯 Questões":"Banco de questões",
-        "📚 Registro de Aulas":"Aulas estudadas", "📝 Anotações Rápidas":"Caderno de notas",
-        "📅 Agenda de Revisões":"Agenda de revisões", "✨ AI Tutor & Flashcards":"Tutor e cartões",
-        "📁 Materiais e Simulados":"Biblioteca", "🏥 Simulados & OSCE":"Simulados e OSCE",
-        "📍 GPS da Aprovação":"Mapa de desempenho", "⏱️ Modo Foco":"Sessão de foco",
-        "⚙️ Configurações":"Configurações", "📱 Instalar App":"Instalar aplicativo"
-    }
-    mapa_exibicao = {k:v for k,v in rotulos_menu.items()}
-    mapa_interno = {v:k for k,v in mapa_exibicao.items()}
     if is_super_admin(st.session_state.user_nome):
-        mapa_exibicao["👑 Admin"] = "Administração"
-        mapa_interno["Administração"] = "👑 Admin"
-        opcoes_internas.append("👑 Admin")
-    opcoes_visuais = [mapa_exibicao[x] for x in opcoes_internas]
-    estado_antigo = st.session_state.get("menu_navegacao", opcoes_internas[0])
-    destino_pendente = st.session_state.pop("menu_destino_v3", None)
-    if destino_pendente in opcoes_internas:
-        estado_antigo = destino_pendente
-    estado_visual = mapa_exibicao.get(estado_antigo, estado_antigo if estado_antigo in opcoes_visuais else opcoes_visuais[0])
-
-    st.sidebar.markdown("<div class='rp-nav-caption'>ESTUDO</div>", unsafe_allow_html=True)
-
-    # Navegação baseada em estado + callbacks.
-    # O callback altera a aba antes do novo ciclo de renderização, evitando
-    # a antiga sequência menu_clicado -> segundo ajuste de estado -> rerender.
-    if "menu_navegacao" not in st.session_state or st.session_state.get("menu_navegacao") not in opcoes_internas:
-        st.session_state["menu_navegacao"] = opcoes_internas[0]
+        NAV_GRUPOS[-1][1].append(("👑 Admin", "Administração", ":material/admin_panel_settings:"))
+    opcoes_internas = [k for _, itens in NAV_GRUPOS for k, _, _ in itens]
 
     def _selecionar_menu(destino):
         st.session_state["menu_navegacao"] = destino
         st.session_state.pop("menu_destino_v3", None)
 
+    destino_pendente = st.session_state.pop("menu_destino_v3", None)
+    if destino_pendente in opcoes_internas:
+        st.session_state["menu_navegacao"] = destino_pendente
+    if st.session_state.get("menu_navegacao") not in opcoes_internas:
+        st.session_state["menu_navegacao"] = opcoes_internas[0]
     menu = st.session_state["menu_navegacao"]
-    for idx_nav, menu_item_visual in enumerate(opcoes_visuais):
-        menu_item_interno = mapa_interno.get(menu_item_visual, opcoes_internas[0])
-        selecionado = menu_item_interno == menu
-        # O marcador faz parte do texto e não depende de CSS/DOM interno do Streamlit.
-        label_nav = ("✓  " if selecionado else "   ") + menu_item_visual
-        st.sidebar.button(
-            label_nav,
-            key=f"rp_nav_btn_{idx_nav}",
-            use_container_width=True,
-            type="primary" if selecionado else "secondary",
-            on_click=_selecionar_menu,
-            args=(menu_item_interno,),
-        )
 
-    # Carrega apenas as coleções necessárias para a aba já selecionada.
     garantir_dados_menu(u_id, menu)
-
     _dados_cache = st.session_state.get("dados", {})
     dados_aulas = _dados_cache.get("aulas", [])
     mapa_aulas = {str(a.get("id")).strip(): a for a in dados_aulas}
@@ -2801,27 +3018,46 @@ else:
     dados_revisoes_hiit = _dados_cache.get("revisoes_hiit", [])
     dados_anotacoes_hiit = _dados_cache.get("anotacoes_hiit", [])
     dados_flashcards_hiit = _dados_cache.get("flashcards_hiit", [])
+    dados_revisoes_finais = _dados_cache.get("revisoes_finais", [])
 
-    st.sidebar.markdown("<div class='rp-nav-caption'>ATALHOS</div>", unsafe_allow_html=True)
-    q1, q2 = st.sidebar.columns(2)
-    with q1:
-        st.button(
-            "Início",
-            use_container_width=True,
-            key="quick_home_v3",
-            on_click=_selecionar_menu,
-            args=("🏠 Dashboard",),
-        )
-    with q2:
-        st.button(
-            "Questões",
-            use_container_width=True,
-            key="quick_q_v3",
-            on_click=_selecionar_menu,
-            args=("🎯 Questões",),
-        )
+    # Contadores para badges (só usa o que já está em memória; sem leituras extras)
+    rev_hoje = sum(1 for r in dados_revisoes if str(r.get('status', '')).lower() in ['pendente', 'pendentes', ''] and parse_data(r.get('data_agendada')) <= hoje) if "revisoes" in _dados_cache else None
+    dias_ativos = {parse_data(x.get('data')) for x in dados_questoes} | {parse_data(x.get('data_sessao')) for x in dados_focus}
+    streak = 0
+    while (hoje - timedelta(days=streak)) in dias_ativos: streak += 1
 
-    render_shell(menu, st.session_state.user_nome, modo_atual)
+    with st.sidebar:
+        nome_u = str(st.session_state.user_nome or "")
+        iniciais = "".join(p[0] for p in nome_u.split()[:2]).upper() or "R"
+        foto = user_settings.get('foto_perfil_b64')
+        avatar = f'<img src="data:image/jpeg;base64,{foto}" class="rp5-av">' if foto else f'<div class="rp5-av">{html.escape(iniciais)}</div>'
+        st.markdown(f"""<div class='rp5-brand'><span class='rp5-logo'>R</span><div><b>Residência PRO</b><small>Workspace de estudo</small></div></div>
+        <div class='rp5-profile'>{avatar}<div class='rp5-pinfo'><b>{html.escape(nome_u)}</b><small>🔥 {streak} dia(s) seguidos</small></div></div>""", unsafe_allow_html=True)
+        for grupo, itens in NAV_GRUPOS:
+            st.markdown(f"<div class='rp5-group'>{grupo}</div>", unsafe_allow_html=True)
+            with _rp_box(f"rp5nav_{grupo}"):
+                for interno, rotulo, ic in itens:
+                    badge = f"  ·  {rev_hoje}" if interno == "📅 Agenda de Revisões" and rev_hoje else ""
+                    _rp_btn(st, rotulo + badge, ic, key=f"rp_nav_{interno}", use_container_width=True,
+                            type="primary" if interno == menu else "secondary",
+                            on_click=_selecionar_menu, args=(interno,))
+        st.markdown("<div class='rp5-spacer'></div>", unsafe_allow_html=True)
+        with _rp_box("rp5_footer"):
+            f1, f2 = st.columns(2)
+            if _rp_btn(f1, "Sincronizar", ":material/sync:", key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
+                invalidar_cache(); st.rerun()
+            if _rp_btn(f2, "Sair", ":material/logout:", key="rp_logout", use_container_width=True):
+                db.collection("usuarios").document(u_id).update({"token_sessao": None})
+                if cookie_controller: cookie_controller.remove('mr_token')
+                st.session_state.clear(); st.rerun()
+
+    # Tab bar inferior (visível só no celular, como apps nativos)
+    with _rp_box("rp5_tabbar"):
+        tb = st.columns(5)
+        for col, (interno, rot, ic) in zip(tb, [("🏠 Dashboard", "Início", ":material/home:"), ("🎯 Questões", "Questões", ":material/quiz:"), ("📅 Agenda de Revisões", "Agenda", ":material/event_repeat:"), ("✨ AI Tutor & Flashcards", "Tutor", ":material/auto_awesome:"), ("📍 GPS da Aprovação", "GPS", ":material/explore:")]):
+            _rp_btn(col, rot, ic, key=f"rp_tab_{interno}", use_container_width=True, type="primary" if interno == menu else "secondary", on_click=_selecionar_menu, args=(interno,))
+
+    render_shell(menu, st.session_state.user_nome, modo_atual, rev_hoje=rev_hoje, streak=streak, on_nav=_selecionar_menu)
 
     # ==========================================
     # TELAS
@@ -2834,7 +3070,7 @@ else:
                 <div class="rp-dash-title">Seu desempenho</div>
                 <div class="rp-dash-sub">Uma visão objetiva do seu estudo para decidir o próximo passo.</div>
             </div>
-            <div class="rp-dash-date">{hoje.strftime('%A, %d/%m/%Y').capitalize()}</div>
+            <div class="rp-dash-date">{['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'][hoje.weekday()]}, {hoje.strftime('%d/%m/%Y')}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -3247,7 +3483,7 @@ else:
                 st.markdown("**📋 Colar prints**")
                 if paste_image_button is not None:
                     pr_rf = paste_image_button(label="Colar imagem (Ctrl+V)", background_color="#2563eb", hover_background_color="#1d4ed8", key="paste_rf")
-                    if pr_rf.image_data is not None:
+                    if paste_e_novo(pr_rf, "paste_rf"):
                         buf = io.BytesIO(); pr_rf.image_data.save(buf, format="PNG")
                         h = hashlib.md5(buf.getvalue()).hexdigest()
                         fila_rf = st.session_state.setdefault("prints_revisao_final", [])
@@ -3658,7 +3894,7 @@ else:
             cal_m4.metric("Aproveitamento médio", f"{media_mes:.1f}%" if cal_mes_itens else "—")
 
             st.markdown(gerar_calendario_revisoes_html(calendario_rf, st.session_state.rf_cal_ano, st.session_state.rf_cal_mes), unsafe_allow_html=True)
-            st.caption("🔴 <60% · 🟠 60–69% · 🟡 70–79% · 🟢 80–89% · 🔵 ≥90% · ✓ = revisão concluída")
+            st.caption("🔴 <60% (R1) · 🔵 60–69% (R2) · 🟡 70–80% (R3) · 🟢 >80% (R7) — a cor indica a faixa de aproveitamento")
 
             # =========================================================
             # CRONOGRAMA DIÁRIO — REVISÃO FINAL
@@ -3821,7 +4057,7 @@ else:
                     with st.container(border=True):
                         c_ag1, c_ag2 = st.columns([0.76, 0.24])
                         with c_ag1:
-                            st.markdown(f"<h5 style='margin-bottom:2px'><span style='color:{cor_ag}'>⬤</span> {html.escape(f"{rev_ag.get('rotulo_revisao', 'Revisão')} · {rev_ag['tema']}")}</h5>", unsafe_allow_html=True)
+                            st.markdown(f"<h5 style='margin-bottom:2px'><span style='color:{cor_ag}'>⬤</span> {html.escape(str(rev_ag.get('rotulo_revisao', 'Revisão')) + ' · ' + str(rev_ag['tema']))}</h5>", unsafe_allow_html=True)
                             st.caption(f"{situacao_ag} · **{rev_ag['data'].strftime('%d/%m/%Y')}** · Desempenho original: **{rev_ag['percentual']:.1f}%** · {rev_ag['questoes']} questões ({rev_ag['acertos']} acertos / {rev_ag['erros']} erros)")
                         with c_ag2:
                             st.markdown(f"<div style='text-align:right;padding-top:6px'><span style='font-size:.72rem;color:var(--rp-muted)'>APROVEITAMENTO</span><br><strong style='font-size:1.25rem;color:{cor_ag}'>{rev_ag['percentual']:.1f}%</strong></div>", unsafe_allow_html=True)
@@ -3843,7 +4079,7 @@ else:
                     concl_ag.sort(key=lambda x: x["data"], reverse=True)
                     for rev_ag in concl_ag:
                         cor_ag = cor_percentual_acerto(rev_ag["percentual"])
-                        st.markdown(f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_ag};border-radius:7px;margin:6px 0'><strong>✅ {html.escape(f"{rev_ag.get('rotulo_revisao', 'Revisão')} · {rev_ag['tema']}")}</strong> · <span style='color:{cor_ag};font-weight:800'>{rev_ag['percentual']:.1f}%</span><br><small>Revisão de {rev_ag['data'].strftime('%d/%m/%Y')} · {rev_ag['questoes']} questões · {rev_ag['acertos']} acertos · {rev_ag['erros']} erros</small></div>", unsafe_allow_html=True)
+                        st.markdown(f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_ag};border-radius:7px;margin:6px 0'><strong>✅ {html.escape(str(rev_ag.get('rotulo_revisao', 'Revisão')) + ' · ' + str(rev_ag['tema']))}</strong> · <span style='color:{cor_ag};font-weight:800'>{rev_ag['percentual']:.1f}%</span><br><small>Revisão de {rev_ag['data'].strftime('%d/%m/%Y')} · {rev_ag['questoes']} questões · {rev_ag['acertos']} acertos · {rev_ag['erros']} erros</small></div>", unsafe_allow_html=True)
 
         with aba_rf_questoes:
             st.markdown("### 🎯 Desempenho → próximas revisões")
@@ -4138,7 +4374,7 @@ else:
                 st.markdown("**📋 Colar prints**")
                 if paste_image_button is not None:
                     pr=paste_image_button(label="Colar imagem (Ctrl+V)",background_color="#2563eb",hover_background_color="#1d4ed8",key="paste_crono29")
-                    if pr.image_data is not None:
+                    if paste_e_novo(pr, "paste_crono29"):
                         buf=io.BytesIO(); pr.image_data.save(buf,format="PNG"); h=hashlib.md5(buf.getvalue()).hexdigest()
                         fila_prints = st.session_state.setdefault('prints_colados', [])
                         if not any(isinstance(x, dict) and x.get('hash') == h for x in fila_prints):
@@ -4159,7 +4395,10 @@ else:
                     for i,b64 in enumerate(imagens):
                         try:
                             r=chamar_ia(client,modelo=MODELO_VISAO,messages=[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}]}],temperature=.1,max_tokens=480)
-                            tarefas.extend(extrair_json_seguro(r.choices[0].message.content).get('tarefas',[]))
+                            for _t in (extrair_json_seguro(r.choices[0].message.content).get('tarefas', []) or []):
+                                if isinstance(_t, dict): tarefas.append(_t)
+                                elif isinstance(_t, (list, tuple)) and len(_t) >= 2:
+                                    tarefas.append({"materia": _t[0], "tema": _t[1], "cor": _t[2] if len(_t) > 2 else "amarelo"})
                         except Exception as e: st.warning(f"Imagem {i+1}: {e}")
                         prog.progress((i+1)/max(1,len(imagens)))
                     if tarefas:
@@ -4268,10 +4507,10 @@ else:
                     st.plotly_chart(fig_pie_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
             with col_gh2:
                 todas_questoes_hiit_grafico = [{"area": normalizar_area(q.get('area'), mapa_aulas), "acertos": safe_int(q.get('acertos')), "erros": safe_int(q.get('erros'))} for q in qs_hiit_all] + [{"area": normalizar_area(r.get('area'), mapa_aulas), "acertos": safe_int(r.get('acertos')), "erros": safe_int(r.get('erros'))} for r in revs_hiit_all]
-                df_rh = pd.DataFrame(todas_questoes_hiit_grafico).dropna(subset=['area'])
+                df_rh = pd.DataFrame(todas_questoes_hiit_grafico, columns=['area', 'acertos', 'erros']).dropna(subset=['area'])
                 if not df_rh.empty:
                     df_gh = df_rh.groupby('area')[['acertos', 'erros']].sum().reset_index()
-                    df_gh['Taxa'] = (df_gh['acertos'] / (df_gh['acertos'] + df_gh['erros'])) * 100
+                    df_gh['Taxa'] = np.where((df_gh['acertos'] + df_gh['erros']) > 0, df_gh['acertos'] / (df_gh['acertos'] + df_gh['erros']).replace(0, 1) * 100, 0)
                     df_gh = df_gh.sort_values('Taxa')
                     # A barra mantém a cor da MATÉRIA; o percentual usa exclusivamente a escala de DESEMPENHO.
                     fig_bar_h = go.Figure(go.Bar(
@@ -4517,6 +4756,7 @@ else:
                         if col_btn2h.button("🗑️ Excluir Registro", use_container_width=True, key=f"dl_h_{qh_id_alvo}"):
                             if qh_dados.get('id'):
                                 db_delete("questoes_hiit", "questoes_hiit", qh_id_alvo)
+                                limpar_revisoes_orfas("revisoes_hiit", "revisoes_hiit", "questoes_hiit", qh_dados.get('subtema'))
                                 st.toast("Registro HIIT excluído!", icon="🗑️")
                                 st.rerun()
 
@@ -4640,8 +4880,7 @@ else:
                                     st.toast(f"✅ Concluído! Próxima revisão agendada para {formatar_data_br(nova_data)}", icon="🚀")
                                 else:
                                     st.toast("✅ Sessão Concluída!", icon="🚀")
-                                    
-                                    st.rerun()
+                                st.rerun()
 
         with aba_notas_hiit:
             preservar_posicao_caderno("rp_caderno_scroll_hiit")
@@ -4651,11 +4890,13 @@ else:
             if st.session_state.get('limpar_nova_nota_hiit', False):
                 st.session_state.hiit_nota_imgs_temp = []
                 st.session_state.limpar_nova_nota_hiit = False
+                st.session_state.pop("draft_hiit_txt_key", None)  # editor volta vazio após salvar
+                st.session_state.pop("hiit_input_tema", None)
                 components.html("<script>Object.keys(window.parent.localStorage).forEach(k => { if(k.startsWith('autosave_nota_')) window.parent.localStorage.removeItem(k); });</script>", height=0)
                 st.toast("✅ Anotação salva no Caderno HIIT!", icon="📝")
                 
             total_h_notas = len(dados_anotacoes_hiit)
-            h_com_imagem = sum(1 for n in dados_anotacoes_hiit if n.get('imagens_b64') or n.get('imagem_b64'))
+            h_com_imagem = sum(1 for n in dados_anotacoes_hiit if n.get('imagens_b64') or n.get('imagem_b64') or safe_int(n.get('imagens_qtd')))
             h_areas = len(set(normalizar_area(n.get('area', 'Geral'), mapa_aulas) for n in dados_anotacoes_hiit)) if dados_anotacoes_hiit else 0
             hm1, hm2, hm3 = st.columns(3)
             hm1.metric("⚡ Resumos HIIT", total_h_notas)
@@ -4742,7 +4983,7 @@ else:
                             background_color="#334155", hover_background_color="#475569",
                             key="paste_hiit_nota"
                         )
-                        if res_paste_hiit.image_data is not None:
+                        if paste_e_novo(res_paste_hiit, "paste_hiit_nota"):
                             ib64 = armazenar_imagem_nota_alta_qualidade(res_paste_hiit.image_data)
                             if ib64 and ib64 not in st.session_state.hiit_nota_imgs_temp:
                                 st.session_state.setdefault('hiit_nota_imgs_temp', []).append(ib64)
@@ -4810,14 +5051,14 @@ else:
                     st.markdown(f"<div class='notes-toolbar'><div><div class='notes-toolbar-title'>Biblioteca HIIT</div><div class='notes-toolbar-sub'>Resumos recentes, organizados por área.</div></div><div class='notes-count'>{len(notas_h_exibir)} encontrados</div></div>", unsafe_allow_html=True)
                     notas_h_exibir.sort(key=lambda x: parse_data(x.get('data_criacao')), reverse=True)
                     
-                    blocos_presentes = sorted(list(set([n.get('area', 'Clínica Médica') for n in notas_h_exibir])))
+                    blocos_presentes = sorted(list(set([normalizar_area(n.get('area'), mapa_aulas) for n in notas_h_exibir])))
                     if not notas_h_exibir:
                         st.warning("Nada encontrado.")
                     else:
                         abas_b = st.tabs(blocos_presentes)
                         for i, bl in enumerate(blocos_presentes):
                             with abas_b[i]:
-                                for nh in [x for x in notas_h_exibir if x.get('area') == bl]:
+                                for nh in [x for x in notas_h_exibir if normalizar_area(x.get('area'), mapa_aulas) == bl]:
                                     id_nh = str(nh.get('id', '00'))
                                     with st.expander(f"📝 {limpar_texto(nh.get('subtema'))} - {formatar_data_br(nh.get('data_criacao'))}"):
                                         c_d1, c_d2 = st.columns([0.85, 0.15])
@@ -4831,7 +5072,7 @@ else:
                                         
                                         qtd_img_h = safe_int(nh.get("imagens_qtd", 0))
                                         if st.button(
-                                            f"🖼️ Ver imagens{f" ({qtd_img_h})" if qtd_img_h else ""}",
+                                            "🖼️ Ver imagens" + (f" ({qtd_img_h})" if qtd_img_h else ""),
                                             key=f"ver_img_h_{id_nh}", use_container_width=True
                                             ):
                                             st.session_state["nota_hiit_visualizando"] = id_nh
@@ -4928,7 +5169,7 @@ else:
                                                         hover_background_color="#1d4ed8",
                                                         key=f"paste_edit_h_{id_nh}" 
                                                     )
-                                                    if res_paste_edit.image_data is not None:
+                                                    if paste_e_novo(res_paste_edit, f"paste_edit_h_{id_nh}"):
                                                         img_eb64 = armazenar_imagem_nota_alta_qualidade(res_paste_edit.image_data)
                                                         if img_eb64 and img_eb64 not in imgs_exibir_edit_h:
                                                             if adicionar_imagem_anotacao("anotacoes_hiit", id_nh, img_eb64, "anotacoes_hiit"):
@@ -4944,7 +5185,7 @@ else:
                                                                 except: pass
                                                             if st.button("🗑️ Remover", key=f"rmv_medit_h_{id_nh}_{idx_e}", use_container_width=True):
                                                                 if remover_imagem_firestore("anotacoes_hiit", "anotacoes_hiit", id_nh, imgs_edicao_h, idx_e, img_b64_e):
-                                                                    st.toast("Imagem removida da anotação.", icon="🗑️")
+                                                                    st.toast("Imagem removida da anotação.", icon="🗑️"); st.rerun()
 
                                             st.markdown("#### ✍️ Editar Texto")
                                             
@@ -5050,8 +5291,8 @@ else:
             with st.expander("Gerenciar Flashcards HIIT"):
                 if dados_flashcards_hiit:
                     df_fcs_h = pd.DataFrame(dados_flashcards_hiit)
-                    st.dataframe(df_fcs_h[['area', 'tema', 'frente', 'data_prox_revisao']], use_container_width=True)
-                    del_fc_h = st.selectbox("Selecione para excluir:", [f"{f.get('id')} | {f.get('frente')[:30]}..." for f in dados_flashcards_hiit], key="del_fc_hiit_sel")
+                    st.dataframe(df_fcs_h.reindex(columns=['area', 'tema', 'frente', 'data_prox_revisao']), use_container_width=True)
+                    del_fc_h = st.selectbox("Selecione para excluir:", [f"{f.get('id')} | {str(f.get('frente') or '')[:30]}..." for f in dados_flashcards_hiit], key="del_fc_hiit_sel")
                     if st.button("🗑️ Excluir Flashcard", key="btn_del_fc_h"):
                         db_delete("flashcards_hiit", "flashcards_hiit", del_fc_h.split(" | ")[0])
                         st.toast("Excluído!", icon="🗑️")
@@ -5196,6 +5437,7 @@ else:
                         if col_btn2.button("🗑️ Excluir Registro", use_container_width=True, key=f"dl_{q_id_alvo}"):
                             if q_dados.get('id'):
                                 db_delete("questoes_sessoes", "questoes", q_id_alvo)
+                                limpar_revisoes_orfas("revisoes", "revisoes", "questoes", q_dados.get('subtema'))
                                 st.toast("Registro excluído!", icon="🗑️")
                                 st.rerun()
                             else:
@@ -5204,10 +5446,12 @@ else:
         with aba_erros:
             baterias_erros = [b for b in dados_questoes if safe_int(b.get('erros')) > 0 and b.get('conceito_chave')]
             if baterias_erros:
-                erro_escolhido = st.selectbox("Escolha um conceito que você errou:", reversed([f"{normalizar_area(b.get('area'), mapa_aulas)} - {limpar_texto(b.get('subtema'))}: {b.get('conceito_chave')}" for b in baterias_erros]))
-                conceito_alvo = erro_escolhido.split(": ")[1]
-                area_alvo = erro_escolhido.split(" - ")[0]
-                tema_alvo = erro_escolhido.split(" - ")[1].split(":")[0]
+                _mapa_erros = {f"{normalizar_area(b.get('area'), mapa_aulas)} - {limpar_texto(b.get('subtema'))}: {b.get('conceito_chave')}": b for b in reversed(baterias_erros)}
+                erro_escolhido = st.selectbox("Escolha um conceito que você errou:", list(_mapa_erros.keys()))
+                _b_err = _mapa_erros[erro_escolhido]
+                conceito_alvo = str(_b_err.get('conceito_chave', ''))
+                area_alvo = normalizar_area(_b_err.get('area'), mapa_aulas)
+                tema_alvo = limpar_texto(_b_err.get('subtema'))
 
                 if st.button("🔥 Gerar Questão Inédita via IA", use_container_width=True):
                     client_ia = get_ia_client()
@@ -5357,6 +5601,8 @@ else:
                                 batch.commit()
                             st.toast("✅ Flashcards importados com sucesso!")
                             st.rerun()
+                        else:
+                            st.error("O CSV precisa ter as colunas: Area, Tema, Frente, Verso.")
                     except Exception as e: st.error(f"Erro ao ler o arquivo: {e}")
 
         with aba_feynman:
@@ -5365,12 +5611,17 @@ else:
                 tema_f = st.text_input("Tema para explicar (Voz):")
                 aud_f = st.audio_input("Gravar")
                 if tema_f and aud_f:
-                    with st.spinner("Avaliando..."):
-                        try:
-                            transcription = client_ia.audio.transcriptions.create(file=("audio.wav", aud_f.getvalue()), model="whisper-large-v3")
-                            r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "system", "content": "Avalie rigidamente o aluno."}, {"role": "user", "content": f"Avalie: '{tema_f}'. Transcrição: '{transcription.text}'."}], temperature=0.2, max_tokens=2500)
-                            st.success(r.choices[0].message.content)
-                        except Exception as e: st.error(f"Erro: {e}")
+                    _h_fey = hashlib.md5(aud_f.getvalue() + tema_f.encode()).hexdigest()
+                    if st.session_state.get("feynman_hash") != _h_fey:
+                        with st.spinner("Transcrevendo e avaliando sua explicação..."):
+                            try:
+                                transcription = client_ia.audio.transcriptions.create(file=("audio.wav", aud_f.getvalue()), model="whisper-large-v3")
+                                r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "system", "content": "Avalie rigidamente o aluno."}, {"role": "user", "content": f"Avalie: '{tema_f}'. Transcrição: '{transcription.text}'."}], temperature=0.2, max_tokens=2500)
+                                st.session_state.feynman_resp = r.choices[0].message.content
+                                st.session_state.feynman_hash = _h_fey
+                            except Exception as e: st.error(f"Erro: {e}")
+                    if st.session_state.get("feynman_hash") == _h_fey and st.session_state.get("feynman_resp"):
+                        st.success(st.session_state.feynman_resp)
 
     elif menu == "📚 Registro de Aulas":
         st.header("Biblioteca Pessoal de Conteúdo")
@@ -5401,7 +5652,7 @@ else:
                         st.toast(f"Aula registrada! {removidas_crono} item(ns) removido(s) do cronograma.", icon="📚")
                     else:
                         st.toast("Aula registrada com sucesso!", icon="📚")
-                        st.rerun()
+                    st.rerun()
                     
             with st.expander("🗑️ Excluir Aula do Banco"):
                 opcoes_del_dict = {f"{formatar_data_br(a.get('data_aula'))} - {limpar_texto(a.get('tema'))}": a.get('id') for a in dados_aulas}
@@ -5462,6 +5713,11 @@ else:
         else:
             t_seg = int((st.session_state.foco_fim - get_agora()).total_seconds())
             if t_seg > 0:
+                if hasattr(st, "fragment"):
+                    @st.fragment(run_every=15)
+                    def _vigia_foco():
+                        if int((st.session_state.foco_fim - get_agora()).total_seconds()) <= 0: st.rerun()
+                    _vigia_foco()
                 components.html(f"""<div style="text-align:center;"><h1 id="tmr" style="font-size:80px;color:#2563eb;">--:--</h1></div><script>var d={t_seg}*1000,el=document.getElementById("tmr");function upd(){{if(d<=0){{el.innerHTML="00:00";return;}}var m=Math.floor(d/60000),s=Math.floor((d%60000)/1000);el.innerHTML=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);d-=1000;}}upd();setInterval(upd,1000);</script>""", height=120)
                 if st.button("❌ Cancelar"): st.session_state.foco_iniciado = False; st.rerun()
             else:
@@ -5471,35 +5727,59 @@ else:
                     st.session_state.foco_iniciado = False; st.rerun()
 
     elif menu == "📁 Materiais e Simulados":
-        st.header("Gerenciador de PDFs")
-        arq = st.file_uploader("Upload PDF de Estudo", type=['pdf'])
-        if arq and st.button("Salvar na Nuvem", use_container_width=True):
-            caminho = os.path.join("materiais_estudo", arq.name)
-            with open(caminho, "wb") as f: f.write(arq.getbuffer())
-            db_add("materiais", "materiais", {"usuario_id": u_id, "titulo": arq.name, "path": caminho, "data_upload": str(hoje)})
-            st.toast("Salvo com sucesso!", icon="📄")
-            
-        if dados_materiais: 
-            st.write("---")
-            st.subheader("Meus Arquivos")
-            for mat in dados_materiais:
-                mat_id = str(mat.get('id', '0000'))
-                with st.container(border=True):
-                    col_t, col_d, col_v, col_del = st.columns([4, 1, 1, 1])
-                    col_t.markdown(f"**{mat.get('titulo')}**")
-                    col_d.caption(f"Data: {formatar_data_br(mat.get('data_upload'))}")
-                    
-                    if os.path.exists(mat.get('path', '')):
-                        with open(mat['path'], "rb") as pdf_file:
-                            pdf_bytes = pdf_file.read()
-                            col_v.download_button("📥 Baixar", data=pdf_bytes, file_name=mat.get('titulo'), key=f"dl_{mat_id}")
-                    else:
-                        col_v.warning("Arquivo perdido.")
-                        
-                    if col_del.button("🗑️ Excluir", key=f"del_{mat_id}"):
-                        db_delete("materiais", "materiais", mat_id)
-                        if os.path.exists(mat.get('path', '')): os.remove(mat['path'])
+        arq = st.file_uploader("Enviar PDF de estudo", type=['pdf'])
+        if arq and st.button("Salvar na nuvem", use_container_width=True, type="primary"):
+            dados_pdf = arq.getvalue()
+            if len(dados_pdf) > 25 * 1024 * 1024:
+                st.error("PDF maior que 25 MB. Divida o arquivo antes de enviar.")
+            else:
+                with st.spinner("Enviando para a nuvem..."):
+                    try:
+                        caminho = os.path.join("materiais_estudo", arq.name)
+                        with open(caminho, "wb") as f: f.write(dados_pdf)
+                        ref_mat = db_add("materiais", "materiais", {"usuario_id": u_id, "titulo": arq.name, "path": caminho, "data_upload": str(hoje), "tamanho": len(dados_pdf)})
+                        partes = salvar_material_nuvem(ref_mat.id, dados_pdf)
+                        db_update("materiais", "materiais", ref_mat.id, {"partes": partes})
+                        st.toast("PDF salvo na nuvem!", icon="📄")
                         st.rerun()
+                    except Exception as e:
+                        st.error(f"Não foi possível salvar o PDF: {e}")
+
+        if dados_materiais:
+            st.markdown("#### Meus arquivos")
+            busca_mat = st.text_input("Buscar arquivo", placeholder="Nome do PDF...", key="busca_mat", label_visibility="collapsed")
+            for mat in sorted(dados_materiais, key=lambda m: parse_data(m.get('data_upload')), reverse=True):
+                if busca_mat and busca_mat.casefold() not in str(mat.get('titulo', '')).casefold():
+                    continue
+                mat_id = str(mat.get('id', '0000'))
+                local_ok = os.path.exists(str(mat.get('path', '') or ''))
+                nuvem_ok = safe_int(mat.get('partes')) > 0
+                with st.container(border=True):
+                    col_t, col_v, col_del = st.columns([5, 1.3, 1])
+                    tam = safe_int(mat.get('tamanho'))
+                    col_t.markdown(f"**📄 {html.escape(str(mat.get('titulo', 'PDF')))}**")
+                    col_t.caption(f"Enviado em {formatar_data_br(mat.get('data_upload'))}" + (f" · {tam/1024/1024:.1f} MB" if tam else "") + (" · ☁️ na nuvem" if nuvem_ok else (" · ⚠️ só no servidor (envie de novo para proteger)" if local_ok else "")))
+                    chave_dl = f"mat_bytes_{mat_id}"
+                    if st.session_state.get(chave_dl) is not None:
+                        col_v.download_button("📥 Baixar", data=st.session_state[chave_dl], file_name=str(mat.get('titulo', 'material.pdf')), key=f"dl_{mat_id}", use_container_width=True)
+                    elif local_ok or nuvem_ok:
+                        if col_v.button("Preparar", key=f"prep_{mat_id}", use_container_width=True):
+                            with st.spinner("Buscando arquivo..."):
+                                st.session_state[chave_dl] = carregar_material_bytes(mat)
+                            if st.session_state[chave_dl] is None:
+                                st.session_state.pop(chave_dl, None); st.error("Arquivo indisponível.")
+                            else:
+                                st.rerun()
+                    else:
+                        col_v.caption("Arquivo perdido")
+                    if col_del.button("🗑️", key=f"del_{mat_id}", help="Excluir material", use_container_width=True):
+                        excluir_material_nuvem(mat)
+                        db_delete("materiais", "materiais", mat_id)
+                        if local_ok: os.remove(mat['path'])
+                        st.session_state.pop(chave_dl, None)
+                        st.rerun()
+        else:
+            st.info("Nenhum PDF salvo ainda.")
 
     elif menu == "🏥 Simulados & OSCE":
         st.header("Simulador Interativo")
@@ -5515,7 +5795,7 @@ else:
                     db_add("simulados", "simulados", {"usuario_id": u_id, "instituicao": ins, "ano": an, "data_realizacao": str(dt), "nota_corte": cor, "minha_nota": notl})
                     st.rerun()
             if len(dados_simulados) >= 3:
-                dfs = pd.DataFrame([{"D": parse_data(s.get('data_realizacao')), "N": float(s.get('minha_nota',0)), "C": float(s.get('nota_corte',0))} for s in dados_simulados])
+                dfs = pd.DataFrame([{"D": parse_data(s.get('data_realizacao')), "N": safe_float(s.get('minha_nota', 0)), "C": safe_float(s.get('nota_corte', 0))} for s in dados_simulados]).sort_values("D")
                 dfs['DU'] = pd.to_numeric(pd.to_datetime(dfs['D']))
                 if len(dfs['DU'].unique()) > 1:
                     x_vals = dfs['DU'].values
@@ -5568,6 +5848,7 @@ else:
                     if todas_imagens_b64:
                         st.session_state.prova_ativa = []
                         st.session_state.respostas_usuario = {}
+                        st.session_state.pop("prova_finalizada", None); st.session_state.pop("prova_gravada", None)
                         barra_progresso = st.progress(0)
                         
                         for i in range(len(todas_imagens_b64)):
@@ -5577,7 +5858,7 @@ else:
                             try:
                                 msg_api = [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"}}]}]
                                 resposta = chamar_ia(client_ia, modelo=MODELO_VISAO, messages=msg_api, temperature=0.1, max_tokens=1200)
-                                questoes_lote = extrair_json_seguro(resposta.choices[0].message.content).get("questoes", [])
+                                questoes_lote = [q for q in (extrair_json_seguro(resposta.choices[0].message.content).get("questoes", []) or []) if isinstance(q, dict) and q.get("texto")]
                                 for q in questoes_lote: q['imagem_fonte'] = img_b64
                                 st.session_state.setdefault('prova_ativa', []).extend(questoes_lote)
                             except Exception as e: st.warning(f"Erro na página {i+1}: {e}")
@@ -5594,23 +5875,32 @@ else:
                             with st.expander("🖼️ Ver Imagem"): render_imagem_zoom_seguro(q['imagem_fonte'], chave=f"questao_fonte_{q.get('id','x')}", altura=420)
                         st.write(q.get('texto', ''))
                         opcoes_dict = q.get('opcoes', {})
-                        if opcoes_dict: st.session_state.respostas_usuario[i] = st.radio("Selecione:", options=list(opcoes_dict.keys()), format_func=lambda x: f"{x}) {opcoes_dict.get(x, '')}", key=f"q_radio_{i}", index=None)
+                        if opcoes_dict: st.session_state.respostas_usuario[i] = st.radio("Selecione:", options=list(opcoes_dict.keys()), format_func=lambda x, _o=opcoes_dict: f"{x}) {_o.get(x, '')}", key=f"q_radio_{i}", index=None)
 
-                if st.button("🏁 Finalizar e Ver Gabarito", use_container_width=True):
+                def _letra(v):
+                    m_l = re.search(r"[A-Ea-e]", str(v or ""))
+                    return m_l.group(0).upper() if m_l else ""
+                if st.button("🏁 Finalizar e Ver Gabarito", use_container_width=True, type="primary"):
+                    st.session_state.prova_finalizada = True
+                if st.session_state.get("prova_finalizada"):
                     acertos = 0
                     for idx, questao in enumerate(st.session_state.prova_ativa):
                         resp_user = st.session_state.respostas_usuario.get(idx)
-                        correta = questao.get('correta', '')
+                        correta = _letra(questao.get('correta', ''))
                         st.write("---")
-                        if resp_user == correta and correta != '': st.success(f"Questão {questao.get('num', idx+1)}: ACERTOU! ({resp_user})"); acertos += 1
-                        else: st.error(f"Questão {questao.get('num', idx+1)}: ERROU. (Sua resposta: {resp_user} | Correta: {correta})")
+                        if resp_user and correta and _letra(resp_user) == correta: st.success(f"Questão {questao.get('num', idx+1)}: ACERTOU! ({resp_user})"); acertos += 1
+                        else: st.error(f"Questão {questao.get('num', idx+1)}: ERROU. (Sua resposta: {resp_user or '—'} | Correta: {correta or '—'})")
                         with st.expander("Comentário"): st.write(questao.get('comentario', 'Sem comentário.'))
-                    
-                    nota_final = (acertos / len(st.session_state.prova_ativa)) * 100 if len(st.session_state.prova_ativa) > 0 else 0
-                    st.balloons(); st.metric("Nota Líquida", f"{nota_final:.1f}%")
-                    db_add("simulados", "simulados", {"usuario_id": u_id, "data_realizacao": str(hoje), "minha_nota": nota_final, "instituicao": "Simulado IA", "nota_corte": 0})
-                    
-                if st.button("Limpar Prova Atual"): st.session_state.pop("prova_ativa"); st.session_state.pop("respostas_usuario"); st.rerun()
+                    nota_final = (acertos / len(st.session_state.prova_ativa)) * 100 if st.session_state.prova_ativa else 0
+                    st.metric("Nota líquida", f"{nota_final:.1f}%", f"{acertos}/{len(st.session_state.prova_ativa)} acertos")
+                    if not st.session_state.get("prova_gravada"):
+                        db_add("simulados", "simulados", {"usuario_id": u_id, "data_realizacao": str(hoje), "minha_nota": nota_final, "instituicao": "Simulado IA", "nota_corte": 0})
+                        st.session_state.prova_gravada = True
+                        st.balloons()
+
+                if st.button("Limpar prova atual"):
+                    for _k in ("prova_ativa", "respostas_usuario", "prova_finalizada", "prova_gravada"): st.session_state.pop(_k, None)
+                    st.rerun()
 
         with aba_sim_pdf:
             st.subheader("Gerar Simulado baseado em seus Materiais (PDF)")
@@ -5621,34 +5911,36 @@ else:
                 qtd_q = st.slider("Quantidade de Questões", 5, 100, 10)
                 st.caption("Atenção: PDFs muito extensos podem ser cortados pela IA devido ao limite de leitura.")
                 
-                if st.button("Gerar Simulado Exclusivo", use_container_width=True):
+                if st.button("Gerar Simulado Exclusivo", use_container_width=True, type="primary"):
                     client_ia = get_ia_client()
-                    if client_ia and PyPDF2:
-                        caminho_pdf = next(m['path'] for m in dados_materiais if m['titulo'] == mat_escolhido)
-                        if os.path.exists(caminho_pdf):
+                    if not client_ia or not PyPDF2:
+                        st.error("IA ou leitor de PDF indisponível. Verifique a GROQ_KEY e o PyPDF2.")
+                    else:
+                        mat_sel = next((m for m in dados_materiais if m.get('titulo') == mat_escolhido), None)
+                        pdf_bytes_sim = carregar_material_bytes(mat_sel) if mat_sel else None
+                        if not pdf_bytes_sim:
+                            st.error("Arquivo PDF não encontrado. Envie-o novamente em Biblioteca.")
+                        else:
                             with st.spinner(f"Lendo o material e estruturando {qtd_q} questões..."):
                                 try:
-                                    reader = PyPDF2.PdfReader(caminho_pdf)
-                                    texto_pdf = ""
-                                    for page in reader.pages: texto_pdf += page.extract_text() + "\n"
-                                    texto_pdf = texto_pdf[:20000] # Limite de segurança de tokens da IA
-                                    
-                                    prompt = f"""Baseado no material fornecido, crie um simulado de {qtd_q} questões. Retorne um JSON no formato: {{"questoes": [{{"num": 1, "texto": "...", "opcoes": {{"A": "...", "B": "..."}}, "correta": "A", "comentario": "..."}}]}}
-                                    Material: {texto_pdf}"""
-                                    
-                                    resposta = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt}], temperature=0.2, max_tokens=2500)
-                                    questoes_pdf = extrair_json_seguro(resposta.choices[0].message.content).get("questoes", [])
-                                    
-                                    if questoes_pdf:
-                                        st.session_state.prova_ativa = questoes_pdf
-                                        st.session_state.respostas_usuario = {}
-                                        st.toast("Simulado gerado! Acesse a aba 'Simulado IA'", icon="🎉")
+                                    reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes_sim))
+                                    texto_pdf = "\n".join((page.extract_text() or "") for page in reader.pages)[:20000]
+                                    if not texto_pdf.strip():
+                                        st.error("Este PDF não tem texto selecionável (provavelmente é escaneado).")
                                     else:
-                                        pass # O erro já foi mostrado na função extrair_json_seguro
+                                        prompt = f"""Baseado no material fornecido, crie um simulado de {qtd_q} questões. Retorne um JSON no formato: {{"questoes": [{{"num": 1, "texto": "...", "opcoes": {{"A": "...", "B": "..."}}, "correta": "A", "comentario": "..."}}]}}
+                                    Material: {texto_pdf}"""
+                                        resposta = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt}], temperature=0.2, max_tokens=2500)
+                                        questoes_pdf = [q for q in extrair_json_seguro(resposta.choices[0].message.content).get("questoes", []) if isinstance(q, dict) and q.get("texto")]
+                                        if questoes_pdf:
+                                            st.session_state.prova_ativa = questoes_pdf
+                                            st.session_state.respostas_usuario = {}
+                                            st.session_state.pop("prova_finalizada", None); st.session_state.pop("prova_gravada", None)
+                                            st.success(f"{len(questoes_pdf)} questões geradas! Abra a aba 'Simulado IA' para resolver.")
+                                        else:
+                                            st.warning("A IA não devolveu questões válidas. Tente novamente ou reduza a quantidade.")
                                 except Exception as e:
                                     st.error(f"Erro ao analisar PDF: {e}")
-                        else:
-                            st.error("Arquivo PDF não encontrado no servidor físico.")
 
         with aba_osce:
             client_ia = get_ia_client()
@@ -5696,9 +5988,14 @@ else:
                         
                         entrada_final = texto_medico
                         if audio_medico:
-                            with st.spinner("Transcrevendo..."):
-                                try: entrada_final = client_ia.audio.transcriptions.create(file=("audio.wav", audio_medico.getvalue()), model="whisper-large-v3").text
-                                except Exception as e: st.error(f"Erro no áudio: {e}")
+                            # O áudio gravado continua no widget a cada rerun; sem esta checagem
+                            # ele era transcrito e reenviado ao paciente em laço infinito.
+                            _h_aud = hashlib.md5(audio_medico.getvalue()).hexdigest()
+                            if st.session_state.get("osce_audio_hash") != _h_aud:
+                                st.session_state.osce_audio_hash = _h_aud
+                                with st.spinner("Transcrevendo..."):
+                                    try: entrada_final = client_ia.audio.transcriptions.create(file=("audio.wav", audio_medico.getvalue()), model="whisper-large-v3").text
+                                    except Exception as e: st.error(f"Erro no áudio: {e}")
                         
                         if entrada_final:
                             st.session_state.setdefault('osce_hist', []).append({"role": "user", "content": entrada_final})
@@ -5710,7 +6007,7 @@ else:
                                 st.rerun()
 
                     if getattr(st.session_state, 'osce_finished', False):
-                        st.divider(); st.markdown("### 📋 Avaliação"); st.info(st.session_state.osce_eval)
+                        st.divider(); st.markdown("### 📋 Avaliação"); st.info(st.session_state.get("osce_eval", "Avaliação indisponível. Abra o consultório novamente."))
 
     elif menu == "📝 Anotações Rápidas":
         preservar_posicao_caderno("rp_caderno_scroll_normal")
@@ -5727,7 +6024,7 @@ else:
             components.html("<script>Object.keys(window.parent.localStorage).forEach(k => { if(k.startsWith('autosave_nota_')) window.parent.localStorage.removeItem(k); });</script>", height=0)
             st.toast("✅ Anotação salva com sucesso!", icon="📝")
             
-        notas_com_imagem = sum(1 for n in dados_anotacoes if n.get('imagens_b64') or n.get('imagem_b64'))
+        notas_com_imagem = sum(1 for n in dados_anotacoes if n.get('imagens_b64') or n.get('imagem_b64') or safe_int(n.get('imagens_qtd')))
         areas_notas = len(set(normalizar_area(n.get('area', 'Geral'), mapa_aulas) for n in dados_anotacoes)) if dados_anotacoes else 0
         m1, m2, m3 = st.columns(3)
         m1.metric("📝 Resumos", total_notas)
@@ -5752,7 +6049,7 @@ else:
                             hover_background_color="#1d4ed8",
                             key="paste_nota_nova"
                         )
-                        if res_paste_nota.image_data is not None:
+                        if paste_e_novo(res_paste_nota, "paste_nota_nova"):
                             img_b64 = armazenar_imagem_nota_alta_qualidade(res_paste_nota.image_data)
                             if img_b64 and img_b64 not in st.session_state.nota_imgs_temp:
                                 st.session_state.setdefault('nota_imgs_temp', []).append(img_b64)
@@ -5773,6 +6070,7 @@ else:
                                 if st.button("🗑️ Remover", key=f"rmv_img_nota_{idx}", use_container_width=True):
                                     if remover_imagem_temp("nota_imgs_temp", idx):
                                         st.toast("Imagem removida.", icon="🗑️")
+                                        st.rerun()
 
             st.markdown("<div class='note-form-head'><div class='note-form-title'>✍️ Estruturar o resumo</div><div class='note-form-sub'>Identifique o tema e registre somente o que vale a pena revisar depois.</div></div>", unsafe_allow_html=True)
             
@@ -5780,9 +6078,9 @@ else:
             a = col_a.selectbox("Grande Área", AREAS_MED, key="n_area_nova")
             sub_a = ""
             if a == "Clínica Médica":
-                sub_a = col_a.selectbox("Subespecialidade", SUB_CM, key="n_sub_cm")
+                sub_a = col_s.selectbox("Subespecialidade", SUB_CM, key="n_sub_cm")
             elif a == "Cirurgia Geral":
-                sub_a = col_a.selectbox("Subespecialidade", SUB_CG, key="n_sub_cg")
+                sub_a = col_s.selectbox("Subespecialidade", SUB_CG, key="n_sub_cg")
                 
             with st.form("form_nova_nota", clear_on_submit=True):
                 s = st.text_input("Subtema (Ex: Insuficiência Cardíaca)")
@@ -5866,7 +6164,7 @@ else:
                                     
                                     qtd_img_n = safe_int(nota.get("imagens_qtd", 0))
                                     if st.button(
-                                            f"🖼️ Ver imagens{f" ({qtd_img_n})" if qtd_img_n else ""}",
+                                            "🖼️ Ver imagens" + (f" ({qtd_img_n})" if qtd_img_n else ""),
                                             key=f"ver_img_n_{nota_id}", use_container_width=True
                                         ):
                                             st.session_state["nota_visualizando"] = nota_id
@@ -5914,7 +6212,7 @@ else:
                                                     hover_background_color="#1d4ed8",
                                                     key=f"paste_edit_{nota_id}" 
                                                 )
-                                                if res_paste_edit.image_data is not None:
+                                                if paste_e_novo(res_paste_edit, f"paste_edit_{nota_id}"):
                                                     img_eb64 = armazenar_imagem_nota_alta_qualidade(res_paste_edit.image_data)
                                                     if img_eb64 and img_eb64 not in imgs_exibir_edit_n:
                                                         if adicionar_imagem_anotacao("anotacoes", nota_id, img_eb64, "anotacoes"):
@@ -5930,7 +6228,7 @@ else:
                                                             except: pass
                                                         if st.button("🗑️ Remover", key=f"rmv_medit_{nota_id}_{idx_e}", use_container_width=True):
                                                             if remover_imagem_firestore("anotacoes", "anotacoes", nota_id, imgs_edicao_n, idx_e, img_b64_e):
-                                                                st.toast("Imagem removida da anotação.", icon="🗑️")
+                                                                st.toast("Imagem removida da anotação.", icon="🗑️"); st.rerun()
 
                                         st.markdown("#### ✍️ Editar Texto")
                                         
@@ -5938,9 +6236,9 @@ else:
                                         edit_a = col_ea.selectbox("Grande Área", AREAS_MED, index=AREAS_MED.index(normalizar_area(nota.get('area'), mapa_aulas)) if normalizar_area(nota.get('area'), mapa_aulas) in AREAS_MED else 0, key=f"ea_{nota_id}")
                                         sub_ea = ""
                                         if edit_a == "Clínica Médica":
-                                            sub_ea = col_ea.selectbox("Subespecialidade", SUB_CM, key=f"sub_ea_cm_{nota_id}")
+                                            sub_ea = col_es.selectbox("Subespecialidade", SUB_CM, key=f"sub_ea_cm_{nota_id}")
                                         elif edit_a == "Cirurgia Geral":
-                                            sub_ea = col_ea.selectbox("Subespecialidade", SUB_CG, key=f"sub_ea_cg_{nota_id}")
+                                            sub_ea = col_es.selectbox("Subespecialidade", SUB_CG, key=f"sub_ea_cg_{nota_id}")
                                         
                                         # Limpar a subespecialidade se já vier no texto
                                         s_puro = nota.get('subtema', '')
@@ -5967,11 +6265,78 @@ else:
                                                     st.error("Preencha o subtema e a anotação para salvar.")
 
     elif menu == "📍 GPS da Aprovação":
-        st.header("GPS da Aprovação")
-        alvo = st.selectbox("🎯 Especialidade Foco?", ["Medicina Intensiva", "Clínica Médica", "Anestesiologia", "Cardiologia"])
-        if dados_simulados:
-            notas = [float(s.get('minha_nota', 0)) for s in dados_simulados]
-            st.metric("Sua Média Global", f"{sum(notas)/len(notas):.1f}%")
+        def _f(v):
+            try: return float(str(v).replace('%', '').replace(',', '.'))
+            except Exception: return None
+        alvo = st.selectbox("🎯 Especialidade foco", ["Medicina Intensiva", "Clínica Médica", "Anestesiologia", "Cardiologia", "Cirurgia Geral", "Pediatria", "Ginecologia e Obstetrícia", "Outra"], key="gps_alvo")
+        meta = st.slider("Meta de acerto (%)", 60, 95, 80, key="gps_meta")
+        # --- agregados por área ---
+        por_area = {}
+        for q in dados_questoes:
+            a = normalizar_area(q.get('area'), mapa_aulas); ac, er = safe_int(q.get('acertos')), safe_int(q.get('erros'))
+            d = por_area.setdefault(a, [0, 0, None]); d[0] += ac; d[1] += er
+            dq = parse_data(q.get('data')); d[2] = dq if d[2] is None or dq > d[2] else d[2]
+        tot_ac = sum(v[0] for v in por_area.values()); tot_q = sum(v[0] + v[1] for v in por_area.values())
+        pct_geral = tot_ac / tot_q * 100 if tot_q else 0
+        notas = [n for n in (_f(s.get('minha_nota')) for s in dados_simulados) if n is not None]
+        sete = hoje - timedelta(days=7)
+        q_semana = sum(safe_int(q.get('acertos')) + safe_int(q.get('erros')) for q in dados_questoes if parse_data(q.get('data')) >= sete)
+        min_semana = sum(safe_int(s.get('minutos_foco')) for s in dados_focus if parse_data(s.get('data_sessao')) >= sete)
+        pend = [r for r in dados_revisoes if str(r.get('status', '')).lower() in ['pendente', 'pendentes', '']]
+        atrasadas = [r for r in pend if parse_data(r.get('data_agendada')) < hoje]
+        # Índice de prontidão (0-100): desempenho 50% + simulados 20% + volume 15% + disciplina de revisão 15%
+        f_desemp = min(pct_geral / max(meta, 1), 1) * 50
+        f_sim = (min((sum(notas[-3:]) / len(notas[-3:])) / max(meta, 1), 1) * 20) if notas else 0
+        f_vol = min(q_semana / 300, 1) * 15
+        f_rev = (1 - len(atrasadas) / len(pend)) * 15 if pend else 15
+        prontidao = round(f_desemp + f_sim + f_vol + f_rev)
+        c1, c2, c3, c4, c5 = st.columns(5)
+        c1.metric("Prontidão", f"{prontidao}/100")
+        c2.metric("Acerto global", f"{pct_geral:.1f}%", f"{pct_geral - meta:+.1f} vs meta")
+        c3.metric("Média simulados", f"{sum(notas)/len(notas):.1f}%" if notas else "—", f"{notas[-1] - notas[-2]:+.1f} último" if len(notas) > 1 else None)
+        c4.metric("Questões (7 dias)", q_semana)
+        c5.metric("Revisões atrasadas", len(atrasadas), delta_color="inverse")
+        fig_g = go.Figure(go.Indicator(mode="gauge+number", value=prontidao, number={'suffix': "/100"},
+            gauge={'axis': {'range': [0, 100]}, 'bar': {'color': "#e56b4f"}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
+                   'threshold': {'line': {'color': "#22c55e", 'width': 3}, 'value': 80}}))
+        fig_g.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa")
+        g1, g2 = st.columns([1, 2])
+        with g1:
+            st.plotly_chart(fig_g, use_container_width=True, config={'displayModeBar': False})
+            st.caption(f"Foco: **{alvo}** · {min_semana} min de foco na semana")
+        with g2:
+            if por_area:
+                df_a = pd.DataFrame([{"Área": a, "Acerto": v[0] / (v[0] + v[1]) * 100 if (v[0] + v[1]) else 0, "Questões": v[0] + v[1]} for a, v in por_area.items()]).sort_values("Acerto")
+                fig_a = px.bar(df_a, x="Acerto", y="Área", orientation="h", text=df_a["Acerto"].map(lambda x: f"{x:.0f}%"), hover_data=["Questões"])
+                fig_a.update_traces(marker_color=[cor_percentual_acerto(x) for x in df_a["Acerto"]])
+                fig_a.add_vline(x=meta, line_dash="dash", line_color="#9aa3aa", annotation_text="meta")
+                fig_a.update_layout(height=max(230, 34 * len(df_a)), margin=dict(l=0, r=10, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", coloraxis_showscale=False, font_color="#9aa3aa", xaxis_range=[0, 105])
+                st.plotly_chart(fig_a, use_container_width=True, config={'displayModeBar': False})
+            else:
+                st.info("Registre questões para ver seu mapa por área.")
+        if len(notas) > 1:
+            df_s = pd.DataFrame([{"Data": parse_data(s.get('data_realizacao')), "Nota": _f(s.get('minha_nota'))} for s in dados_simulados if _f(s.get('minha_nota')) is not None]).sort_values("Data")
+            df_s["Tendência"] = df_s["Nota"].rolling(3, min_periods=1).mean()
+            fig_s = px.line(df_s, x="Data", y=["Nota", "Tendência"], markers=True)
+            fig_s.add_hline(y=meta, line_dash="dot", line_color="#22c55e")
+            fig_s.update_layout(height=260, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa", legend_title_text="")
+            st.markdown("##### Evolução nos simulados")
+            st.plotly_chart(fig_s, use_container_width=True, config={'displayModeBar': False})
+        # --- Plano de ação automático ---
+        st.markdown("##### 🧭 Rota recomendada para hoje")
+        acoes = []
+        if atrasadas: acoes.append(("🔴", f"Zerar {len(atrasadas)} revisão(ões) atrasada(s) antes de conteúdo novo.", "📅 Agenda de Revisões"))
+        fracas = sorted([(a, v[0] / (v[0] + v[1]) * 100) for a, v in por_area.items() if v[0] + v[1] >= 10], key=lambda x: x[1])[:3]
+        for a, pc in fracas:
+            if pc < meta: acoes.append(("🟠", f"{a}: {pc:.0f}% de acerto — faça 30 questões e revise o caderno de erros.", "🎯 Questões"))
+        esquecidas = [a for a, v in por_area.items() if v[2] and (hoje - v[2]).days > 14]
+        if esquecidas: acoes.append(("🟡", f"Sem questões há +14 dias: {', '.join(esquecidas[:4])}.", "🎯 Questões"))
+        if q_semana < 300: acoes.append(("🔵", f"Volume semanal em {q_semana}/300 questões — faltam {300 - q_semana}.", "🎯 Questões"))
+        if not acoes: acoes.append(("🟢", "Tudo em dia. Faça um simulado cronometrado para testar resistência.", "🏥 Simulados & OSCE"))
+        for i_ac, (ic, txt, dest) in enumerate(acoes):
+            ca, cb = st.columns([6, 1])
+            ca.markdown(f"<div class='rp-acao'>{ic} {html.escape(txt)}</div>", unsafe_allow_html=True)
+            cb.button("Ir →", key=f"gps_ir_{i_ac}", use_container_width=True, on_click=_selecionar_menu, args=(dest,))
 
     elif menu == "📅 Agenda de Revisões":
         st.header("Organizador Adaptativo de Ciclos")
@@ -6075,12 +6440,15 @@ else:
                         with st.form(f"f_{r['id']}", clear_on_submit=True):
                             col1, col2, col3 = st.columns(3)
                             q = col1.number_input("Questões Feitas", 0)
-                            e = col2.number_input("Erros", 0, max_value=max(q,0))
+                            e = col2.number_input("Erros", 0)
                             f = col3.number_input("Flashcards Lidos", 0)
                             if st.form_submit_button("✅ Marcar Concluída", use_container_width=True):
-                                db_update("revisoes", "revisoes", r['id'], {"status": "Concluída", "questoes_feitas": q, "erros": e, "acertos": q-e, "flashcards_feitas": f, "data_conclusao": get_agora().strftime("%Y-%m-%d %H:%M:%S")})
-                                st.toast("✅ Revisão Concluída!", icon="🚀")
-                                st.rerun()
+                                if e > q:
+                                    st.error("O número de erros não pode ser maior que o de questões feitas.")
+                                else:
+                                    db_update("revisoes", "revisoes", r['id'], {"status": "Concluída", "questoes_feitas": q, "erros": e, "acertos": q-e, "flashcards_feitas": f, "data_conclusao": get_agora().strftime("%Y-%m-%d %H:%M:%S")})
+                                    st.toast("✅ Revisão Concluída!", icon="🚀")
+                                    st.rerun()
 
         with aba_historico:
             conc_docs = [d for d in dados_revisoes if str(d.get('status', '')).lower() in ["concluída", "concluida"]]
@@ -6134,7 +6502,7 @@ else:
         st.header("Controle de Perfil")
         uf = st.file_uploader("Foto de Perfil", type=['jpg', 'png'])
         if uf and st.button("Confirmar Foto", use_container_width=True):
-            b64_img = base64.b64encode(uf.read()).decode("utf-8")
+            b64_img = otimizar_imagem_para_api(uf, max_size=320)  # foto grande estourava o limite de 1 MiB do documento
             db.collection("usuarios").document(u_id).update({"foto_perfil_b64": b64_img})
             st.session_state.user_settings["foto_perfil_b64"] = b64_img
             st.rerun()
@@ -6187,7 +6555,7 @@ else:
         st.caption("Comandos do bot: /hoje, /amanha, /semana (ou /proximas), /atrasadas e /desvincular. Revisões concluídas pelo Telegram aparecem aqui após tocar em “🔄 Sincronizar dados” na barra lateral.")
 
         with st.form("tema_form"):
-            mo = st.radio("Cores do Sistema", ["Escuro", "Claro"], index=0 if user_settings.get("tema_modo") == "Escuro" else 1)
+            mo = st.radio("Cores do Sistema", ["Escuro", "Claro"], index=0 if user_settings.get("tema_modo", "Escuro") == "Escuro" else 1)
             if st.form_submit_button("Aplicar Estilo Global", use_container_width=True):
                 db.collection("usuarios").document(u_id).update({"tema_modo": mo})
                 st.session_state.user_settings["tema_modo"] = mo
@@ -6205,17 +6573,17 @@ else:
             with c1:
                 edit_u = st.selectbox("Alterar Nome:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 nn = st.text_input("Novo Nome")
-                if st.button("✏️ Mudar Nome", use_container_width=True): db.collection("usuarios").document(edit_u.split(" | ")[0]).update({"nome": nn}); invalidar_cache(); st.rerun()
+                if st.button("✏️ Mudar Nome", use_container_width=True) and nn.strip(): db.collection("usuarios").document(edit_u.split(" | ")[0]).update({"nome": nn.strip()}); invalidar_cache(); st.rerun()
             with c2:
                 res_u = st.selectbox("Reset de Senha:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 ns = st.text_input("Nova Senha")
-                if st.button("🔄 Forçar Nova Senha", use_container_width=True): db.collection("usuarios").document(res_u.split(" | ")[0]).update({"senha": hash_senha(ns)}); invalidar_cache(); st.rerun()
+                if st.button("🔄 Forçar Nova Senha", use_container_width=True) and len(ns.strip()) >= 6: db.collection("usuarios").document(res_u.split(" | ")[0]).update({"senha": hash_senha(ns)}); invalidar_cache(); st.rerun()
             with c3:
                 del_u = st.selectbox("Banir:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 if st.button("🚫 Apagar Conta", use_container_width=True):
                     uid = del_u.split(" | ")[0]
                     if uid != u_id:
-                        for col in ["aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "focus_sessoes", "materiais", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit"]:
+                        for col in ["aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "focus_sessoes", "materiais", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "anotacoes_imagens", "anotacoes_imagens_hiit", "materiais_arquivos"]:
                             for doc in db.collection(col).where(filter=FieldFilter("usuario_id", "==", uid)).get(): db.collection(col).document(doc.id).delete()
                         for doc in db.collection("revisoes_finais").where(filter=FieldFilter("usuario_id", "==", uid)).get(): db.collection("revisoes_finais").document(doc.id).delete()
                         try:
@@ -6231,7 +6599,7 @@ else:
             st.subheader("📦 Exportação de Backup em Nuvem")
             if st.button("Baixar Dados (JSON)"):
                 with st.spinner("Coletando tudo..."):
-                    backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit"]}
+                    backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "revisoes_finais", "focus_sessoes", "materiais"]}
                     st.download_button(label="📥 Baixar snapshot_nuvem.json", data=json.dumps(backup_data, default=str, indent=4), file_name="snapshot_nuvem.json", mime="application/json")
         except Exception as e:
             st.error(f"Erro Admin: {e}")
