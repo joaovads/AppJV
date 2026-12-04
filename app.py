@@ -179,17 +179,29 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .rp6-av {{ width:34px; height:34px; border-radius:50%; flex:none; object-fit:cover; display:grid; place-items:center; background:var(--rp-hover); color:var(--rp-text); font:600 .8rem var(--rp-sans); }}
 .rp6-me b {{ display:block; font-size:.88rem; font-weight:600; color:var(--rp-text); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
 .rp6-me small {{ font-size:.76rem; }}
-.rp6-group {{ font:500 .76rem var(--rp-sans); color:var(--rp-muted); padding:16px 10px 5px; }}
-[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button {{
-  justify-content:flex-start !important; height:34px !important; min-height:34px !important; padding:0 10px !important;
-  border:0 !important; border-radius:var(--rp-r-ctl) !important; background:transparent !important; color:var(--rp-muted) !important; box-shadow:none !important; }}
-[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button p {{ font-size:.89rem !important; font-weight:500 !important; color:inherit !important; }}
-[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button:hover {{ background:var(--rp-hover) !important; color:var(--rp-text) !important; }}
-[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button[kind*="rimary"] {{ background:var(--rp-surface) !important; color:var(--rp-text) !important; box-shadow:inset 0 0 0 1px var(--rp-border), inset 3px 0 0 var(--rp-trace) !important; }}
-[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button[kind*="rimary"] p {{ font-weight:600 !important; }}
-.st-key-rp5_footer {{ margin-top:18px; padding-top:12px; border-top:1px solid var(--rp-border); }}
-.st-key-rp5_footer button {{ height:32px !important; min-height:32px !important; background:transparent !important; color:var(--rp-muted) !important; border:1px solid var(--rp-border) !important; }}
-.st-key-rp5_footer button p {{ font-size:.8rem !important; color:inherit !important; }}
+.rp6-group {{ display:block; font:600 .72rem/1 var(--rp-sans); color:var(--rp-muted); letter-spacing:.02em; padding:18px 12px 6px; }}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] .stMarkdown {{ margin:0 !important; }}
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.rp6-group) {{ margin:0 !important; height:auto !important; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"],[data-testid="stSidebar"] [class*="st-key-rp5nav_"] [data-testid="stVerticalBlock"] {{ gap:2px !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) .stButton {{ width:100% !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button {{
+  width:100% !important; display:flex !important; justify-content:flex-start !important; align-items:center !important; gap:10px !important;
+  height:36px !important; min-height:36px !important; padding:0 12px !important; margin:0 !important;
+  border:0 !important; border-radius:8px !important; background:transparent !important; color:var(--rp-muted) !important;
+  box-shadow:none !important; text-align:left !important; font-weight:450 !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button * {{
+  justify-content:flex-start !important; text-align:left !important; margin:0 !important; width:auto !important;
+  color:inherit !important; font-weight:inherit !important; font-family:var(--rp-sans) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button p {{ font-size:.9rem !important; line-height:1.2 !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button span[class*="Icon"] {{ font-size:18px !important; opacity:.85; flex:none !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button:hover {{ background:color-mix(in srgb, var(--rp-ink) 6%, transparent) !important; color:var(--rp-text) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:color-mix(in srgb, var(--rp-ink) 11%, transparent) !important; color:var(--rp-text) !important; font-weight:600 !important; box-shadow:none !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] [data-testid="stIconMaterial"] {{ opacity:1; }}
+[data-testid="stSidebar"] .st-key-busca_global {{ margin:2px 0 6px !important; }}
+[data-testid="stSidebar"] .st-key-busca_global :is([data-baseweb="input"],[data-baseweb="base-input"],[data-testid="stTextInputRootElement"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:8px !important; }}
+[data-testid="stSidebar"] .st-key-busca_global input {{ background:transparent !important; font-size:.88rem !important; padding:8px 10px !important; }}
+.st-key-rp5_footer {{ margin-top:20px !important; padding-top:14px !important; border-top:1px solid var(--rp-border); gap:2px !important; }}
 
 /* ---------- Cabeçalho da página: o traçado é o único gesto expressivo ---------- */
 .rp6-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; padding-bottom:20px; margin-bottom:26px; border-bottom:1px solid var(--rp-border); }}
@@ -231,7 +243,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ background:var(--rp-ink) !important; border-color:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
 .stButton button[kind*="rimary"]:hover,[data-testid="stFormSubmitButton"] button:hover {{ opacity:.9; }}
 button:focus-visible,a:focus-visible {{ outline:none !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
-[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,[data-baseweb="base-input"] {{ background:var(--rp-surface) !important; border-color:var(--rp-border) !important; border-radius:var(--rp-r-ctl) !important; }}
+[data-testid="stTextInputRootElement"],[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,[data-baseweb="base-input"] {{ background:var(--rp-surface) !important; border-color:var(--rp-border) !important; border-radius:var(--rp-r-ctl) !important; }}
 [data-baseweb="input"] > div,[data-baseweb="textarea"] > div {{ background:transparent !important; }}
 [data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within,[data-baseweb="select"] > div:focus-within {{ border-color:var(--rp-muted) !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
 input,textarea,[data-baseweb="select"] span {{ color:var(--rp-text) !important; -webkit-text-fill-color:var(--rp-text) !important; }}
@@ -305,10 +317,6 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 .rp8-user {{ display:flex; align-items:center; gap:10px; padding:4px 6px 10px; }}
 .rp8-user b {{ display:block; font-size:.86rem; font-weight:600; color:var(--rp-text); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
 .rp8-user small {{ font-size:.75rem; }}
-[data-testid="stSidebar"] .st-key-rp5_footer button {{ justify-content:flex-start !important; border:0 !important; height:32px !important; min-height:32px !important; padding:0 10px !important; background:transparent !important; color:var(--rp-muted) !important; }}
-[data-testid="stSidebar"] .st-key-rp5_footer button p {{ font-size:.86rem !important; }}
-[data-testid="stSidebar"] .st-key-rp5_footer button:hover {{ background:var(--rp-hover) !important; color:var(--rp-text) !important; }}
-[data-testid="stSidebar"] .st-key-rp5_footer button[kind*="rimary"] {{ background:var(--rp-surface) !important; color:var(--rp-text) !important; box-shadow:inset 0 0 0 1px var(--rp-border) !important; }}
 /* Controles nativos com a cor do sistema (sem o vermelho padrão do Streamlit) */
 [data-baseweb="radio"] div[class*="Radio"] > div:first-child, [role="radio"][aria-checked="true"] > div:first-child {{ background-color:var(--rp-ink) !important; border-color:var(--rp-ink) !important; }}
 [data-baseweb="checkbox"] [aria-checked="true"], [data-testid="stCheckbox"] input:checked + div {{ background-color:var(--rp-ink) !important; border-color:var(--rp-ink) !important; }}
@@ -787,6 +795,47 @@ def excluir_material_nuvem(mat):
     for i in range(n):
         batch.delete(db.collection("materiais_arquivos").document(f"{mat['id']}_{i:04d}"))
     batch.commit()
+
+
+def faixa_revisao(pct):
+    """Intervalo da próxima revisão pela % de acertos (mesmas faixas das cores de desempenho)."""
+    pct = safe_float(pct)
+    if pct > 80: return 7, "R7 · Domínio (>80%)"
+    if pct >= 70: return 3, "R3 · Consolidação (70–80%)"
+    if pct >= 60: return 2, "R2 · Atenção (60–69%)"
+    return 1, "R1 · Recuperação (<60%)"
+
+
+def agendar_revisao_por_acerto(area, tema, pct, data_base, extra=None):
+    """Cria a PRÓXIMA revisão do tema a partir da % de acertos e substitui a pendente anterior
+    do mesmo tema. Não depende de aulas assistidas. Retorna o documento criado."""
+    tema = str(tema or "").strip()
+    if not tema:
+        return None
+    dias, ciclo = faixa_revisao(pct)
+    nova_data = parse_data(str(data_base)) + timedelta(days=dias)
+    chave_tema = limpar_texto(tema).casefold()
+    batch = db.batch(); ids_del = set()
+    for r_pend in st.session_state.dados.get("revisoes", []):
+        if str(r_pend.get('status', '')).lower() in ('pendente', 'pendentes') and limpar_texto(r_pend.get('tema')).casefold() == chave_tema and r_pend.get('id'):
+            batch.delete(db.collection("revisoes").document(str(r_pend['id']))); ids_del.add(str(r_pend['id']))
+    ref = db.collection("revisoes").document()
+    nova = {"usuario_id": str(st.session_state.user_id), "area": area, "tema": tema, "ciclo": ciclo,
+            "data_agendada": str(nova_data), "status": "Pendente", "percentual": round(safe_float(pct), 1),
+            "cor_percentual": cor_percentual_acerto(pct), "origem": "acertos"}
+    if extra: nova.update(extra)
+    batch.set(ref, nova); batch.commit()
+    nova["id"] = ref.id
+    st.session_state.dados["revisoes"] = [r for r in st.session_state.dados.get("revisoes", []) if str(r.get("id")) not in ids_del] + [nova]
+    return nova
+
+
+def _commit_em_lotes(ops):
+    """Executa operações de escrita em lotes de até 400 (limite do Firestore é 500)."""
+    for i in range(0, len(ops), 400):
+        b = db.batch()
+        for op in ops[i:i + 400]: op(b)
+        b.commit()
 
 
 def invalidar_cache(colecoes=None):
@@ -1852,7 +1901,7 @@ MENU_COLECOES = {
     "🎯 Questões": ["questoes", "revisoes", "aulas"],
     "📚 Registro de Aulas": ["aulas"],
     "📝 Anotações Rápidas": ["anotacoes", "aulas"],
-    "📅 Agenda de Revisões": ["revisoes", "aulas"],
+    "📅 Agenda de Revisões": ["revisoes", "questoes", "aulas"],
     "✨ AI Tutor & Flashcards": ["flashcards", "anotacoes", "flashcards_hiit", "anotacoes_hiit"],
     "📁 Materiais e Simulados": ["materiais", "simulados"],
     "🏥 Simulados & OSCE": ["simulados", "materiais", "questoes"],
@@ -2445,7 +2494,7 @@ else:
             st.markdown(f"<div class='rp6-group'>{grupo}</div>", unsafe_allow_html=True)
             with _rp_box(f"rp5nav_{grupo}"):
                 for interno, rotulo, ic in itens:
-                    badge = f"   {rev_hoje}" if interno == "📅 Agenda de Revisões" and rev_hoje else ""
+                    badge = ""  # a contagem do dia aparece no cabeçalho da página
                     _rp_btn(st, rotulo + badge, ic, key=f"rp_nav_{interno}", use_container_width=True,
                             type="primary" if interno == menu else "secondary",
                             on_click=_selecionar_menu, args=(interno,))
@@ -4728,7 +4777,7 @@ else:
                 sub_q = col_sub.selectbox("Subespecialidade", SUB_CG, key="q_sub_cg")
                 
             with st.form("q_form", clear_on_submit=True):
-                st.info("Ao registrar suas questões, o sistema irá recalcular o seu desempenho e reagendar a sua próxima revisão automaticamente.")
+                st.caption("A próxima revisão é marcada pela sua % de acertos: abaixo de 60% em 1 dia (R1), 60–69% em 2 dias (R2), 70–80% em 3 dias (R3) e acima de 80% em 7 dias (R7).")
                 c1, c2 = st.columns(2)
                 s = c1.text_input("Subtema (Ex: Insuficiência Cardíaca)")
                 d = c2.date_input("Data", hoje, format="DD/MM/YYYY")
@@ -4740,46 +4789,11 @@ else:
                     s_final = f"{sub_q} - {s}" if sub_q and sub_q != "Geral" else s
                     db_add("questoes_sessoes", "questoes", {"usuario_id": u_id, "data": str(d), "area": a, "subtema": s_final, "acertos": acc, "erros": err, "conceito_chave": cc})
                     
-                    # --- NOVO MOTOR DE REPETIÇÃO ESPAÇADA ADAPTATIVA ---
-                    total_q = acc + err
-                    if total_q > 0:
-                        taxa_acerto = acc / total_q
-                        if taxa_acerto < 0.60:
-                            ciclo_nome = "🔴 Crítico (Rever em 1d)"
-                            dias_prox = 1
-                        elif taxa_acerto < 0.80:
-                            ciclo_nome = "🟡 Reforço (Rever em 7d)"
-                            dias_prox = 7
-                        else:
-                            ciclo_nome = "🟢 Domínio (Rever em 15d)"
-                            dias_prox = 15
-                            
-                        nova_data = parse_data(str(d)) + timedelta(days=dias_prox)
-                        
-                        batch = db.batch()
-                        ids_del = set()
-                        for r_pend in st.session_state.dados["revisoes"]:
-                            if str(r_pend.get('status')).lower() in ['pendente', 'pendentes'] and str(r_pend.get('tema')) == s_final:
-                                batch.delete(db.collection("revisoes").document(r_pend['id']))
-                                ids_del.add(r_pend['id'])
-                        
-                        doc_rev = db.collection("revisoes").document()
-                        nova_rev = {
-                            "usuario_id": u_id,
-                            "area": a,
-                            "tema": s_final,
-                            "ciclo": ciclo_nome,
-                            "data_agendada": str(nova_data),
-                            "status": "Pendente"
-                        }
-                        batch.set(doc_rev, nova_rev)
-                        batch.commit()
-                        
-                        st.session_state.dados["revisoes"] = [r for r in st.session_state.dados["revisoes"] if r['id'] not in ids_del]
-                        nova_rev['id'] = doc_rev.id
-                        st.session_state.dados["revisoes"].append(nova_rev)
-                        
-                        st.toast(f"Revisão agendada para {formatar_data_br(nova_data)}!", icon="📅")
+                    # Próxima revisão definida SOMENTE pela % de acertos (R1/R2/R3/R7)
+                    if acc + err > 0:
+                        nova_rev = agendar_revisao_por_acerto(a, s_final, acc / (acc + err) * 100, d)
+                        if nova_rev:
+                            st.toast(f"{nova_rev['ciclo']}: revisão em {formatar_data_br(nova_rev['data_agendada'])}", icon="📅")
                     # -------------------------------------------------------------------
                     
                     st.toast("Questões registradas!", icon="✅")
@@ -4846,6 +4860,8 @@ else:
                         if col_btn1.button("💾 Salvar Alterações", use_container_width=True, key=f"sv_{q_id_alvo}"):
                             if q_dados.get('id'):
                                 db_update("questoes_sessoes", "questoes", q_id_alvo, {"acertos": novo_ac, "erros": novo_er})
+                                if novo_ac + novo_er > 0:
+                                    agendar_revisao_por_acerto(q_dados.get('area'), q_dados.get('subtema'), novo_ac / (novo_ac + novo_er) * 100, q_dados.get('data') or hoje)
                                 st.toast("Registro atualizado com sucesso!", icon="✅")
                                 st.rerun()
                             else:
@@ -5759,13 +5775,60 @@ else:
         futuras = sorted([r for r in todas_pendentes_cru if parse_data(r.get('data_agendada')) > hoje], key=lambda x: parse_data(x.get('data_agendada')))
         prox_data_str = formatar_data_br(futuras[0].get('data_agendada')) if futuras else "Nenhuma agendada"
 
-        st.markdown("### Seu Painel de Missões")
-        col_st1, col_st2 = st.columns(2)
-        with col_st1:
-            st.info(f"**🗓️ Para Hoje:** Você tem **{qtd_hoje}** revisões agendadas.")
-        with col_st2:
-            st.success(f"**⏭️ Próxima Futura:** {prox_data_str}")
-        st.divider()
+        atrasadas_ag = [r for r in todas_pendentes_cru if parse_data(r.get('data_agendada')) < hoje]
+        m_a, m_b, m_c = st.columns(3)
+        m_a.metric("Para hoje", qtd_hoje)
+        m_b.metric("Atrasadas", len(atrasadas_ag))
+        m_c.metric("Próxima", prox_data_str)
+
+        # --- Reorganização: a agenda passa a seguir só a % de acertos ---
+        antigas_pend = [r for r in todas_pendentes_cru if r.get("origem") != "acertos"]
+        substituidas = [r for r in dados_revisoes if str(r.get("status", "")) == "Substituída"]
+        if antigas_pend:
+            with st.container(border=True):
+                st.markdown(f"**{len(antigas_pend)} revisões pendentes seguem o sistema antigo** (criadas por aulas assistidas ou por intervalos anteriores).")
+                st.caption("Reorganizar arquiva essas revisões (nada é apagado) e cria, para cada tema com questões registradas, uma única revisão pela sua última % de acertos: R1 em 1 dia, R2 em 2, R3 em 3, R7 em 7. Datas que já passaram ficam para hoje. Você pode desfazer depois.")
+                if st.button("Reorganizar agenda pela % de acertos", type="primary", key="reorg_agenda"):
+                    with st.spinner("Reorganizando sua agenda..."):
+                        agora_txt = get_agora().strftime("%Y-%m-%d %H:%M:%S")
+                        ops = [lambda b, rid=str(r["id"]): b.update(db.collection("revisoes").document(rid), {"status": "Substituída", "substituida_em": agora_txt}) for r in antigas_pend if r.get("id")]
+                        ultima = {}
+                        for qs in sorted(dados_questoes, key=lambda x: parse_data(x.get("data"))):
+                            if safe_int(qs.get("acertos")) + safe_int(qs.get("erros")) > 0 and limpar_texto(qs.get("subtema")) != "Sem título":
+                                ultima[limpar_texto(qs.get("subtema")).casefold()] = qs
+                        ja_tem = {limpar_texto(r.get("tema")).casefold() for r in todas_pendentes_cru if r.get("origem") == "acertos"}
+                        novas = []
+                        for chave_t, qs in ultima.items():
+                            if chave_t in ja_tem: continue
+                            ac_, er_ = safe_int(qs.get("acertos")), safe_int(qs.get("erros"))
+                            pct_ = ac_ / (ac_ + er_) * 100
+                            dias_, ciclo_ = faixa_revisao(pct_)
+                            data_ = max(parse_data(qs.get("data")) + timedelta(days=dias_), hoje)
+                            nova_ = {"usuario_id": u_id, "area": qs.get("area", "Geral"), "tema": qs.get("subtema"), "ciclo": ciclo_,
+                                     "data_agendada": str(data_), "status": "Pendente", "percentual": round(pct_, 1),
+                                     "cor_percentual": cor_percentual_acerto(pct_), "origem": "acertos", "criada_na_reorganizacao": True}
+                            ref_ = db.collection("revisoes").document(); nova_["id"] = ref_.id; novas.append(nova_)
+                            ops.append(lambda b, rf=ref_, d=dict(nova_): b.set(rf, {k: v for k, v in d.items() if k != "id"}))
+                        _commit_em_lotes(ops)
+                        ids_ant = {str(r["id"]) for r in antigas_pend}
+                        for r in st.session_state.dados["revisoes"]:
+                            if str(r.get("id")) in ids_ant: r.update({"status": "Substituída", "substituida_em": agora_txt})
+                        st.session_state.dados["revisoes"].extend(novas)
+                    st.toast(f"Agenda reorganizada: {len(novas)} revisões planejadas pela % de acertos.", icon="✅")
+                    st.rerun()
+        elif substituidas:
+            with st.expander(f"Desfazer reorganização ({len(substituidas)} revisões antigas arquivadas)"):
+                st.caption("Restaura as revisões antigas como pendentes e remove as revisões criadas pela reorganização.")
+                if st.button("Restaurar agenda antiga", key="desfazer_reorg"):
+                    criadas = [r for r in dados_revisoes if r.get("criada_na_reorganizacao") and str(r.get("status", "")).lower() in ("pendente", "pendentes")]
+                    ops = [lambda b, rid=str(r["id"]): b.update(db.collection("revisoes").document(rid), {"status": "Pendente", "substituida_em": firestore.DELETE_FIELD}) for r in substituidas]
+                    ops += [lambda b, rid=str(r["id"]): b.delete(db.collection("revisoes").document(rid)) for r in criadas]
+                    _commit_em_lotes(ops)
+                    ids_c = {str(r["id"]) for r in criadas}
+                    st.session_state.dados["revisoes"] = [r for r in st.session_state.dados["revisoes"] if str(r.get("id")) not in ids_c]
+                    for r in st.session_state.dados["revisoes"]:
+                        if str(r.get("status", "")) == "Substituída": r["status"] = "Pendente"; r.pop("substituida_em", None)
+                    st.toast("Agenda antiga restaurada.", icon="↩️"); st.rerun()
         
         _sec_agenda = rp_secoes(['Pendentes', 'Histórico'], "sec_agenda")
         
@@ -5821,8 +5884,8 @@ else:
             else:
                 lista_pendentes = [r for r in todas_pendentes if r['data_agendada_obj'] >= hoje]
             
-            if "Atuais" in ordem: lista_pendentes.sort(key=lambda x: x['data_aula_obj'], reverse=True)
-            elif "Antigas" in ordem: lista_pendentes.sort(key=lambda x: x['data_aula_obj'])
+            if "Atuais" in ordem: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'], reverse=True)
+            elif "Antigas" in ordem: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'])
             else: lista_pendentes.sort(key=lambda x: x['data_agendada_obj'])
 
             if not lista_pendentes: st.success("🎉 Tudo em dia para os filtros selecionados!")
@@ -5831,7 +5894,10 @@ else:
                 tema_card = limpar_texto(r['tema'])
                 pct_str = "--"
                 cor_pct = "#94a3b8"
-                if tema_card in desempenho_por_tema:
+                if r.get('percentual') is not None:
+                    pct_str = f"{safe_float(r.get('percentual')):.0f}%"
+                    cor_pct = cor_percentual_acerto(safe_float(r.get('percentual')))
+                elif tema_card in desempenho_por_tema:
                     ac = desempenho_por_tema[tema_card]['ac']
                     er = desempenho_por_tema[tema_card]['er']
                     tot = ac + er
@@ -5859,7 +5925,16 @@ else:
                                     st.error("O número de erros não pode ser maior que o de questões feitas.")
                                 else:
                                     db_update("revisoes", "revisoes", r['id'], {"status": "Concluída", "questoes_feitas": q, "erros": e, "acertos": q-e, "flashcards_feitas": f, "data_conclusao": get_agora().strftime("%Y-%m-%d %H:%M:%S")})
-                                    st.toast("✅ Revisão Concluída!", icon="🚀")
+                                    # A próxima revisão nasce da % desta revisão; sem questões, usa a última % conhecida do tema.
+                                    pct_base = ((q - e) / q * 100) if q > 0 else (safe_float(r.get('percentual')) if r.get('percentual') is not None else None)
+                                    if pct_base is None and desempenho_por_tema.get(limpar_texto(r['tema'])):
+                                        _d = desempenho_por_tema[limpar_texto(r['tema'])]
+                                        pct_base = _d['ac'] / (_d['ac'] + _d['er']) * 100 if (_d['ac'] + _d['er']) else None
+                                    if pct_base is not None:
+                                        prox = agendar_revisao_por_acerto(r.get('area'), r['tema'], pct_base, hoje)
+                                        st.toast(f"Concluída. {prox['ciclo']}: próxima em {formatar_data_br(prox['data_agendada'])}", icon="✅")
+                                    else:
+                                        st.toast("Revisão concluída. Informe as questões feitas para planejar a próxima.", icon="✅")
                                     st.rerun()
 
         if _sec_agenda == "Histórico":
