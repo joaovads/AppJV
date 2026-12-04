@@ -86,8 +86,8 @@ def ativar_pwa():
             const manifest = {
                 "name": "Residência PRO",
                 "short_name": "Residência",
-                "theme_color": "#247c75",
-                "background_color": "#0e1117",
+                "theme_color": "#1C2126",
+                "background_color": "#F4F6F4",
                 "display": "standalone",
                 "orientation": "portrait",
                 "start_url": "/",
@@ -108,948 +108,328 @@ def ativar_pwa():
         }
     </script>
     """
-    st.markdown(pwa_html, unsafe_allow_html=True)
+    components.html(pwa_html.replace("document.getElementById", "window.parent.document.getElementById"), height=0)
 
 ativar_pwa()
 
 # ==========================================
 # FUNÇÃO MESTRE DE ESTILIZAÇÃO CSS
 # ==========================================
-def aplicar_css_tema(modo):
-    if modo == "Escuro":
-        bg_color = "#0e1117"
-        text_color = "#f8fafc"
-        metric_bg = "#1e293b"
-        metric_border = "#334155"
-        sidebar_bg = "#11151c"
-        input_bg = "#1e293b"
-        input_text = "#f8fafc"
-        menu_text = "#94a3b8"
-        menu_hover = "#334155"
-        bg_tabela = "#334155"
-        th_bg = "#1e293b"
-        cor_texto_tabela = "#f8fafc"
-        shadow = "0 4px 6px rgba(0, 0, 0, 0.3)"
-        blue_accent = "#3b82f6"
-    else:
-        bg_color = "#f8f9fa"
-        text_color = "#0f172a"
-        metric_bg = "#ffffff"
-        metric_border = "#cbd5e1"
-        sidebar_bg = "#ffffff"
-        input_bg = "#ffffff"
-        input_text = "#0f172a"
-        menu_text = "#64748b"
-        menu_hover = "#f1f5f9"
-        bg_tabela = "#ffffff"
-        th_bg = "#f1f5f9"
-        cor_texto_tabela = "#0f172a"
-        shadow = "0 4px 12px rgba(0, 0, 0, 0.05)"
-        blue_accent = "#2563eb"
-
-    css_str = f"""
-    <style>
-    @keyframes fadein {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: translateY(0); }} }}
-    .main {{ animation:none !important; }}
-    
-    .stApp, [data-testid="stAppViewContainer"], .main {{ background-color: {bg_color} !important; }}
-    h1:not(#tmr), h2, h3, h4, h5, h6, .stMarkdown p, label {{ color: {text_color} !important; font-family: 'Inter', sans-serif; }}
-    
-    [data-baseweb="input"] > div, [data-baseweb="textarea"] > div, [data-baseweb="select"] > div, [data-testid="stFileUploadDropzone"] {{
-        background-color: {input_bg} !important; 
-        border: 1px solid {metric_border} !important;
-        border-radius: 8px !important;
-    }}
-    input, textarea, div[data-baseweb="select"] span {{ color: {input_text} !important; -webkit-text-fill-color: {input_text} !important; }}
-    
-    [data-baseweb="popover"] > div, ul[data-baseweb="menu"] {{ background-color: {input_bg} !important; border: 1px solid {metric_border} !important; border-radius: 8px; box-shadow: {shadow}; }}
-    ul[data-baseweb="menu"] li {{ background-color: transparent !important; color: {input_text} !important; padding: 10px; transition: background 0.2s; }}
-    ul[data-baseweb="menu"] li:hover {{ background-color: {menu_hover} !important; }}
-    ul[data-baseweb="menu"] span {{ color: {input_text} !important; }}
-    
-    [data-testid="stChatInput"] {{ background-color: {bg_color} !important; padding-bottom: 20px; }}
-    [data-testid="stChatInput"] > div {{ background-color: {input_bg} !important; border: 1px solid {metric_border} !important; border-radius: 20px !important; }}
-    
-    button[kind="primary"], button[kind="secondary"], button[kind="formSubmit"], button[data-testid="baseButton-secondary"], button[data-testid="baseButton-primary"], button[data-testid="baseButton-formSubmit"], div[data-testid="stFormSubmitButton"] > button {{
-        background-color: {blue_accent} !important; 
-        border: none !important; 
-        border-radius: 8px !important;
-        transition: transform 0.1s ease, box-shadow 0.2s ease !important;
-    }}
-    .stButton > button {{ border-radius: 8px !important; background-color: {blue_accent} !important; color: white !important; border: none !important; }}
-    button p, button span, button div {{ color: white !important; font-weight: 600 !important; letter-spacing: 0.3px; }}
-    
-    button[data-baseweb="tab"] p, button[data-baseweb="tab"] span {{ color: {text_color} !important; font-weight: 500 !important; transition: color 0.3s; }}
-    
-    [data-testid="stDataFrame"] > div, [data-testid="stTable"] > div {{ background-color: {bg_tabela} !important; border-radius: 10px; overflow: hidden; box-shadow: {shadow}; }}
-    [data-testid="stDataFrame"] th, [data-testid="stTable"] th {{ background-color: {th_bg} !important; color: {cor_texto_tabela} !important; padding: 12px !important; border-bottom: 2px solid {metric_border} !important; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; text-align: left; }}
-    [data-testid="stDataFrame"] td, [data-testid="stTable"] td {{ background-color: {bg_tabela} !important; color: {cor_texto_tabela} !important; padding: 12px !important; border-bottom: 1px solid {metric_border} !important; border-right: none !important; border-left: none !important; }}
-    
-    div[data-testid='stExpander'] {{ border: 1px solid {metric_border} !important; background-color: {metric_bg} !important; border-radius: 12px; transition: box-shadow 0.3s ease; }}
-    div[data-testid="metric-container"] {{ background-color: {metric_bg} !important; border: 1px solid {metric_border} !important; padding: 20px; border-radius: 12px; box-shadow: {shadow}; transition: transform 0.2s ease; }}
-    
-    [data-testid="stSidebar"] {{ background-color: {sidebar_bg} !important; border-right: 1px solid {metric_border} !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{ display: none !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label {{ padding: 10px 14px; border-radius: 10px; margin-bottom: 6px; background-color: transparent; transition: all 0.2s ease; cursor: pointer; }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{ background-color: {menu_hover} !important; padding-left: 20px; }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label p {{ color: {menu_text} !important; font-weight: 500; font-size: 15px; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ background-color: {blue_accent} !important; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {{ color: white !important; font-weight: 600 !important; }}
-    
-    .profile-img {{ border-radius: 50%; object-fit: cover; border: 4px solid {blue_accent}; width: 130px; height: 130px; display: block; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: transform 0.3s ease; }}
-    </style>
-    """
-    st.markdown(css_str, unsafe_allow_html=True)
-
-
-
 # ==========================================
-# DESIGN PREMIUM 2.9 — CAMADA VISUAL NÃO INTRUSIVA
+# DESIGN 6.0 — "PRONTUÁRIO"
+# Um único sistema visual. A interface é neutra (gaze + grafite) e a cor é
+# reservada para DADOS: % de acerto e matérias. O único gesto expressivo é o
+# papel milimetrado de ECG ao fundo e o traçado PQRST sob o título da página.
 # ==========================================
-def aplicar_ui_premium(modo):
-    """Residência PRO 2.9 — linguagem visual de produto profissional.
-    Camada exclusivamente visual: não altera banco, chaves ou regras de negócio.
-    """
-    dark = modo == "Escuro"
-    if dark:
-        bg, surface, surface2, border, border2 = "#0f1115", "#15181d", "#1a1e24", "#292e36", "#22272e"
-        text, muted, accent, accent_soft = "#f2f4f5", "#9aa3ad", "#3fa7a0", "rgba(63,167,160,.11)"
-        input_bg, hover = "#12151a", "#1d2229"
-    else:
-        bg, surface, surface2, border, border2 = "#f6f7f5", "#ffffff", "#fbfcfb", "#d9dedb", "#e8ece9"
-        text, muted, accent, accent_soft = "#17201d", "#68736e", "#247c75", "rgba(36,124,117,.08)"
-        input_bg, hover = "#ffffff", "#f0f3f1"
-
-    css=f"""
-    <style>
-    :root{{--rp-bg:{bg};--rp-surface:{surface};--rp-surface2:{surface2};--rp-border:{border};--rp-border2:{border2};--rp-text:{text};--rp-muted:{muted};--rp-accent:{accent};--rp-accent-soft:{accent_soft};--rp-input:{input_bg};--rp-hover:{hover};}}
-
-    /* ===== FUNDAMENTO ===== */
-    html,body {{ color-scheme:{"dark" if dark else "light"} !important; }}
-    html,body,[data-testid="stAppViewContainer"],.stApp,.main {{ background:{bg} !important; color:{text} !important; }}
-    [data-testid="stHeader"] {{ background:transparent !important; }}
-    .main .block-container {{ max-width:1280px; padding:1.15rem 2rem 3.5rem; }}
-    .main .block-container > div {{ gap:.55rem; }}
-    *,*::before,*::after {{ box-sizing:border-box; }}
-    h1,h2,h3,h4,h5,h6 {{ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important; color:{text} !important; letter-spacing:-.018em !important; }}
-    h1 {{ font-size:1.75rem !important; font-weight:720 !important; margin:.15rem 0 .15rem !important; }}
-    h2 {{ font-size:1.28rem !important; font-weight:700 !important; }}
-    h3 {{ font-size:1.02rem !important; font-weight:680 !important; }}
-    p,li,label,.stMarkdown {{ color:{text} !important; }}
-    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color:{muted} !important; }}
-    hr {{ border-color:{border2} !important; margin:.75rem 0 !important; }}
-
-    /* ===== SIDEBAR ===== */
-    [data-testid="stSidebar"] {{ background:{surface} !important; border-right:1px solid {border} !important; }}
-    [data-testid="stSidebar"] > div:first-child {{ padding:.55rem .45rem 1rem !important; }}
-    .rp-brand {{ padding:7px 10px 14px !important; margin:0 4px 10px !important; border-bottom:1px solid {border2}; }}
-    .rp-brand-title {{ color:{text} !important; font-size:1rem !important; font-weight:760 !important; letter-spacing:.015em !important; }}
-    .rp-brand-sub {{ color:{muted} !important; font-size:.61rem !important; margin-top:4px !important; letter-spacing:.09em !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] {{ gap:2px !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label {{
-        margin:0 3px !important; padding:7px 9px !important; min-height:35px !important;
-        border:1px solid transparent !important; border-radius:6px !important; transition:background .12s,border-color .12s !important;
-    }}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{ background:{hover} !important; border-color:{border2} !important; transform:none !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label p {{ color:{muted} !important; font-size:13px !important; font-weight:570 !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ background:{accent_soft} !important; border-color:rgba(36,124,117,.18) !important; box-shadow:inset 2px 0 0 {accent} !important; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {{ color:{accent} !important; font-weight:700 !important; }}
-    [data-testid="stSidebar"] hr {{ margin:9px 8px !important; border-color:{border2} !important; }}
-    [data-testid="stSidebar"] .stButton > button {{ min-height:34px !important; font-size:.78rem !important; padding:0 9px !important; }}
-    .profile-img {{ width:62px !important; height:62px !important; border-radius:8px !important; border:1px solid {border} !important; box-shadow:none !important; }}
-
-    /* ===== MODO CLARO — CONTROLO EXPLÍCITO DOS COMPONENTES NATIVOS ===== */
-    [data-testid="stTextInput"] input,
-    [data-testid="stNumberInput"] input,
-    [data-testid="stDateInput"] input,
-    [data-testid="stTimeInput"] input,
-    [data-testid="stTextArea"] textarea {{
-        background-color:{input_bg} !important;
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-        caret-color:{accent} !important;
-        opacity:1 !important;
-    }}
-    [data-testid="stTextInput"] [data-baseweb="input"],
-    [data-testid="stNumberInput"] [data-baseweb="input"],
-    [data-testid="stDateInput"] [data-baseweb="input"],
-    [data-testid="stTimeInput"] [data-baseweb="input"],
-    [data-testid="stTextArea"] [data-baseweb="textarea"] {{
-        background-color:{input_bg} !important;
-        color:{text} !important;
-    }}
-    [data-testid="stTextInput"] [data-baseweb="input"] > div,
-    [data-testid="stNumberInput"] [data-baseweb="input"] > div,
-    [data-testid="stDateInput"] [data-baseweb="input"] > div,
-    [data-testid="stTimeInput"] [data-baseweb="input"] > div,
-    [data-testid="stTextArea"] [data-baseweb="textarea"] > div {{
-        background-color:{input_bg} !important;
-    }}
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] > div {{
-        background-color:{input_bg} !important;
-        color:{text} !important;
-    }}
-    [data-testid="stSelectbox"] [data-baseweb="select"] span,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] span,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] span {{
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-    }}
-    [data-baseweb="popover"],
-    [data-baseweb="popover"] > div,
-    [role="listbox"],
-    [role="listbox"] > div {{
-        background-color:{surface} !important;
-        color:{text} !important;
-    }}
-    [role="option"], [role="option"] * {{
-        background-color:transparent !important;
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-    }}
-    [role="option"]:hover, [role="option"][aria-selected="true"] {{
-        background-color:{hover} !important;
-    }}
-    [data-testid="stNumberInput"] button {{
-        background-color:{surface2} !important;
-        color:{text} !important;
-        border-color:{border} !important;
-    }}
-    [data-testid="stNumberInput"] button svg {{
-        fill:{text} !important;
-    }}
-    [data-testid="stFileUploader"] section,
-    [data-testid="stFileUploadDropzone"] {{
-        background-color:{surface} !important;
-        color:{text} !important;
-        border-color:{border} !important;
-    }}
-    [data-testid="stFileUploader"] section *,
-    [data-testid="stFileUploadDropzone"] * {{
-        color:{text} !important;
-    }}
-    [data-testid="stRadio"] label,
-    [data-testid="stCheckbox"] label,
-    [data-testid="stToggle"] label {{
-        color:{text} !important;
-    }}
-    [data-testid="stRadio"] label p,
-    [data-testid="stCheckbox"] label p,
-    [data-testid="stToggle"] label p {{
-        color:{text} !important;
-    }}
-    /* Remove qualquer fundo escuro residual em wrappers de formulário */
-    [data-testid="stForm"],
-    [data-testid="stForm"] > div,
-    [data-testid="stVerticalBlockBorderWrapper"] {{
-        color:{text} !important;
-    }}
-
-    /* ===== THEME SHIELD — COMPONENTES BASEWEB / STREAMLIT ===== */
-    /* O tema do aplicativo nunca deve vazar para os campos nativos. */
-    [data-testid="stTextInput"] [data-baseweb="input"],
-    [data-testid="stTextInput"] [data-baseweb="input"] > div,
-    [data-testid="stTextInput"] [data-baseweb="input"] > div > div,
-    [data-testid="stNumberInput"] [data-baseweb="input"],
-    [data-testid="stNumberInput"] [data-baseweb="input"] > div,
-    [data-testid="stNumberInput"] [data-baseweb="input"] > div > div,
-    [data-testid="stDateInput"] [data-baseweb="input"],
-    [data-testid="stDateInput"] [data-baseweb="input"] > div,
-    [data-testid="stDateInput"] [data-baseweb="input"] > div > div,
-    [data-testid="stTimeInput"] [data-baseweb="input"],
-    [data-testid="stTimeInput"] [data-baseweb="input"] > div,
-    [data-testid="stTimeInput"] [data-baseweb="input"] > div > div,
-    [data-testid="stTextArea"] [data-baseweb="textarea"],
-    [data-testid="stTextArea"] [data-baseweb="textarea"] > div,
-    [data-testid="stTextArea"] [data-baseweb="textarea"] > div > div,
-    [data-testid="stSelectbox"] [data-baseweb="select"],
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
-    [data-testid="stMultiSelect"] [data-baseweb="select"],
-    [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
-    [data-testid="stSelectSlider"] [data-baseweb="select"],
-    [data-testid="stSelectSlider"] [data-baseweb="select"] > div,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] > div > div {{
-        background-color:{input_bg} !important;
-        background:{input_bg} !important;
-        color:{text} !important;
-        border-color:{border} !important;
-        box-shadow:none !important;
-        opacity:1 !important;
-    }}
-    [data-testid="stTextInput"] input,
-    [data-testid="stNumberInput"] input,
-    [data-testid="stDateInput"] input,
-    [data-testid="stTimeInput"] input,
-    [data-testid="stTextArea"] textarea {{
-        background-color:{input_bg} !important;
-        background:{input_bg} !important;
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-        opacity:1 !important;
-    }}
-    [data-testid="stSelectbox"] [data-baseweb="select"] span,
-    [data-testid="stSelectbox"] [data-baseweb="select"] div,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] span,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] div,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] span,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] div {{
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-    }}
-    [data-testid="stSelectbox"] [data-baseweb="select"] svg,
-    [data-testid="stMultiSelect"] [data-baseweb="select"] svg,
-    [data-testid="stSelectSlider"] [data-baseweb="select"] svg {{
-        fill:{muted} !important;
-        color:{muted} !important;
-    }}
-    [data-testid="stNumberInput"] button {{
-        background:{surface2} !important;
-        color:{text} !important;
-        border-color:{border} !important;
-    }}
-    [data-testid="stNumberInput"] button svg {{ fill:{text} !important; color:{text} !important; }}
-    [data-testid="stDateInput"] button,
-    [data-testid="stTimeInput"] button {{ background:transparent !important; color:{muted} !important; }}
-    [data-testid="stDateInput"] button svg,
-    [data-testid="stTimeInput"] button svg {{ fill:{muted} !important; }}
-
-    /* Menus e popovers vivem fora do bloco principal no DOM. */
-    [data-baseweb="popover"],
-    [data-baseweb="popover"] > div,
-    [data-baseweb="popover"] [role="listbox"],
-    [data-baseweb="popover"] ul,
-    ul[data-baseweb="menu"],
-    [role="listbox"] {{
-        background:{surface} !important;
-        background-color:{surface} !important;
-        color:{text} !important;
-        border-color:{border} !important;
-    }}
-    [data-baseweb="popover"] [role="option"],
-    [data-baseweb="popover"] [role="option"] *,
-    ul[data-baseweb="menu"] li,
-    ul[data-baseweb="menu"] li * {{
-        background:transparent !important;
-        color:{text} !important;
-        -webkit-text-fill-color:{text} !important;
-    }}
-    [data-baseweb="popover"] [role="option"]:hover,
-    [data-baseweb="popover"] [role="option"][aria-selected="true"],
-    ul[data-baseweb="menu"] li:hover {{ background:{hover} !important; }}
-
-    /* Placeholder e texto desabilitado continuam legíveis no modo claro. */
-    input::placeholder, textarea::placeholder {{ color:{muted} !important; -webkit-text-fill-color:{muted} !important; opacity:1 !important; }}
-    input:disabled, textarea:disabled {{ background:{surface2} !important; color:{muted} !important; -webkit-text-fill-color:{muted} !important; }}
-
-    /* ===== DASHBOARD 2.6 ===== */
-    .rp-dash-hero {{
-        display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
-        padding:4px 0 18px; margin-bottom:18px; border-bottom:1px solid {border};
-    }}
-    .rp-dash-eyebrow {{ color:{accent}; font-size:.66rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }}
-    .rp-dash-title {{ color:{text}; font-size:1.8rem; line-height:1.1; font-weight:760; letter-spacing:-.035em; margin-top:4px; }}
-    .rp-dash-sub {{ color:{muted}; font-size:.82rem; margin-top:6px; }}
-    .rp-dash-date {{ color:{muted}; font-size:.75rem; white-space:nowrap; padding-bottom:3px; }}
-    .rp-dash-alert {{
-        border:1px solid {border}; border-left:3px solid {accent}; background:{surface};
-        padding:12px 14px; border-radius:7px; margin-bottom:16px;
-    }}
-    .rp-dash-alert-title {{ color:{text}; font-weight:700; font-size:.82rem; }}
-    .rp-dash-alert-sub {{ color:{muted}; font-size:.74rem; margin-top:3px; }}
-    .rp-dash-section {{
-        display:flex; align-items:center; gap:9px; margin:18px 0 9px;
-        color:{text}; font-size:.92rem; font-weight:720;
-    }}
-    .rp-dash-section::before {{ content:""; width:3px; height:16px; background:{accent}; border-radius:2px; }}
-    .rp-chart-title {{ color:{text}; font-size:.82rem; font-weight:700; margin:3px 0 8px; }}
-
-    /* ===== CRONOGRAMA 2.6 ===== */
-    .rp-crono-hero {{
-        padding:2px 0 16px; border-bottom:1px solid {border}; margin-bottom:16px;
-    }}
-    .rp-crono-kicker {{ color:{accent}; font-size:.65rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }}
-    .rp-crono-title {{ color:{text}; font-size:1.62rem; font-weight:750; letter-spacing:-.03em; margin-top:3px; }}
-    .rp-crono-sub {{ color:{muted}; font-size:.79rem; margin-top:4px; max-width:760px; }}
-    .rp-crono-stat {{
-        background:{surface}; border:1px solid {border}; border-radius:7px; padding:11px 13px;
-        min-height:68px;
-    }}
-    .rp-crono-stat-label {{ color:{muted}; font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; font-weight:700; }}
-    .rp-crono-stat-value {{ color:{text}; font-size:1.25rem; font-weight:760; margin-top:3px; }}
-    .rp-crono-stat-accent {{ color:{accent}; }}
-    .rp-crono-tabs [data-baseweb="tab-list"] {{ gap:3px !important; border-bottom:1px solid {border} !important; }}
-    .rp-crono-tabs [data-baseweb="tab"] {{ padding:8px 12px !important; }}
+def tokens(modo=None):
+    """Tokens de cor também usados dentro de iframes (onde variáveis CSS não chegam)."""
+    if modo is None:
+        modo = (st.session_state.get("user_settings") or {}).get("tema_modo") or st.session_state.get("temp_theme", "Escuro")
+    if modo == "Escuro":  # monitor de plantão
+        return dict(dark=True, bg="#0F1719", surface="#141E21", surface2="#192428", line="#25333A", line2="#1E2A2F",
+                    text="#E4EBE9", muted="#8B9C9B", ink="#E4EBE9", on_ink="#0F1719", hover="#1B272B",
+                    grid="rgba(108,196,168,.028)", grid2="rgba(108,196,168,.055)", trace="#6CC4A8", ring="rgba(108,196,168,.28)")
+    return dict(dark=False, bg="#F4F6F4", surface="#FFFFFF", surface2="#F8F9F8", line="#DCE1DE", line2="#E9ECEA",
+                text="#1C2126", muted="#66707A", ink="#1C2126", on_ink="#FFFFFF", hover="#EEF1EF",
+                grid="rgba(200,70,62,.045)", grid2="rgba(200,70,62,.085)", trace="#C8463E", ring="rgba(28,33,38,.14)")
 
 
-    /* ===== CRONOGRAMA 2.8 — PLANNER PREMIUM ===== */
-    .rp-planner-hero {{
-        display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
-        padding:3px 0 18px; margin-bottom:16px; border-bottom:1px solid {{border}};
-    }}
-    .rp-planner-kicker {{ color:{{accent}}; font-size:.64rem; font-weight:820; letter-spacing:.13em; text-transform:uppercase; }}
-    .rp-planner-title {{ color:{{text}}; font-size:1.82rem; line-height:1.08; font-weight:770; letter-spacing:-.04em; margin-top:4px; }}
-    .rp-planner-sub {{ color:{{muted}}; font-size:.8rem; line-height:1.5; margin-top:6px; max-width:760px; }}
-    .rp-planner-date {{ color:{{muted}}; font-size:.72rem; white-space:nowrap; padding-bottom:3px; }}
-    .rp-planner-progress {{ height:7px; background:{surface2}; border:1px solid {border2}; border-radius:999px; overflow:hidden; margin-top:11px; }}
-    .rp-planner-progress > div {{ height:100%; background:{{accent}}; border-radius:999px; }}
-    .rp-planner-kpi {{
-        background:{{surface}}; border:1px solid {{border}}; border-radius:9px; padding:12px 14px; min-height:78px;
-    }}
-    .rp-planner-kpi-label {{ color:{{muted}}; font-size:.65rem; text-transform:uppercase; letter-spacing:.075em; font-weight:760; }}
-    .rp-planner-kpi-value {{ color:{{text}}; font-size:1.38rem; font-weight:770; letter-spacing:-.03em; margin-top:4px; }}
-    .rp-planner-kpi-note {{ color:{{muted}}; font-size:.68rem; margin-top:2px; }}
-    .rp-planner-toolbar {{
-        background:{{surface}}; border:1px solid {{border}}; border-radius:9px; padding:12px 14px; margin:13px 0 15px;
-    }}
-    .rp-planner-toolbar-title {{ color:{{text}}; font-size:.76rem; font-weight:720; margin-bottom:7px; }}
-    .rp-week-head {{
-        display:flex; align-items:center; justify-content:space-between; gap:12px;
-        padding:11px 13px; background:{{surface}}; border:1px solid {{border}}; border-bottom:0;
-        border-radius:9px 9px 0 0; margin-top:14px;
-    }}
-    .rp-week-name {{ color:{{text}}; font-size:.95rem; font-weight:760; letter-spacing:-.015em; }}
-    .rp-week-meta {{ color:{{muted}}; font-size:.7rem; white-space:nowrap; }}
-    .rp-day-card {{
-        background:{{surface}}; border:1px solid {{border}}; border-radius:8px; padding:10px 11px; margin-bottom:9px;
-    }}
-    .rp-day-card-empty {{ opacity:.72; }}
-    .rp-day-head {{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:7px; margin-bottom:8px; border-bottom:1px solid {border2}; }}
-    .rp-day-name {{ color:{{text}}; font-size:.75rem; font-weight:760; }}
-    .rp-day-count {{ color:{{muted}}; font-size:.64rem; }}
-    .rp-task {{
-        display:flex; align-items:center; gap:9px; padding:8px 7px; border:1px solid transparent; border-radius:7px; margin:2px 0;
-    }}
-    .rp-task:hover {{ background:{hover}; border-color:{border2}; }}
-    .rp-task-dot {{ width:7px; height:7px; min-width:7px; border-radius:50%; }}
-    .rp-task-body {{ min-width:0; flex:1; }}
-    .rp-task-title {{ color:{{text}}; font-size:.76rem; font-weight:650; line-height:1.3; overflow-wrap:anywhere; }}
-    .rp-task-title.done {{ color:{{muted}}; text-decoration:line-through; }}
-    .rp-task-meta {{ color:{{muted}}; font-size:.63rem; margin-top:2px; }}
-    .rp-task-priority {{ font-size:.61rem; font-weight:700; white-space:nowrap; }}
-    .rp-empty {{
-        text-align:center; padding:32px 16px; background:{{surface}}; border:1px dashed {{border}}; border-radius:9px; color:{{muted}};
-    }}
-    .rp-empty strong {{ color:{{text}}; display:block; font-size:.9rem; margin-bottom:4px; }}
-    .rp-import-card, .rp-manual-card {{ background:{{surface}}; border:1px solid {{border}}; border-radius:9px; padding:13px 14px; }}
-    @media(max-width:760px) {{
-        .rp-planner-hero {{ align-items:flex-start; }}
-        .rp-planner-date {{ display:none; }}
-        .rp-planner-title {{ font-size:1.5rem; }}
-        .rp-week-head {{ padding:10px; }}
-        .rp-week-meta {{ display:none; }}
-        .rp-task {{ padding:7px 4px; }}
-        .rp-task-priority {{ display:none; }}
-    }}
+LOGO_SVG = ("<svg viewBox='0 0 28 28' width='28' height='28' aria-hidden='true'><rect width='28' height='28' rx='7' fill='var(--rp-ink)'/>"
+            "<path d='M3 15h6l2-5 3 10 3-13 2 8h6' fill='none' stroke='var(--rp-on-ink)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
 
-    /* ===== CRONOGRAMA 2.9 — LEITURA RÁPIDA ===== */
-    .rp-simple-crono-head {{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding:3px 0 15px; border-bottom:1px solid {border}; margin-bottom:14px; }}
-    .rp-simple-crono-title {{ color:{text}; font-size:1.72rem; font-weight:760; letter-spacing:-.035em; margin-top:3px; }}
-    .rp-simple-crono-sub {{ color:{muted}; font-size:.79rem; margin-top:5px; }}
-    .rp-simple-crono-progress {{ min-width:110px; text-align:right; }}
-    .rp-simple-crono-progress strong {{ display:block; color:{accent}; font-size:1.35rem; }}
-    .rp-simple-crono-progress span {{ color:{muted}; font-size:.68rem; }}
 
-    /* ===== TOPO DE MÓDULO ===== */
-    .rp-topbar {{ display:flex; align-items:center; justify-content:space-between; gap:20px; padding:2px 0 13px; margin:0 0 18px; border-bottom:1px solid {border}; }}
-    .rp-topbar-title {{ color:{text}; font-size:1.42rem; font-weight:730; letter-spacing:-.025em; }}
-    .rp-topbar-sub {{ color:{muted}; font-size:.77rem; margin-top:3px; }}
-    .rp-status {{ color:{muted}; font-size:.7rem; white-space:nowrap; }}
-    .rp-dot {{ display:inline-block; width:6px; height:6px; margin-right:6px; border-radius:50%; background:{accent}; }}
-    .rp-kicker {{ color:{accent}; font-size:.66rem; font-weight:760; letter-spacing:.1em; text-transform:uppercase; margin-bottom:3px; }}
+def aplicar_design(modo):
+    T = tokens(modo)
+    css = f"""<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap');
+:root {{
+  --rp-bg:{T['bg']}; --rp-surface:{T['surface']}; --rp-surface2:{T['surface2']}; --rp-border:{T['line']}; --rp-line2:{T['line2']};
+  --rp-text:{T['text']}; --rp-muted:{T['muted']}; --rp-ink:{T['ink']}; --rp-on-ink:{T['on_ink']}; --rp-hover:{T['hover']};
+  --rp-accent:{T['ink']}; --rp-trace:{T['trace']}; --rp-ring:{T['ring']};
+  --rp-sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --rp-cond:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;
+  --rp-r-ctl:6px; --rp-r-box:10px;
+}}
+html,body {{ color-scheme:{'dark' if T['dark'] else 'light'}; }}
+html,body,.stApp,[data-testid="stAppViewContainer"],.main {{ background-color:var(--rp-bg) !important; color:var(--rp-text) !important; }}
+/* Papel de ECG: quadrícula de 1 mm e de 5 mm. Só aparece nas margens, pois as superfícies são opacas. */
+[data-testid="stAppViewContainer"] {{
+  background-image:linear-gradient({T['grid2']} 1px,transparent 1px),linear-gradient(90deg,{T['grid2']} 1px,transparent 1px),
+                   linear-gradient({T['grid']} 1px,transparent 1px),linear-gradient(90deg,{T['grid']} 1px,transparent 1px) !important;
+  background-size:40px 40px,40px 40px,8px 8px,8px 8px !important; background-position:-1px -1px !important;
+}}
+body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:var(--rp-sans) !important; }}
+p,li,label,[data-testid="stMarkdownContainer"] {{ color:var(--rp-text); }}
+.stMarkdown p,.stMarkdown li {{ font-size:.94rem; line-height:1.6; }}
+h1,h2,h3,h4,h5,h6 {{ font-family:var(--rp-cond) !important; color:var(--rp-text) !important; letter-spacing:-.005em !important; font-weight:600 !important; }}
+h1 {{ font-size:2.1rem !important; }} h2 {{ font-size:1.6rem !important; }} h3 {{ font-size:1.2rem !important; }} h4 {{ font-size:1.05rem !important; }} h5 {{ font-size:.98rem !important; }}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,small {{ color:var(--rp-muted) !important; }}
+hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; margin:1.25rem 0 !important; }}
+::selection {{ background:var(--rp-ring); }}
 
-    /* ===== FORMULÁRIOS ===== */
-    [data-baseweb="input"] > div,[data-baseweb="textarea"] > div,[data-baseweb="select"] > div,[data-testid="stFileUploadDropzone"] {{
-        background:{input_bg} !important; border:1px solid {border} !important; border-radius:6px !important; box-shadow:none !important;
-    }}
-    [data-baseweb="input"] > div:focus-within,[data-baseweb="textarea"] > div:focus-within,[data-baseweb="select"] > div:focus-within {{ border-color:{accent} !important; box-shadow:0 0 0 2px {accent_soft} !important; }}
-    input,textarea,[data-baseweb="select"] span {{ color:{text} !important; -webkit-text-fill-color:{text} !important; }}
-    [data-baseweb="popover"] > div,ul[data-baseweb="menu"] {{ background:{surface} !important; border:1px solid {border} !important; border-radius:6px !important; box-shadow:0 10px 28px rgba(0,0,0,.12) !important; }}
-    ul[data-baseweb="menu"] li:hover {{ background:{hover} !important; }}
+/* ---------- Estrutura e fluidez ---------- */
+[data-testid="stHeader"] {{ background:transparent !important; height:0 !important; }}
+#MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"] {{ display:none !important; }}
+[data-testid="stMainBlockContainer"],.main .block-container {{ max-width:1240px !important; padding:2.4rem 2.6rem 4rem !important; }}
+[data-stale="true"] {{ opacity:1 !important; transition:none !important; }}  /* sem "piscar" a cada clique */
+[data-testid="stElementContainer"]:has(iframe[height="0"]),.element-container:has(iframe[height="0"]) {{ display:none !important; }}
+.rp-dash-hero,.rp-simple-crono-head,.notes-hero,.hiit-editor-head,.rp-topbar,.rp-brand,.rp-nav-caption {{ display:none !important; }}
 
-    /* Botões: hierarquia, não decoração */
-    .stButton > button, div[data-testid="stFormSubmitButton"] > button {{ min-height:39px !important; border-radius:6px !important; border:1px solid {accent} !important; background:{accent} !important; color:#fff !important; box-shadow:none !important; font-weight:650 !important; }}
-    .stButton > button:hover,div[data-testid="stFormSubmitButton"] > button:hover {{ filter:brightness(.95); transform:none !important; }}
-    .stButton > button:focus-visible,div[data-testid="stFormSubmitButton"] > button:focus-visible {{ box-shadow:0 0 0 3px {accent_soft} !important; }}
+/* ---------- Barra lateral ---------- */
+[data-testid="stSidebar"] {{ background:var(--rp-surface2) !important; border-right:1px solid var(--rp-border) !important; width:252px !important; min-width:252px !important; }}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{ padding:20px 14px 14px !important; }}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap:1px !important; }}
+.rp6-brand {{ display:flex; align-items:center; gap:10px; padding:2px 6px 18px; }}
+.rp6-brand b {{ font-family:var(--rp-cond); font-size:1.08rem; font-weight:600; color:var(--rp-text); }}
+.rp6-me {{ display:flex; align-items:center; gap:10px; padding:10px; margin:0 0 6px; border:1px solid var(--rp-border); border-radius:var(--rp-r-box); background:var(--rp-surface); }}
+.rp6-av {{ width:34px; height:34px; border-radius:50%; flex:none; object-fit:cover; display:grid; place-items:center; background:var(--rp-hover); color:var(--rp-text); font:600 .8rem var(--rp-sans); }}
+.rp6-me b {{ display:block; font-size:.88rem; font-weight:600; color:var(--rp-text); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.rp6-me small {{ font-size:.76rem; }}
+.rp6-group {{ font:500 .76rem var(--rp-sans); color:var(--rp-muted); padding:16px 10px 5px; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button {{
+  justify-content:flex-start !important; height:34px !important; min-height:34px !important; padding:0 10px !important;
+  border:0 !important; border-radius:var(--rp-r-ctl) !important; background:transparent !important; color:var(--rp-muted) !important; box-shadow:none !important; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button p {{ font-size:.89rem !important; font-weight:500 !important; color:inherit !important; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button:hover {{ background:var(--rp-hover) !important; color:var(--rp-text) !important; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button[kind*="rimary"] {{ background:var(--rp-surface) !important; color:var(--rp-text) !important; box-shadow:inset 0 0 0 1px var(--rp-border), inset 3px 0 0 var(--rp-trace) !important; }}
+[data-testid="stSidebar"] [class*="st-key-rp5nav_"] button[kind*="rimary"] p {{ font-weight:600 !important; }}
+.st-key-rp5_footer {{ margin-top:18px; padding-top:12px; border-top:1px solid var(--rp-border); }}
+.st-key-rp5_footer button {{ height:32px !important; min-height:32px !important; background:transparent !important; color:var(--rp-muted) !important; border:1px solid var(--rp-border) !important; }}
+.st-key-rp5_footer button p {{ font-size:.8rem !important; color:inherit !important; }}
 
-    /* ===== CONTAINERS / CARDS ===== */
-    div[data-testid="stVerticalBlockBorderWrapper"] {{ background:{surface} !important; border:1px solid {border} !important; border-radius:7px !important; box-shadow:none !important; }}
-    div[data-testid="stExpander"] {{ background:{surface} !important; border:1px solid {border} !important; border-radius:6px !important; box-shadow:none !important; }}
-    div[data-testid="stExpander"] summary {{ font-weight:680 !important; min-height:48px !important; }}
-    div[data-testid="stExpander"] summary p {{ font-size:.88rem !important; line-height:1.35 !important; }}
-    div[data-testid="stExpander"] [data-testid="stMarkdownContainer"] {{ line-height:1.55 !important; }}
-    [data-testid="stAlert"] {{ border-radius:6px !important; box-shadow:none !important; }}
+/* ---------- Cabeçalho da página: o traçado é o único gesto expressivo ---------- */
+.rp6-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; }}
+.rp6-title {{ font:600 2.35rem/1.05 var(--rp-cond); letter-spacing:-.012em; color:var(--rp-text); margin:0; }}
+.rp6-sub {{ color:var(--rp-muted); font-size:.95rem; margin-top:8px; max-width:62ch; }}
+.rp6-meta {{ text-align:right; font-size:.86rem; color:var(--rp-muted); line-height:1.5; }}
+.rp6-meta strong {{ color:var(--rp-text); font-weight:600; }}
+.rp6-trace {{ display:flex; align-items:center; margin:18px 0 26px; height:26px; }}
+.rp6-trace svg {{ flex:none; }}
+.rp6-trace::after {{ content:""; flex:1; height:1.5px; background:var(--rp-trace); opacity:.55; }}
+.rp6-trace path {{ stroke:var(--rp-trace); stroke-dasharray:260; stroke-dashoffset:260; animation:rp6draw .9s cubic-bezier(.4,0,.2,1) forwards; }}
+@keyframes rp6draw {{ to {{ stroke-dashoffset:0; }} }}
 
-    /* Métricas com leitura de dashboard, não cartão de marketing */
-    div[data-testid="metric-container"] {{ background:{surface} !important; border:1px solid {border} !important; border-radius:7px !important; padding:12px 14px !important; box-shadow:none !important; }}
-    div[data-testid="metric-container"] label {{ color:{muted} !important; font-size:.72rem !important; font-weight:620 !important; }}
-    div[data-testid="metric-container"] [data-testid="stMetricValue"] {{ color:{text} !important; font-size:1.48rem !important; font-weight:730 !important; letter-spacing:-.035em !important; }}
-    div[data-testid="metric-container"] [data-testid="stMetricDelta"] {{ font-size:.72rem !important; }}
+/* ---------- Sinais vitais: métricas numa faixa contínua, como um monitor ---------- */
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) {{
+  gap:0 !important; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); overflow:hidden; margin-bottom:8px; }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]) + :is([data-testid="stColumn"],[data-testid="column"]) {{ border-left:1px solid var(--rp-line2); }}
+[data-testid="stMetric"] {{ padding:16px 20px !important; background:transparent !important; border:0 !important; box-shadow:none !important; }}
+[data-testid="stMetricLabel"],[data-testid="stMetricLabel"] p {{ color:var(--rp-muted) !important; font-size:.82rem !important; font-weight:500 !important; text-transform:none !important; letter-spacing:0 !important; }}
+[data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font:600 1.75rem/1.15 var(--rp-cond) !important; color:var(--rp-text) !important; font-variant-numeric:tabular-nums; }}
+[data-testid="stMetricDelta"] {{ font-size:.8rem !important; }}
 
-    /* ===== ABAS ===== */
-    [data-testid="stTabs"] {{ margin-top:.15rem !important; }}
-    [data-testid="stTabs"] [role="tablist"] {{ gap:0 !important; border-bottom:1px solid {border} !important; }}
-    [data-testid="stTabs"] button[role="tab"] {{ border:0 !important; border-bottom:2px solid transparent !important; border-radius:0 !important; padding:9px 14px 8px !important; color:{muted} !important; font-size:.8rem !important; font-weight:620 !important; background:transparent !important; }}
-    [data-testid="stTabs"] button[role="tab"]:hover {{ color:{text} !important; background:{hover} !important; }}
-    [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{ color:{accent} !important; border-bottom-color:{accent} !important; background:transparent !important; }}
-    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {{ background:{accent} !important; }}
+/* ---------- Superfícies ---------- */
+[data-testid="stVerticalBlockBorderWrapper"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; box-shadow:none !important; }}
+[data-testid="stExpander"] details {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
+[data-testid="stExpander"] summary {{ padding:12px 16px !important; border-radius:var(--rp-r-box) !important; }}
+[data-testid="stExpander"] summary:hover {{ background:var(--rp-hover) !important; }}
+[data-testid="stExpander"] summary p {{ font-weight:500 !important; font-size:.92rem !important; }}
+[data-testid="stForm"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; padding:20px !important; }}
 
-    /* ===== TABELAS / EDITORES ===== */
-    [data-testid="stDataFrame"],[data-testid="stTable"] {{ border:1px solid {border} !important; border-radius:6px !important; overflow:hidden !important; box-shadow:none !important; }}
-    [data-testid="stDataFrame"] th,[data-testid="stTable"] th {{ background:{surface2} !important; color:{muted} !important; font-size:.74rem !important; font-weight:680 !important; text-transform:none !important; letter-spacing:0 !important; padding:9px !important; border-bottom:1px solid {border} !important; }}
-    [data-testid="stDataFrame"] td,[data-testid="stTable"] td {{ padding:9px !important; border-bottom:1px solid {border2} !important; }}
+/* ---------- Controles ---------- */
+.stButton button,.stDownloadButton button,[data-testid="stFormSubmitButton"] button,[data-testid="stLinkButton"] a {{
+  min-height:38px !important; border-radius:var(--rp-r-ctl) !important; border:1px solid var(--rp-border) !important;
+  background:var(--rp-surface) !important; color:var(--rp-text) !important; box-shadow:none !important;
+  transition:background .12s ease, border-color .12s ease, transform .06s ease !important; }}
+.stButton button p,.stDownloadButton button p,[data-testid="stFormSubmitButton"] button p {{ color:inherit !important; font-weight:500 !important; font-size:.9rem !important; }}
+.stButton button:hover,.stDownloadButton button:hover {{ background:var(--rp-hover) !important; border-color:var(--rp-muted) !important; }}
+.stButton button:active,[data-testid="stFormSubmitButton"] button:active,.stDownloadButton button:active {{ transform:scale(.985); }}
+.stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ background:var(--rp-ink) !important; border-color:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
+.stButton button[kind*="rimary"]:hover,[data-testid="stFormSubmitButton"] button:hover {{ opacity:.9; }}
+button:focus-visible,a:focus-visible {{ outline:none !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
+[data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div,[data-baseweb="base-input"] {{ background:var(--rp-surface) !important; border-color:var(--rp-border) !important; border-radius:var(--rp-r-ctl) !important; }}
+[data-baseweb="input"] > div,[data-baseweb="textarea"] > div {{ background:transparent !important; }}
+[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within,[data-baseweb="select"] > div:focus-within {{ border-color:var(--rp-muted) !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
+input,textarea,[data-baseweb="select"] span {{ color:var(--rp-text) !important; -webkit-text-fill-color:var(--rp-text) !important; }}
+input::placeholder,textarea::placeholder {{ color:var(--rp-muted) !important; -webkit-text-fill-color:var(--rp-muted) !important; opacity:.8 !important; }}
+textarea {{ line-height:1.6 !important; }}
+[data-testid="stWidgetLabel"] p,[data-testid="stWidgetLabel"] label {{ font-size:.85rem !important; font-weight:500 !important; color:var(--rp-text) !important; }}
+[data-baseweb="popover"] > div,[data-baseweb="menu"],ul[role="listbox"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; box-shadow:0 12px 32px -12px rgba(0,0,0,.28) !important; }}
+[role="option"] {{ color:var(--rp-text) !important; }} [role="option"]:hover,[role="option"][aria-selected="true"] {{ background:var(--rp-hover) !important; }}
+[data-testid="stFileUploaderDropzone"],[data-testid="stFileUploadDropzone"] {{ background:var(--rp-surface2) !important; border:1px dashed var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
+[data-testid="stNumberInput"] button {{ background:var(--rp-surface2) !important; border-color:var(--rp-border) !important; color:var(--rp-text) !important; }}
+[data-testid="stCheckbox"] label p,[data-testid="stRadio"] label p,[data-testid="stToggle"] label p {{ color:var(--rp-text) !important; font-size:.9rem !important; }}
 
-    /* ===== COMPONENTES DE ESTUDO ===== */
-    .rp-study-row {{ background:{surface}; border:1px solid {border}; border-radius:6px; padding:10px 12px; }}
-    .rp-label {{ color:{muted}; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }}
-    .rp-value {{ color:{text}; font-size:.94rem; font-weight:650; margin-top:2px; }}
-    .rp-rule {{ height:1px; background:{border2}; margin:10px 0; }}
+/* ---------- Abas: sublinhado fino, rolagem lateral no celular ---------- */
+[data-baseweb="tab-list"] {{ gap:22px !important; border-bottom:1px solid var(--rp-border) !important; overflow-x:auto !important; scrollbar-width:none; background:transparent !important; }}
+[data-baseweb="tab-list"]::-webkit-scrollbar {{ display:none; }}
+[data-baseweb="tab"] {{ padding:10px 0 11px !important; background:transparent !important; flex:none !important; }}
+[data-baseweb="tab"] p {{ color:var(--rp-muted) !important; font-size:.9rem !important; font-weight:500 !important; }}
+[data-baseweb="tab"]:hover p {{ color:var(--rp-text) !important; }}
+[aria-selected="true"][data-baseweb="tab"] p {{ color:var(--rp-text) !important; font-weight:600 !important; }}
+[data-baseweb="tab-highlight"] {{ background:var(--rp-ink) !important; height:2px !important; }}
+[data-baseweb="tab-border"] {{ display:none !important; }}
 
-    /* ===== DASHBOARD 2.4 — visual próprio ===== */
-    .dash-head {{ display:flex; align-items:flex-end; justify-content:space-between; gap:20px; padding:2px 0 15px; margin:0 0 14px; border-bottom:1px solid {border}; }}
-    .dash-eyebrow {{ color:{accent}; font-size:.62rem; font-weight:800; letter-spacing:.12em; margin-bottom:5px; }}
-    .dash-title {{ color:{text}; font-size:1.72rem; font-weight:760; letter-spacing:-.035em; line-height:1.05; }}
-    .dash-sub {{ color:{muted}; font-size:.78rem; margin-top:6px; max-width:650px; }}
-    .dash-date {{ color:{muted}; font-size:.72rem; white-space:nowrap; }}
-    .dash-section-title {{ color:{text}; font-size:.78rem; font-weight:750; margin:14px 0 9px; }}
-    @media(max-width:760px) {{ .dash-head {{ align-items:flex-start; }} .dash-date {{ display:none; }} .dash-title {{ font-size:1.48rem; }} }}
+/* ---------- Feedback ---------- */
+[data-testid="stAlert"] {{ border-radius:var(--rp-r-box) !important; }}
+[data-testid="stAlert"] > div {{ border-radius:var(--rp-r-box) !important; }}
+div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; color:var(--rp-text) !important; }}
+[data-testid="stAlertContentInfo"] p {{ color:var(--rp-text) !important; }}
+[data-testid="stProgress"] [role="progressbar"] > div {{ background:var(--rp-line2) !important; height:6px !important; border-radius:99px !important; }}
+[data-testid="stProgress"] [role="progressbar"] > div > div > div {{ background:var(--rp-ink) !important; border-radius:99px !important; }}
+[data-testid="stToast"] {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; border-radius:var(--rp-r-box) !important; }}
+[data-testid="stToast"] p {{ color:var(--rp-on-ink) !important; }}
+[data-testid="stSpinner"] i {{ border-top-color:var(--rp-ink) !important; }}
 
-    /* ===== CADERNOS DE ANOTAÇÕES — PREMIUM ===== */
-    .notes-hero {{ display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding:18px 20px; margin:0 0 16px; background:linear-gradient(135deg,{surface},{surface2}); border:1px solid {border}; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.06); }}
-    .notes-hero-kicker {{ color:{accent}; font-size:.66rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }}
-    .notes-hero-title {{ color:{text}; font-size:1.55rem; font-weight:780; letter-spacing:-.035em; margin-top:3px; }}
-    .notes-hero-sub {{ color:{muted}; font-size:.78rem; line-height:1.45; margin-top:5px; max-width:680px; }}
-    .notes-hero-stat {{ text-align:right; min-width:105px; }}
-    .notes-hero-stat strong {{ display:block; color:{accent}; font-size:1.55rem; line-height:1; }}
-    .notes-hero-stat span {{ color:{muted}; font-size:.68rem; }}
-    .note-compose {{ background:{surface}; border:1px solid {border}; border-radius:12px; padding:14px; box-shadow:0 6px 18px rgba(0,0,0,.04); }}
-    .note-section-label {{ color:{text}; font-size:.84rem; font-weight:760; margin:4px 0 8px; }}
-    .note-section-label span {{ color:{accent}; }}
-    .note-tip {{ padding:10px 12px; background:{accent_soft}; border:1px solid rgba(36,124,117,.16); border-radius:8px; color:{text}; font-size:.76rem; line-height:1.45; margin-bottom:12px; }}
-    .note-card {{ background:{surface}; border:1px solid {border}; border-radius:11px; margin:9px 0; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.035); transition:border-color .15s,box-shadow .15s,transform .15s; }}
-    .note-card:hover {{ border-color:{accent}; box-shadow:0 8px 22px rgba(0,0,0,.07); transform:translateY(-1px); }}
-    .note-card-head {{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid {border2}; }}
-    .note-card-dot {{ width:9px; height:9px; border-radius:50%; flex:0 0 9px; }}
-    .note-card-title {{ color:{text}; font-size:.9rem; font-weight:740; line-height:1.3; overflow-wrap:anywhere; }}
-    .note-card-meta {{ color:{muted}; font-size:.68rem; margin-top:3px; }}
-    .note-card-badge {{ margin-left:auto; color:{accent}; background:{accent_soft}; border:1px solid rgba(36,124,117,.15); border-radius:999px; padding:3px 7px; font-size:.62rem; font-weight:750; white-space:nowrap; }}
-    .note-content {{ padding:13px 15px 5px; color:{text}; font-size:.88rem; line-height:1.62; }}
-    .note-content ul {{ padding-left:20px; }}
-    .note-actions {{ padding:0 14px 12px; }}
-    .note-ai-box {{ margin-top:12px; padding:12px; background:{surface2}; border:1px solid {border2}; border-radius:9px; }}
-    .note-ai-title {{ color:{text}; font-size:.76rem; font-weight:760; margin-bottom:8px; }}
-    .notes-filter {{ margin-bottom:10px; }}
-    .notes-toolbar {{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; margin:8px 0 12px; background:{surface2}; border:1px solid {border}; border-radius:10px; }}
-    .notes-toolbar-title {{ color:{text}; font-size:.76rem; font-weight:760; }}
-    .notes-toolbar-sub {{ color:{muted}; font-size:.67rem; margin-top:2px; }}
-    .notes-count {{ color:{accent}; font-size:.72rem; font-weight:800; white-space:nowrap; }}
-    .note-form-head {{ padding:2px 0 9px; }}
-    .note-form-title {{ color:{text}; font-size:1rem; font-weight:780; letter-spacing:-.02em; }}
-    .note-form-sub {{ color:{muted}; font-size:.72rem; margin-top:3px; }}
-    .note-image-strip {{ padding:9px; background:{surface2}; border:1px solid {border}; border-radius:10px; margin-top:8px; }}
-    .note-library-head {{ display:flex; align-items:end; justify-content:space-between; gap:12px; margin:2px 0 8px; }}
-    .note-library-title {{ color:{text}; font-size:1rem; font-weight:780; }}
-    .note-library-sub {{ color:{muted}; font-size:.7rem; margin-top:2px; }}
-    .note-empty {{ padding:24px 16px; text-align:center; background:{surface2}; border:1px dashed {border}; border-radius:11px; color:{muted}; }}
-    @media(max-width:760px) {{
-        .notes-hero {{ align-items:flex-start; padding:14px; }}
-        .notes-hero-title {{ font-size:1.34rem; }}
-        .notes-hero-sub {{ font-size:.82rem; }}
-        .notes-hero-stat {{ display:none; }}
-        .note-compose {{ padding:11px; }}
-        .note-card-head {{ padding:11px 12px; }}
-        .note-card-title {{ font-size:.9rem; }}
-        .note-content {{ padding:12px; font-size:.91rem; line-height:1.68; }}
-        .note-card-badge {{ display:none; }}
-    }}
+/* ---------- Tabelas e chat ---------- */
+[data-testid="stDataFrame"],[data-testid="stTable"] {{ border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; overflow:auto !important; background:var(--rp-surface) !important; }}
+[data-testid="stTable"] table {{ width:100%; border-collapse:collapse; }}
+[data-testid="stTable"] th,[data-testid="stMarkdownContainer"] th {{ background:var(--rp-surface2) !important; color:var(--rp-muted) !important; font-weight:500 !important; font-size:.82rem !important; text-transform:none !important; text-align:left !important; border-bottom:1px solid var(--rp-border) !important; padding:10px 12px !important; }}
+[data-testid="stTable"] td,[data-testid="stMarkdownContainer"] td {{ border-bottom:1px solid var(--rp-line2) !important; padding:10px 12px !important; font-size:.9rem; font-variant-numeric:tabular-nums; }}
+[data-testid="stChatMessage"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
+[data-testid="stChatInput"] > div {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
+.js-plotly-plot .modebar {{ display:none !important; }}
 
-    /* ===== CHAT / IA ===== */
-    [data-testid="stChatMessage"] {{ background:{surface} !important; border:1px solid {border} !important; border-radius:7px !important; margin-bottom:7px !important; }}
-    [data-testid="stChatInput"] > div {{ background:{surface} !important; border:1px solid {border} !important; border-radius:7px !important; box-shadow:none !important; }}
+/* ---------- Blocos próprios do app ---------- */
+.rp-dash-alert {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-left:3px solid var(--rp-trace); border-radius:var(--rp-r-box); padding:14px 16px; margin:0 0 18px; }}
+.rp-dash-alert-title {{ font-weight:600; color:var(--rp-text); }} .rp-dash-alert-sub {{ color:var(--rp-muted); font-size:.86rem; margin-top:2px; }}
+.rp-dash-section,.note-section-label,.note-library-title,.note-form-title {{ font:600 1.1rem var(--rp-cond); color:var(--rp-text); margin:22px 0 10px; }}
+.note-section-label span {{ display:none; }}
+.rp-chart-title {{ font-weight:600; font-size:.92rem; color:var(--rp-text); margin:4px 0 8px; }}
+.note-tip,.notes-toolbar,.notes-result-bar,.note-image-strip {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); padding:12px 14px; margin:6px 0 14px; color:var(--rp-text); font-size:.88rem; }}
+.notes-toolbar {{ display:flex; justify-content:space-between; align-items:center; gap:12px; }}
+.notes-toolbar-title {{ font-weight:600; }} .notes-toolbar-sub,.note-form-sub {{ color:var(--rp-muted); font-size:.84rem; }}
+.notes-count {{ font-weight:600; font-variant-numeric:tabular-nums; }}
+.notes-result-bar {{ display:flex; gap:8px; color:var(--rp-muted); }}
+.hiit-editor-page {{ display:none; }}
+.hiit-editor-image-head {{ display:flex; justify-content:space-between; gap:12px; margin:16px 0 8px; }}
+.hiit-editor-image-title,.hiit-editor-canvas-label strong {{ font-weight:600; color:var(--rp-text); font-size:.92rem; }}
+.hiit-editor-image-help,.hiit-editor-canvas-label span {{ color:var(--rp-muted); font-size:.84rem; }}
+.hiit-editor-canvas {{ margin-top:12px; }} .hiit-editor-canvas-label {{ display:flex; justify-content:space-between; gap:10px; }}
+.rp-acao {{ padding:12px 14px; border:1px solid var(--rp-border); border-radius:var(--rp-r-box); background:var(--rp-surface); font-size:.92rem; }}
+.profile-img {{ display:none; }}
 
-    /* ===== GRÁFICOS ===== */
-    .js-plotly-plot .plotly .modebar {{ display:none !important; }}
+/* ---------- Visão geral 7.0 ---------- */
+.rp7-cardhead {{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin:2px 0 10px; }}
+.rp7-cardhead b {{ font:600 1.02rem var(--rp-cond); color:var(--rp-text); }}
+.rp7-cardhead span {{ color:var(--rp-muted); font-size:.82rem; }}
+.rp7-list {{ display:flex; flex-direction:column; margin-bottom:10px; }}
+.rp7-row {{ display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--rp-line2); }}
+.rp7-row:first-child {{ border-top:0; }}
+.rp7-row-tight {{ padding:4px 0; border-top:0; }}
+.rp7-row b {{ display:block; font-weight:500; font-size:.92rem; color:var(--rp-text); line-height:1.35; }}
+.rp7-row small {{ color:var(--rp-muted); font-size:.8rem; }}
+.rp7-dot {{ width:8px; height:8px; border-radius:50%; background:var(--rp-muted); flex:none; margin-top:7px; }}
+.rp7-dot.rp7-late {{ background:#ef4444; }}
+.rp7-more {{ color:var(--rp-muted); font-size:.82rem; padding:6px 0 0 18px; }}
+.rp7-empty {{ color:var(--rp-muted); font-size:.9rem; padding:6px 0 10px; }}
+.rp7-box {{ background:var(--rp-surface); border:1px dashed var(--rp-border); border-radius:var(--rp-r-box); padding:22px; text-align:center; }}
+.rp7-heatwrap {{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }}
+.rp7-heatdays {{ display:grid; grid-template-rows:repeat(7,13px); gap:3px; font-size:.68rem; color:var(--rp-muted); line-height:13px; }}
+.rp7-heat {{ display:grid; grid-template-rows:repeat(7,13px); grid-auto-flow:column; grid-auto-columns:13px; gap:3px; }}
+.rp7-h {{ display:inline-block; width:13px; height:13px; border-radius:3px; background:var(--rp-line2); }}
+.rp7-hf {{ background:transparent; }}
+.rp7-h1 {{ background:color-mix(in srgb, var(--rp-ink) 22%, transparent); }}
+.rp7-h2 {{ background:color-mix(in srgb, var(--rp-ink) 45%, transparent); }}
+.rp7-h3 {{ background:color-mix(in srgb, var(--rp-ink) 70%, transparent); }}
+.rp7-h4 {{ background:var(--rp-ink); }}
+.rp7-heatleg {{ display:flex; align-items:center; gap:3px; justify-content:flex-end; color:var(--rp-muted); font-size:.74rem; margin-top:8px; }}
+.rp7-heatleg .rp7-h {{ width:11px; height:11px; }}
+.rp7-sr b {{ font-weight:600; }} .rp7-sr span {{ color:var(--rp-muted); font-size:.82rem; margin-left:6px; }}
+.rp7-sr ul {{ margin:4px 0 6px 0; padding-left:18px; }} .rp7-sr li {{ font-size:.88rem; color:var(--rp-text); }}
+.rp7-sr mark {{ background:color-mix(in srgb, #eab308 30%, transparent); color:inherit; border-radius:3px; padding:0 2px; }}
+[data-testid="stSidebar"] .st-key-busca_global input {{ font-size:.88rem !important; }}
 
-    @media(max-width:760px) {{
-        .main .block-container {{ padding:.85rem .65rem 2.5rem !important; }}
-        h1 {{ font-size:1.52rem !important; }}
-        .rp-topbar {{ align-items:flex-start; margin-bottom:13px; }}
-        .rp-status {{ display:none; }}
-        [data-testid="stTabs"] button[role="tab"] {{ padding:9px 10px 8px !important; font-size:.75rem !important; }}
-        .stButton > button {{ min-height:43px !important; }}
-    }}
-    /* ===== RESPONSIVIDADE 2.9.13 — CELULAR / TABLET ===== */
-    /* Objetivo: no mobile, priorizar leitura e toque sem alterar regras de negócio. */
-    @media (max-width: 900px) {{
-        .main .block-container {{ max-width:100% !important; padding:.9rem .9rem 3rem !important; }}
-        .main .block-container > div {{ gap:.7rem !important; }}
-        h1 {{ font-size:1.65rem !important; line-height:1.18 !important; }}
-        h2 {{ font-size:1.35rem !important; line-height:1.2 !important; }}
-        h3 {{ font-size:1.12rem !important; line-height:1.25 !important; }}
-        p, li, label, .stMarkdown {{ font-size:.92rem !important; line-height:1.48 !important; }}
-        [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ font-size:.78rem !important; line-height:1.4 !important; }}
-
-        /* Áreas horizontais passam a ocupar a largura disponível. */
-        [data-testid="stHorizontalBlock"] {{ gap:.65rem !important; }}
-        [data-testid="stHorizontalBlock"] > [data-testid="column"] {{ min-width:0 !important; }}
-
-        /* Controles maiores para toque. */
-        .stButton > button, div[data-testid="stFormSubmitButton"] > button {{ min-height:46px !important; font-size:.9rem !important; padding:.45rem .75rem !important; }}
-        input, textarea, [data-baseweb="select"] {{ font-size:16px !important; }}
-        [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input, [data-testid="stDateInput"] input, [data-testid="stTimeInput"] input, [data-testid="stTextArea"] textarea {{ min-height:44px !important; font-size:16px !important; }}
-        [data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stMultiSelect"] [data-baseweb="select"] {{ min-height:44px !important; }}
-        [data-testid="stFileUploadDropzone"] {{ min-height:88px !important; }}
-
-        /* Abas: rolagem horizontal em vez de comprimir os nomes. */
-        [data-testid="stTabs"] [role="tablist"] {{ overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:none !important; white-space:nowrap !important; }}
-        [data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {{ display:none !important; }}
-        [data-testid="stTabs"] button[role="tab"] {{ flex:0 0 auto !important; padding:11px 14px 9px !important; min-height:42px !important; font-size:.84rem !important; }}
-
-        /* Tabelas: nunca esmagar o conteúdo; permitir rolagem lateral. */
-        [data-testid="stDataFrame"], [data-testid="stTable"] {{ width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; }}
-        [data-testid="stDataFrame"] > div, [data-testid="stTable"] > div {{ max-width:100% !important; overflow-x:auto !important; }}
-        [data-testid="stDataFrame"] th, [data-testid="stTable"] th {{ font-size:.75rem !important; padding:10px !important; white-space:nowrap !important; }}
-        [data-testid="stDataFrame"] td, [data-testid="stTable"] td {{ font-size:.84rem !important; padding:10px !important; white-space:nowrap !important; }}
-
-        /* Gráficos ocupam a largura e ganham altura suficiente para leitura. */
-        .js-plotly-plot, .stPlotlyChart {{ width:100% !important; max-width:100% !important; }}
-        .js-plotly-plot .plot-container, .js-plotly-plot .svg-container {{ max-width:100% !important; }}
-
-        /* Cards e métricas mais legíveis. */
-        div[data-testid="metric-container"] {{ padding:12px !important; min-height:78px !important; }}
-        div[data-testid="metric-container"] label {{ font-size:.74rem !important; }}
-        div[data-testid="metric-container"] [data-testid="stMetricValue"] {{ font-size:1.3rem !important; }}
-        div[data-testid="stVerticalBlockBorderWrapper"] {{ padding:.1rem !important; }}
-
-        /* Cronograma: títulos e tarefas não podem ficar microscópicos. */
-        .rp-simple-crono-title, .rp-planner-title {{ font-size:1.5rem !important; }}
-        .rp-simple-crono-sub, .rp-planner-sub {{ font-size:.86rem !important; line-height:1.45 !important; }}
-        .rp-task {{ padding:10px 7px !important; gap:9px !important; }}
-        .rp-task-title {{ font-size:.9rem !important; line-height:1.4 !important; }}
-        .rp-task-meta {{ font-size:.74rem !important; line-height:1.35 !important; }}
-        .rp-day-name, .rp-week-name {{ font-size:.9rem !important; }}
-        .rp-day-count, .rp-week-meta {{ font-size:.72rem !important; }}
-
-        /* Cabeçalhos internos deixam de disputar espaço com datas/status. */
-        .rp-dash-hero, .rp-topbar, .rp-simple-crono-head, .rp-planner-hero {{ gap:10px !important; }}
-        .rp-dash-date, .rp-status, .rp-planner-date {{ display:none !important; }}
-    }}
-
-    @media (max-width: 600px) {{
-        .main .block-container {{ padding:.7rem .55rem 2.5rem !important; }}
-        h1 {{ font-size:1.48rem !important; }}
-        h2 {{ font-size:1.25rem !important; }}
-        h3 {{ font-size:1.05rem !important; }}
-        p, li, label, .stMarkdown {{ font-size:.9rem !important; }}
-
-        /* No celular, colunas de formulário/cartões empilham; isso evita conteúdo fora da tela. */
-        [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap !important; align-items:stretch !important; }}
-        [data-testid="stHorizontalBlock"] > [data-testid="column"] {{ flex:1 1 100% !important; width:100% !important; max-width:100% !important; }}
-
-        /* Exceção visual: pequenos grupos de métricas continuam lado a lado quando houver espaço. */
-        .rp-dash-hero, .rp-planner-hero {{ display:block !important; }}
-        .rp-dash-title {{ font-size:1.48rem !important; }}
-        .rp-dash-sub {{ font-size:.82rem !important; }}
-
-        /* Botões com texto inteiro e sem corte. */
-        .stButton > button, div[data-testid="stFormSubmitButton"] > button {{ width:100% !important; white-space:normal !important; min-height:46px !important; line-height:1.25 !important; }}
-
-        /* Selects/tabs nunca ficam estreitos demais. */
-        [data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stTextInput"], [data-testid="stNumberInput"], [data-testid="stDateInput"], [data-testid="stTimeInput"], [data-testid="stTextArea"] {{ width:100% !important; }}
-        [data-testid="stTabs"] button[role="tab"] {{ padding-left:12px !important; padding-right:12px !important; font-size:.82rem !important; }}
-
-        /* Tabelas e editores continuam completos: deslize horizontalmente quando necessário. */
-        [data-testid="stDataFrame"] {{ font-size:.84rem !important; }}
-        .rp-week-head {{ padding:10px !important; }}
-        .rp-day-card {{ padding:10px !important; }}
-        .rp-task-priority {{ display:none !important; }}
-
-        /* Reduz excesso de margens verticais sem reduzir a legibilidade. */
-        hr {{ margin:.65rem 0 !important; }}
-    }}
-
-    @media(prefers-reduced-motion:reduce) {{ *,*::before,*::after {{ transition:none !important; animation:none !important; }} }}
-    </style>
-    """
+/* ---------- Barra de abas do celular ---------- */
+.st-key-rp5_tabbar {{ display:none !important; }}
+@media (max-width:900px) {{
+  [data-testid="stMainBlockContainer"],.main .block-container {{ padding:1.4rem 1.1rem 3rem !important; }}
+  .rp6-title {{ font-size:1.9rem; }}
+}}
+@media (max-width:768px) {{
+  .st-key-rp5_tabbar {{ display:block !important; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:999;
+    background:{'rgba(20,30,33,.86)' if T['dark'] else 'rgba(255,255,255,.88)'}; backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    border:1px solid var(--rp-border); border-radius:16px; padding:5px !important; box-shadow:0 14px 36px -14px rgba(0,0,0,.4); }}
+  .st-key-rp5_tabbar [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:2px !important; }}
+  .st-key-rp5_tabbar :is([data-testid="stColumn"],[data-testid="column"]) {{ min-width:0 !important; flex:1 1 0 !important; width:auto !important; }}
+  .st-key-rp5_tabbar button {{ flex-direction:column !important; height:50px !important; min-height:50px !important; padding:2px !important; gap:1px !important; border:0 !important; background:transparent !important; color:var(--rp-muted) !important; }}
+  .st-key-rp5_tabbar button p {{ font-size:.68rem !important; }}
+  .st-key-rp5_tabbar button[kind*="rimary"] {{ background:var(--rp-hover) !important; color:var(--rp-text) !important; }}
+  [data-testid="stMainBlockContainer"],.main .block-container {{ padding:1rem .85rem 112px !important; }}
+  .rp6-title {{ font-size:1.65rem; }} .rp6-meta {{ text-align:left; }} .rp6-trace {{ margin:12px 0 18px; }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) {{ flex-wrap:wrap !important; }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]) {{ flex:1 1 45% !important; min-width:45% !important; border-left:0 !important; }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(n+3) {{ border-top:1px solid var(--rp-line2); }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(even) {{ border-left:1px solid var(--rp-line2) !important; }}
+  [data-testid="stMetric"] {{ padding:12px 14px !important; }}
+  [data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font-size:1.4rem !important; }}
+  .stButton button,[data-testid="stFormSubmitButton"] button {{ min-height:44px !important; }}
+  input,textarea {{ font-size:16px !important; }}  /* evita zoom automático no iPhone */
+}}
+@media (prefers-reduced-motion:reduce) {{ *,*::before,*::after {{ animation:none !important; transition:none !important; }} .rp6-trace path {{ stroke-dashoffset:0; }} }}
+::-webkit-scrollbar {{ width:10px; height:10px; }} ::-webkit-scrollbar-thumb {{ background:var(--rp-border); border-radius:10px; border:2px solid transparent; background-clip:padding-box; }}
+</style>"""
     st.markdown(css, unsafe_allow_html=True)
+    try:  # gráficos seguem o mesmo sistema
+        import plotly.io as pio
+        nome = "rp_dark" if T["dark"] else "rp_light"
+        if nome not in pio.templates:
+            pio.templates[nome] = go.layout.Template(layout=dict(
+                font=dict(family="IBM Plex Sans, sans-serif", color=T["muted"], size=12),
+                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                colorway=[T["ink"], "#3b82f6", "#eab308", "#22c55e", "#ef4444", "#a855f7"],
+                xaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
+                yaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
+                legend=dict(font=dict(color=T["muted"])), hoverlabel=dict(font=dict(family="IBM Plex Sans"))))
+        pio.templates.default = nome
+    except Exception:
+        pass
 
 
-def aplicar_ui_v3(modo):
-    """Residência PRO 4.0 — linguagem visual editorial/clinical workspace."""
-    dark = modo == "Escuro"
-    if dark:
-        bg="#0f1215"; surface="#171b20"; surface2="#1d2329"; border="#303840"
-        text="#f3f0e9"; muted="#9aa3aa"; accent="#e56b4f"; accent2="#f08a70"
-        input_bg="#12161a"; hover="#222930"; sidebar="#111418"
-    else:
-        bg="#f3f1ec"; surface="#fffdf8"; surface2="#f7f4ee"; border="#ddd8cf"
-        text="#202428"; muted="#737a7f"; accent="#c94f36"; accent2="#e56b4f"
-        input_bg="#fffdf9"; hover="#eeeae2"; sidebar="#e8e4dc"
-    css=f"""
-    <style>
-    :root {{
-      --v4-bg:{bg}; --v4-surface:{surface}; --v4-surface2:{surface2}; --v4-border:{border};
-      --v4-text:{text}; --v4-muted:{muted}; --v4-accent:{accent}; --v4-accent2:{accent2};
-      --v4-input:{input_bg}; --v4-hover:{hover}; --v4-sidebar:{sidebar};
-    }}
-    html,body,[data-testid="stAppViewContainer"],.stApp,.main {{background:{bg} !important;color:{text} !important;}}
-    [data-testid="stHeader"] {{background:transparent !important; height:0 !important;}}
-    .main .block-container {{max-width:1500px !important;padding:2.1rem 3.2rem 5rem !important;}}
-    *,*::before,*::after {{box-sizing:border-box;}}
-    body,button,input,textarea,select {{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;}}
-    h1,h2,h3,h4,h5,h6 {{color:{text} !important;letter-spacing:-.045em !important;}}
-    h1 {{font-size:2.45rem !important;font-weight:820 !important;line-height:1.05 !important;}}
-    h2 {{font-size:1.55rem !important;font-weight:790 !important;}}
-    h3 {{font-size:1.12rem !important;font-weight:760 !important;}}
-    p,li,label,[data-testid="stMarkdownContainer"] {{color:{text};}}
-    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{color:{muted} !important;}}
+TRACE_SVG = ("<svg viewBox='0 0 132 26' width='132' height='26' aria-hidden='true'><path d='M0 15h34l5-4 5 4h8l3 4 6-17 6 22 4-9h10l6-5 7 5h38' "
+             "fill='none' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")
 
-    /* ===== SIDEBAR / NAVEGACAO ===== */
-    [data-testid="stSidebar"] {{background:{sidebar} !important;border-right:1px solid {border} !important;}}
-    [data-testid="stSidebar"] > div:first-child {{padding-top:0 !important;}}
-    [data-testid="stSidebar"] .block-container {{padding:1.35rem .85rem 1rem !important;}}
-    .rp-brand {{padding:8px 13px 22px !important;margin-bottom:18px !important;border-bottom:1px solid {border} !important;}}
-    .rp-brand-title {{font-size:1.15rem !important;font-weight:900 !important;letter-spacing:-.035em !important;color:{text} !important;}}
-    .rp-brand-title::first-letter {{color:{accent} !important;}}
-    .rp-brand-sub {{font-size:.57rem !important;letter-spacing:.18em !important;font-weight:800 !important;color:{muted} !important;margin-top:7px !important;}}
-    .profile-img {{width:44px !important;height:44px !important;border:1px solid {border} !important;margin:0 0 8px 12px !important;box-shadow:none !important;}}
-    .rp-nav-caption {{font-size:.58rem !important;letter-spacing:.17em !important;font-weight:850 !important;color:{muted} !important;padding:12px 12px 7px !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] {{gap:3px !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label {{padding:10px 12px !important;margin:0 !important;border:1px solid transparent !important;border-radius:5px !important;background:transparent !important;transition:.12s ease !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{background:{hover} !important;border-color:{border} !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{background:{text} !important;border-color:{text} !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] label p {{color:{muted} !important;font-size:.79rem !important;font-weight:680 !important;margin:0 !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {{color:{bg} !important;font-weight:800 !important;}}
 
-    /* Navegação robusta por botões: sem círculos de radio e com área de toque ampla. */
-    [data-testid="stSidebar"] .stButton > button {{
-      width:100% !important; min-height:39px !important; margin:1px 0 !important;
-      padding:7px 12px !important; border-radius:7px !important;
-      border:1px solid transparent !important; background:transparent !important;
-      color:{muted} !important; text-align:left !important;
-      justify-content:flex-start !important; box-shadow:none !important;
-      font-size:.80rem !important; font-weight:680 !important;
-    }}
-    [data-testid="stSidebar"] .stButton > button:hover {{
-      background:{hover} !important; border-color:{border} !important;
-      color:{text} !important; transform:none !important;
-    }}
-    [data-testid="stSidebar"] .stButton > button[kind="primary"],
-    [data-testid="stSidebar"] .stButton > button[data-testid="baseButton-primary"] {{
-      background:{text} !important; border-color:{text} !important; color:{bg} !important;
-      font-weight:800 !important;
-    }}
-    [data-testid="stSidebar"] .stButton > button[kind="primary"] p,
-    [data-testid="stSidebar"] .stButton > button[data-testid="baseButton-primary"] p {{
-      color:{bg} !important; font-weight:800 !important;
-    }}
-    [data-testid="stSidebar"] .stButton > button p {{
-      margin:0 !important; line-height:1.2 !important; text-align:left !important;
-    }}
-    @media(max-width:760px) {{
-      [data-testid="stSidebar"] .block-container {{padding:.85rem .72rem 1rem !important;}}
-      .rp-brand {{padding:5px 10px 14px !important;margin-bottom:8px !important;}}
-      .rp-brand-title {{font-size:1rem !important;}}
-      .rp-brand-sub {{font-size:.50rem !important;margin-top:4px !important;}}
-      .rp-nav-caption {{padding:8px 9px 5px !important;}}
-      [data-testid="stSidebar"] .stButton > button {{min-height:42px !important;font-size:.82rem !important;padding:8px 11px !important;}}
-    }}
-    [data-testid="stSidebar"] hr {{border-color:{border} !important;margin:15px 0 !important;}}
-
-    /* ===== CABECALHO DE PAGINA ===== */
-    .rp-topbar {{display:flex !important;align-items:flex-end !important;justify-content:space-between !important;gap:24px !important;padding:0 0 24px !important;margin:0 0 30px !important;border-bottom:1px solid {border} !important;}}
-    .rp-kicker {{font-size:.59rem !important;letter-spacing:.2em !important;font-weight:900 !important;color:{accent} !important;margin-bottom:8px !important;}}
-    .rp-topbar-title {{font-size:2.15rem !important;line-height:1 !important;font-weight:850 !important;letter-spacing:-.055em !important;color:{text} !important;}}
-    .rp-topbar-sub {{font-size:.78rem !important;color:{muted} !important;margin-top:9px !important;max-width:680px !important;}}
-    .rp-status {{font-size:.68rem !important;font-weight:750 !important;color:{muted} !important;border-left:2px solid {accent} !important;padding:4px 0 4px 12px !important;white-space:nowrap !important;}}
-    .rp-dot {{width:7px !important;height:7px !important;background:{accent} !important;display:inline-block !important;border-radius:50% !important;margin-right:7px !important;}}
-
-    /* ===== SUPERFICIES ===== */
-    [data-testid="stVerticalBlockBorderWrapper"] {{background:{surface} !important;border-color:{border} !important;border-radius:4px !important;box-shadow:none !important;}}
-    [data-testid="metric-container"] {{background:{surface} !important;border:1px solid {border} !important;border-radius:4px !important;padding:18px 19px !important;box-shadow:none !important;}}
-    [data-testid="metric-container"] label {{color:{muted} !important;font-size:.61rem !important;text-transform:uppercase !important;letter-spacing:.13em !important;font-weight:850 !important;}}
-    [data-testid="metric-container"] [data-testid="stMetricValue"] {{color:{text} !important;font-size:1.65rem !important;font-weight:850 !important;letter-spacing:-.045em !important;}}
-    [data-testid="stExpander"] {{background:{surface} !important;border:1px solid {border} !important;border-radius:4px !important;box-shadow:none !important;}}
-    [data-testid="stExpander"] summary {{padding:13px 15px !important;}}
-    [data-testid="stExpander"] summary p {{font-weight:760 !important;font-size:.82rem !important;}}
-    [data-testid="stDataFrame"],[data-testid="stTable"] {{border:1px solid {border} !important;border-radius:4px !important;overflow:hidden !important;}}
-    [data-testid="stAlert"] {{border-radius:4px !important;}}
-    hr {{border-color:{border} !important;margin:1.7rem 0 !important;}}
-
-    /* ===== FORMULARIOS ===== */
-    [data-baseweb="input"] > div,[data-baseweb="textarea"] > div,[data-baseweb="select"] > div,[data-testid="stFileUploadDropzone"] {{background:{input_bg} !important;border:1px solid {border} !important;border-radius:4px !important;box-shadow:none !important;}}
-    [data-baseweb="input"] > div:focus-within,[data-baseweb="textarea"] > div:focus-within,[data-baseweb="select"] > div:focus-within {{border-color:{accent} !important;box-shadow:0 0 0 1px {accent} !important;}}
-    input,textarea,[data-baseweb="select"] span {{color:{text} !important;-webkit-text-fill-color:{text} !important;}}
-    input::placeholder,textarea::placeholder {{color:{muted} !important;-webkit-text-fill-color:{muted} !important;}}
-    .stButton > button,div[data-testid="stFormSubmitButton"] > button {{min-height:40px !important;border:1px solid {border} !important;border-radius:4px !important;background:{surface} !important;color:{text} !important;box-shadow:none !important;font-weight:750 !important;transition:.12s ease !important;}}
-    .stButton > button:hover,div[data-testid="stFormSubmitButton"] > button:hover {{background:{hover} !important;border-color:{accent} !important;transform:none !important;}}
-    button[kind="primary"],button[data-testid="baseButton-primary"] {{background:{accent} !important;border-color:{accent} !important;color:#fff !important;}}
-    button[kind="primary"] p,button[kind="primary"] span,button[data-testid="baseButton-primary"] p,button[data-testid="baseButton-primary"] span {{color:#fff !important;}}
-
-    /* ===== ABAS / TABELAS ===== */
-    [data-testid="stTabs"] [data-baseweb="tab-list"] {{gap:0 !important;border-bottom:1px solid {border} !important;}}
-    [data-testid="stTabs"] [data-baseweb="tab"] {{padding:11px 17px !important;background:transparent !important;border-radius:0 !important;border-bottom:2px solid transparent !important;}}
-    [data-testid="stTabs"] [data-baseweb="tab"] p,[data-testid="stTabs"] [data-baseweb="tab"] span {{color:{muted} !important;font-size:.74rem !important;font-weight:780 !important;}}
-    [data-testid="stTabs"] [aria-selected="true"] {{border-bottom-color:{accent} !important;}}
-    [data-testid="stTabs"] [aria-selected="true"] p,[data-testid="stTabs"] [aria-selected="true"] span {{color:{text} !important;}}
-    [data-testid="stMarkdownContainer"] table {{border-collapse:collapse !important;width:100% !important;background:{surface} !important;}}
-    [data-testid="stMarkdownContainer"] th {{font-size:.62rem !important;text-transform:uppercase !important;letter-spacing:.11em !important;color:{muted} !important;background:{surface2} !important;border-bottom:1px solid {border} !important;padding:10px 12px !important;}}
-    [data-testid="stMarkdownContainer"] td {{border-bottom:1px solid {border} !important;padding:10px 12px !important;}}
-
-    /* ===== CARTOES E BLOCOS VISUAIS EXISTENTES ===== */
-    .rp-dash-hero {{background:{surface} !important;border:1px solid {border} !important;border-radius:4px !important;padding:28px 30px !important;margin-bottom:18px !important;}}
-    .rp-dash-eyebrow {{font-size:.58rem !important;letter-spacing:.18em !important;font-weight:900 !important;color:{accent} !important;}}
-    .rp-dash-title {{font-size:2.05rem !important;font-weight:850 !important;letter-spacing:-.055em !important;color:{text} !important;margin-top:7px !important;}}
-    .rp-dash-sub {{font-size:.78rem !important;color:{muted} !important;margin-top:8px !important;}}
-    .rp-dash-date {{font-size:.66rem !important;color:{muted} !important;font-weight:800 !important;letter-spacing:.08em !important;}}
-    .rp-dash-alert {{background:{surface2} !important;border-left:3px solid {accent} !important;border-top:1px solid {border} !important;border-right:1px solid {border} !important;border-bottom:1px solid {border} !important;border-radius:3px !important;padding:13px 15px !important;margin:0 0 18px !important;}}
-    .rp-dash-alert-title {{font-weight:820 !important;color:{text} !important;font-size:.82rem !important;}}
-    .rp-dash-alert-sub {{font-size:.71rem !important;color:{muted} !important;margin-top:3px !important;}}
-
-    /* ===== MOBILE ===== */
-    @media(max-width:760px) {{
-      .main .block-container {{padding:1rem .78rem 3rem !important;}}
-      h1 {{font-size:1.65rem !important;}} h2 {{font-size:1.28rem !important;}}
-      .rp-topbar {{align-items:flex-start !important;flex-direction:column !important;gap:8px !important;padding-bottom:17px !important;margin-bottom:20px !important;}}
-      .rp-topbar-title {{font-size:1.62rem !important;}}
-      .rp-topbar-sub {{font-size:.72rem !important;line-height:1.45 !important;}}
-      .rp-status {{display:none !important;}}
-      .rp-dash-hero {{padding:21px 18px !important;}}
-      .rp-dash-title {{font-size:1.7rem !important;}}
-      [data-testid="stTabs"] [data-baseweb="tab-list"] {{overflow-x:auto !important;scrollbar-width:none !important;}}
-      [data-testid="stTabs"] [data-baseweb="tab"] {{flex:0 0 auto !important;padding:10px 12px !important;}}
-      [data-testid="metric-container"] {{padding:13px !important;}}
-      [data-testid="metric-container"] [data-testid="stMetricValue"] {{font-size:1.25rem !important;}}
-      .stButton > button,div[data-testid="stFormSubmitButton"] > button {{min-height:44px !important;}}
-    }}
-    </style>
-    """
-    st.markdown(css, unsafe_allow_html=True)
-
-def aplicar_ui_elite(modo):
-    """Camada premium final: profundidade, tipografia e micro-interações."""
-    dark = modo == "Escuro"
-    glow = "rgba(229,107,79,.16)" if dark else "rgba(201,79,54,.10)"
-    card = "linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))" if dark else "linear-gradient(180deg,#fffdf8,#faf7f1)"
-    sh = "0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.55)" if dark else "0 1px 2px rgba(30,25,20,.05),0 12px 28px -16px rgba(30,25,20,.22)"
-    st.markdown(f"""<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap');
-    .stApp {{background-image:radial-gradient(1200px 500px at 85% -10%,{glow},transparent 60%) !important;background-attachment:fixed !important;}}
-    .rp-topbar-title,h1,h2 {{font-family:Fraunces,Georgia,serif !important;letter-spacing:-.02em !important;}}
-    h3,h4,h5 {{letter-spacing:-.01em !important;font-weight:650 !important;}}
-    [data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stExpander"] details,[data-testid="stForm"] {{
-      background:{card} !important;border:1px solid var(--v4-border,rgba(127,127,127,.2)) !important;border-radius:16px !important;box-shadow:{sh} !important;
-      transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}}
-    [data-testid="stMetric"] {{padding:16px 18px !important;}}
-    [data-testid="stMetric"]:hover {{transform:translateY(-2px);border-color:var(--v4-accent,#e56b4f) !important;}}
-    [data-testid="stMetricValue"] {{font-weight:750 !important;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}}
-    [data-testid="stMetricLabel"] p {{text-transform:uppercase;font-size:.72rem !important;letter-spacing:.08em;opacity:.75;}}
-    .stButton>button,.stDownloadButton>button,[data-testid="stFormSubmitButton"]>button {{border-radius:12px !important;font-weight:600 !important;transition:all .15s ease !important;}}
-    .stButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover {{transform:translateY(-1px);box-shadow:0 6px 18px -8px var(--v4-accent,#e56b4f) !important;}}
-    .stButton>button[kind="primary"],[data-testid="stFormSubmitButton"]>button {{background:linear-gradient(135deg,var(--v4-accent,#e56b4f),var(--v4-accent2,#f08a70)) !important;border:0 !important;color:#fff !important;}}
-    .stTabs [data-baseweb="tab-list"] {{gap:4px;background:rgba(127,127,127,.08);padding:4px;border-radius:12px;}}
-    .stTabs [data-baseweb="tab"] {{border-radius:9px !important;padding:6px 14px !important;}}
-    .stTabs [aria-selected="true"] {{background:var(--v4-surface,#fff) !important;box-shadow:0 2px 8px rgba(0,0,0,.12);}}
-    .stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"] {{display:none !important;}}
-    input,textarea,[data-baseweb="select"]>div {{border-radius:10px !important;}}
-    input:focus,textarea:focus {{box-shadow:0 0 0 3px {glow} !important;}}
-    [data-testid="stSidebar"] .stButton>button {{justify-content:flex-start !important;border-radius:10px !important;}}
-    .rp-acao {{padding:12px 16px;border-radius:12px;border:1px solid var(--v4-border,rgba(127,127,127,.2));background:{card};margin:2px 0;}}
-    ::-webkit-scrollbar {{width:10px;height:10px}} ::-webkit-scrollbar-thumb {{background:rgba(127,127,127,.35);border-radius:10px;border:2px solid transparent;background-clip:padding-box}}
-    @media (max-width:768px) {{.main .block-container {{padding:1rem .8rem 4rem !important;}} [data-testid="stMetric"] {{padding:12px !important;}}}}
-    @media (prefers-reduced-motion:reduce) {{*{{transition:none !important}}}}
-    </style>""", unsafe_allow_html=True)
+def rp_plot(fig, **kw):
+    """Desenha qualquer gráfico Plotly no padrão visual do app (fonte, cores, grade, tooltip)."""
+    T = tokens()
+    try:
+        fig.update_layout(font=dict(family="IBM Plex Sans, sans-serif", color=T["muted"], size=12),
+                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                          hoverlabel=dict(bgcolor=T["surface"], bordercolor=T["line"], font=dict(color=T["text"], family="IBM Plex Sans, sans-serif", size=13)),
+                          legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, font=dict(color=T["muted"]), title_text="", bgcolor="rgba(0,0,0,0)"))
+        fig.update_xaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
+        fig.update_yaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
+    except Exception:
+        pass
+    kw.pop("theme", None)
+    kw.setdefault("use_container_width", True)
+    kw["config"] = {"displayModeBar": False, "displaylogo": False, "responsive": True}
+    return st.plotly_chart(fig, theme=None, **kw)
 
 
 def render_shell(menu, nome, modo, rev_hoje=None, streak=0, on_nav=None):
-    """Cabeçalho 5.0: título, contexto do dia e ações rápidas, padrão apps premium."""
+    """Cabeçalho único de cada tela: título, uma frase útil e o contexto do dia."""
     nomes = {
-        "🏠 Dashboard": ("Visão geral", "O que importa agora: ritmo, desempenho e próximas ações."),
-        "🗓️ Cronograma IA": ("Plano de estudo", "Organize a semana e avance aula por aula."),
-        "🧠 Revisão Final": ("Revisão final", "Reta final organizada por semana e por área."),
-        "⚡ Revisão HIIT": ("Revisão HIIT", "Recupere rapidamente os conteúdos que exigem reforço."),
-        "🎯 Questões": ("Questões", "Registre sessões, acompanhe acertos e ataque pontos fracos."),
-        "📚 Registro de Aulas": ("Aulas", "Histórico do conteúdo visto e do progresso por área."),
-        "📝 Anotações Rápidas": ("Caderno", "Notas de estudo organizadas para consulta rápida."),
-        "📅 Agenda de Revisões": ("Agenda", "Revisões previstas, atrasos e histórico."),
-        "✨ AI Tutor & Flashcards": ("Tutor e cartões", "Estudo ativo, perguntas e revisão espaçada."),
-        "📁 Materiais e Simulados": ("Biblioteca", "Materiais, documentos e simulados em um só lugar."),
-        "🏥 Simulados & OSCE": ("Simulados e OSCE", "Treino de prova objetiva e estações práticas."),
-        "📍 GPS da Aprovação": ("GPS da aprovação", "Prontidão, tendência e a rota de hoje."),
-        "⏱️ Modo Foco": ("Modo foco", "Blocos de estudo concentrado e histórico de sessões."),
-        "⚙️ Configurações": ("Configurações", "Preferências, conta e aparência."),
+        "🏠 Dashboard": ("Visão geral", "Seu desempenho e o que fazer a seguir."),
+        "🗓️ Cronograma IA": ("Plano de estudo", "As aulas da semana, por prioridade."),
+        "🧠 Revisão Final": ("Revisão final", "A reta final organizada por semana e por área."),
+        "⚡ Revisão HIIT": ("Revisão HIIT", "Blocos intensivos com revisões em calendário próprio."),
+        "🎯 Questões": ("Questões", "Registre sessões e descubra onde você erra."),
+        "📚 Registro de Aulas": ("Aulas", "O que você já assistiu, dia a dia."),
+        "📝 Anotações Rápidas": ("Caderno", "Resumos por área, com imagens e revisão ativa."),
+        "📅 Agenda de Revisões": ("Agenda", "Revisões de hoje, próximas e concluídas."),
+        "✨ AI Tutor & Flashcards": ("Tutor e cartões", "Tire dúvidas e revise com repetição espaçada."),
+        "📁 Materiais e Simulados": ("Biblioteca", "Seus PDFs de estudo, guardados na nuvem."),
+        "🏥 Simulados & OSCE": ("Simulados e OSCE", "Provas, notas de corte e consultório simulado."),
+        "📍 GPS da Aprovação": ("GPS da aprovação", "Quão pronto você está e por onde seguir hoje."),
+        "⏱️ Modo Foco": ("Modo foco", "Blocos de estudo sem interrupção."),
+        "⚙️ Configurações": ("Configurações", "Perfil, aparência e integração com o Telegram."),
         "📱 Instalar App": ("Instalar app", "Tenha o Residência PRO na tela inicial."),
-        "👑 Admin": ("Administração", "Gestão do ambiente e usuários."),
+        "👑 Admin": ("Administração", "Contas, senhas e backup."),
     }
-    titulo, subtitulo = nomes.get(menu, ("Residência PRO", "Preparação para residência médica."))
+    titulo, subtitulo = nomes.get(menu, ("Residência PRO", ""))
     agora = get_agora()
     dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
-    meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-    saud = "Bom dia" if agora.hour < 12 else "Boa tarde" if agora.hour < 18 else "Boa noite"
-    primeiro = html.escape(str(nome or "").split(" ")[0].title())
-    chips = f"<span class='rp5-chip'>📆 {dias[agora.weekday()]}, {agora.day} {meses[agora.month-1]}</span>"
-    if streak: chips += f"<span class='rp5-chip'>🔥 {streak}d</span>"
-    if rev_hoje: chips += f"<span class='rp5-chip rp5-chip-warn'>⏰ {rev_hoje} revisões hoje</span>"
-    kicker = f"{saud}, {primeiro}" if menu == "🏠 Dashboard" else f"Residência PRO  ›  {titulo}"
-    st.markdown(f"""<div class='rp5-top'><div><div class='rp5-kicker'>{kicker}</div>
-        <h1 class='rp5-title'>{titulo}</h1><div class='rp5-sub'>{subtitulo}</div></div>
-        <div class='rp5-chips'>{chips}</div></div>""", unsafe_allow_html=True)
-
-
-def aplicar_ui_shell5(modo):
-    """Estrutura 5.0: sidebar tipo Linear/Notion, header editorial e tab bar mobile."""
-    d = modo == "Escuro"
-    sb = "#0c0f12" if d else "#f1eee8"; tx = "#f3f0e9" if d else "#1d2125"; mu = "#8b949b" if d else "#6f767b"
-    hv = "rgba(255,255,255,.05)" if d else "rgba(0,0,0,.045)"; act = "rgba(229,107,79,.14)" if d else "rgba(201,79,54,.10)"
-    bd = "rgba(255,255,255,.07)" if d else "rgba(0,0,0,.08)"; ac = "#e56b4f" if d else "#c94f36"
-    bar = "rgba(15,18,21,.82)" if d else "rgba(255,253,248,.86)"
-    st.markdown(f"""<style>
-    /* esconde a navegação antiga e ruído do Streamlit */
-    .rp-brand,.rp-nav-caption,.rp-topbar,#MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"] {{display:none !important;}}
-    [data-testid="stSidebar"] {{background:{sb} !important;border-right:1px solid {bd} !important;width:272px !important;}}
-    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{padding:18px 14px 12px !important;}}
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{gap:2px !important;}}
-    .rp5-brand {{display:flex;gap:10px;align-items:center;padding:4px 6px 16px;}}
-    .rp5-brand b {{display:block;font-size:.95rem;color:{tx};letter-spacing:-.01em}} .rp5-brand small {{color:{mu};font-size:.72rem}}
-    .rp5-logo {{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,{ac},#f2a285);box-shadow:0 6px 16px -6px {ac};font-family:Fraunces,Georgia,serif}}
-    .rp5-profile {{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid {bd};border-radius:14px;margin-bottom:10px;background:{hv}}}
-    .rp5-av {{width:36px;height:36px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:{act};color:{ac};font-weight:700;font-size:.85rem;flex:none}}
-    .rp5-pinfo b {{display:block;color:{tx};font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}} .rp5-pinfo small {{color:{mu};font-size:.72rem}}
-    .rp5-group {{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:{mu};padding:14px 10px 4px;}}
-    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button {{
-      justify-content:flex-start !important;text-align:left !important;height:34px !important;min-height:34px !important;padding:0 10px !important;
-      border:0 !important;border-radius:8px !important;background:transparent !important;color:{mu} !important;font-weight:500 !important;font-size:.875rem !important;box-shadow:none !important;transform:none !important;}}
-    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button:hover {{background:{hv} !important;color:{tx} !important;}}
-    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button[kind="primary"] {{background:{act} !important;color:{ac} !important;font-weight:650 !important;box-shadow:inset 2px 0 0 {ac} !important;}}
-    [data-testid="stSidebar"] [class*="st-key-rp5nav_"] .stButton>button p {{font-size:.875rem !important;}}
-    .rp5-spacer {{height:18px;border-bottom:1px solid {bd};margin-bottom:10px}}
-    .st-key-rp5_footer .stButton>button {{height:34px !important;min-height:34px !important;font-size:.8rem !important;background:transparent !important;border:1px solid {bd} !important;color:{mu} !important;box-shadow:none !important}}
-    /* header */
-    .rp5-top {{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:6px 0 18px;margin-bottom:22px;border-bottom:1px solid {bd};}}
-    .rp5-kicker {{font-size:.78rem;color:{mu};font-weight:500;margin-bottom:4px}}
-    .rp5-title {{font-family:Fraunces,Georgia,serif !important;font-size:2.1rem !important;line-height:1.1 !important;margin:0 !important;padding:0 !important;color:{tx} !important;letter-spacing:-.025em !important}}
-    .rp5-sub {{color:{mu};font-size:.92rem;margin-top:6px}}
-    .rp5-chips {{display:flex;gap:8px;flex-wrap:wrap}}
-    .rp5-chip {{font-size:.76rem;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid {bd};background:{hv};color:{tx};white-space:nowrap}}
-    .rp5-chip-warn {{color:{ac};background:{act};border-color:transparent}}
-    .main .block-container,[data-testid="stMainBlockContainer"] {{max-width:1320px !important;padding-top:1.6rem !important}}
-    /* tab bar mobile */
-    .st-key-rp5_tabbar {{display:none !important}}
-    @media (max-width:768px) {{
-      .st-key-rp5_tabbar {{display:block !important;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:999;
-        background:{bar};backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid {bd};border-radius:20px;padding:6px !important;box-shadow:0 12px 40px -12px rgba(0,0,0,.45)}}
-      .st-key-rp5_tabbar [data-testid="stHorizontalBlock"] {{flex-wrap:nowrap !important;gap:4px !important}}
-      .st-key-rp5_tabbar [data-testid="stColumn"],.st-key-rp5_tabbar [data-testid="column"] {{min-width:0 !important;flex:1 1 0 !important;width:auto !important}}
-      .st-key-rp5_tabbar .stButton>button {{flex-direction:column !important;height:50px !important;min-height:50px !important;padding:2px !important;border:0 !important;background:transparent !important;color:{mu} !important;font-size:.66rem !important;gap:0 !important;box-shadow:none !important}}
-      .st-key-rp5_tabbar .stButton>button p {{font-size:.66rem !important}}
-      .st-key-rp5_tabbar .stButton>button[kind="primary"] {{background:{act} !important;color:{ac} !important}}
-      .main .block-container,[data-testid="stMainBlockContainer"] {{padding-bottom:110px !important;padding-left:.8rem !important;padding-right:.8rem !important}}
-      .rp5-title {{font-size:1.6rem !important}} .rp5-top {{margin-bottom:14px;padding-bottom:12px}}
-    }}
-    </style>""", unsafe_allow_html=True)
+    meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    meta = f"{dias[agora.weekday()].capitalize()}, {agora.day} de {meses[agora.month - 1]}"
+    if rev_hoje:
+        meta += f"<br><strong>{rev_hoje} {'revisão' if rev_hoje == 1 else 'revisões'} para hoje</strong>"
+    if menu == "🏠 Dashboard":
+        saud = "Bom dia" if agora.hour < 12 else "Boa tarde" if agora.hour < 18 else "Boa noite"
+        titulo = f"{saud}, {html.escape(str(nome or '').split(' ')[0].title())}"
+    st.markdown(f"""<div class='rp6-head'><div><div class='rp6-title'>{titulo}</div><div class='rp6-sub'>{subtitulo}</div></div>
+        <div class='rp6-meta'>{meta}</div></div><div class='rp6-trace'>{TRACE_SVG}</div>""", unsafe_allow_html=True)
 
 
 def preservar_posicao_caderno(chave="rp_caderno_scroll"):
@@ -1419,8 +799,8 @@ def render_imagem_zoom_seguro(img_b64, chave="rpzoom", altura=360):
         src = "data:image/*;base64," + raw
         src_js = json.dumps(src)
         html_zoom = f"""
-        <div id="rpz_{chave}" style="width:100%;height:{int(altura)}px;position:relative;overflow:hidden;border:1px solid #d7dee7;border-radius:10px;background:#f7f9fb;box-sizing:border-box;font-family:Arial,sans-serif;">
-          <div id="rpv_{chave}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in;background:#f7f9fb;">
+        <div id="rpz_{chave}" style="width:100%;height:{int(altura)}px;position:relative;overflow:hidden;border:1px solid {tokens()["line"]};border-radius:10px;background:{tokens()["surface2"]};box-sizing:border-box;font-family:'IBM Plex Sans',Arial,sans-serif;">
+          <div id="rpv_{chave}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in;background:{tokens()["surface2"]};">
             <img id="rpi_{chave}" src={src_js} draggable="false" style="max-width:94%;max-height:88%;width:auto;height:auto;object-fit:contain;image-rendering:auto;transform:translate(0px,0px) scale(1);transform-origin:center center;user-select:none;-webkit-user-drag:none;" />
           </div>
           <div style="position:absolute;right:8px;top:8px;z-index:5;display:flex;gap:4px;">
@@ -2081,7 +1461,7 @@ BANCO_IMAGENS_OSCE = {
 def renderizar_mensagem_osce(texto):
     modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
     bg_osce = "#1e293b" if modo == "Escuro" else "#ffffff"
-    bd_osce = "#334155" if modo == "Escuro" else "#cbd5e1"
+    bd_osce = "var(--rp-border)"; bg_osce = "var(--rp-surface)"
     
     padrao = r"(?i)\[EXAME:\s*([^\]]+)\]"
     partes = re.split(padrao, texto)
@@ -2094,7 +1474,7 @@ def renderizar_mensagem_osce(texto):
                 img_url = BANCO_IMAGENS_OSCE[chave]
                 st.markdown(f"""
                 <div style="border: 1px solid {bd_osce}; border-radius: 12px; padding: 15px; margin: 15px 0; background-color: {bg_osce}; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-                    <p style="color: #2563eb; font-weight: bold; margin-bottom: 10px; font-size: 16px;">📎 Laudo Anexo: {chave.replace('_', ' ').title()}</p>
+                    <p style="color: var(--rp-text); font-weight: 600; margin-bottom: 10px; font-size: 15px;">Laudo anexo: {chave.replace('_', ' ').title()}</p>
                     <img src="{img_url}" style="width: 100%; border-radius: 8px;">
                 </div>
                 """, unsafe_allow_html=True)
@@ -2439,7 +1819,7 @@ def extrair_cronograma_pdf_textual_rf(pdf_bytes):
 
 
 MENU_COLECOES = {
-    "🏠 Dashboard": ["aulas", "revisoes", "questoes", "questoes_hiit", "revisoes_hiit", "flashcards", "simulados", "focus"],
+    "🏠 Dashboard": ["aulas", "revisoes", "questoes", "questoes_hiit", "revisoes_hiit", "flashcards", "flashcards_hiit", "simulados", "focus", "cronogramas", "revisoes_finais"],
     "🗓️ Cronograma IA": ["cronogramas", "aulas"],
     "🧠 Revisão Final": ["revisoes_finais", "aulas"],
     "⚡ Revisão HIIT": ["questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "aulas"],
@@ -2493,9 +1873,8 @@ def garantir_dados_menu(user_id, menu):
 def gerar_calendario_html(aulas_lista, ano, mes):
     modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
     if modo == "Escuro":
-        bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "#1e293b", "#334155", "#0f172a", "#1e212b", "#94a3b8", "#f8fafc", "#475569"
-    else:
-        bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "#ffffff", "#e2e8f0", "#f8fafc", "#ffffff", "#475569", "#0f172a", "#94a3b8"
+        pass
+    bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "var(--rp-surface)", "var(--rp-line2)", "var(--rp-surface2)", "var(--rp-surface)", "var(--rp-muted)", "var(--rp-text)", "var(--rp-muted)"
         
     cal = calendar.monthcalendar(ano, mes)
     aulas_dict = {}
@@ -2503,7 +1882,7 @@ def gerar_calendario_html(aulas_lista, ano, mes):
         d = parse_data(a.get('data_aula'))
         if d.year == ano and d.month == mes: aulas_dict.setdefault(d.day, []).append(a)
         
-    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
+    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:20px; border:1px solid var(--rp-border);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
     html_code += "<tr>"
     for dia_sem in ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]:
         html_code += f"<th style='text-align:center; padding:8px; color:{tc_th}; background-color: transparent !important; border: none !important; font-size:14px;'>{dia_sem}</th>"
@@ -2527,9 +1906,8 @@ def gerar_calendario_html(aulas_lista, ano, mes):
 def gerar_calendario_revisoes_html(revisoes_lista, ano, mes):
     modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
     if modo == "Escuro":
-        bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "#1e293b", "#334155", "#0f172a", "#1e212b", "#94a3b8", "#f8fafc", "#475569"
-    else:
-        bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "#ffffff", "#e2e8f0", "#f8fafc", "#ffffff", "#475569", "#0f172a", "#94a3b8"
+        pass
+    bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "var(--rp-surface)", "var(--rp-line2)", "var(--rp-surface2)", "var(--rp-surface)", "var(--rp-muted)", "var(--rp-text)", "var(--rp-muted)"
 
     cal = calendar.monthcalendar(ano, mes)
     revs_dict = {}
@@ -2537,7 +1915,7 @@ def gerar_calendario_revisoes_html(revisoes_lista, ano, mes):
         d = parse_data(r.get('data_agendada_obj') if 'data_agendada_obj' in r else r.get('data_agendada'))
         if d and d.year == ano and d.month == mes: revs_dict.setdefault(d.day, []).append(r)
         
-    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
+    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:25px; border:1px solid var(--rp-border);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
     html_code += "<tr>"
     for dia_sem in ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]:
         html_code += f"<th style='text-align:center; padding:8px; color:{tc_th}; background-color: transparent !important; border: none !important; font-size:14px;'>{dia_sem}</th>"
@@ -2586,7 +1964,7 @@ def render_hiit_note_format_toolbar():
     """Barra de edição exclusiva do Caderno HIIT. Não altera o editor das outras telas."""
     toolbar_html = """
     <div class="hiit-note-toolbar">
-        <div class="hiit-note-toolbar-title">EDITOR</div>
+        <div class="hiit-note-toolbar-title">Formatar</div>
         <button class="hiit-fmt" data-t1="**" data-t2="**" title="Negrito"><b>B</b></button>
         <button class="hiit-fmt" data-t1="<u>" data-t2="</u>" title="Sublinhado"><u>U</u></button>
         <button class="hiit-fmt hiit-fmt-wide" data-t1="<mark>" data-t2="</mark>" title="Destacar">🖍️ Destacar</button>
@@ -2629,27 +2007,28 @@ def render_hiit_note_format_toolbar():
     })();
     </script>
     """
+    T = tokens()
     components.html(f"""
     <style>
       .hiit-note-toolbar {{
         display:flex; align-items:center; gap:7px; flex-wrap:wrap;
         width:100%; padding:9px 10px; box-sizing:border-box;
-        background:#151b24; border:1px solid #303a49; border-radius:11px;
-        font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        background:{T["surface"]}; border:1px solid {T["line"]}; border-radius:10px;
+        font-family:"IBM Plex Sans",system-ui,sans-serif;
       }}
       .hiit-note-toolbar-title {{
-        color:#8f9aaa; font-size:10px; font-weight:800; letter-spacing:.13em;
+        color:{T["muted"]}; font-size:12px; font-weight:500;
         margin:0 4px 0 2px;
       }}
       .hiit-fmt {{
-        appearance:none; border:1px solid #394456; background:#202936; color:#f4f7fb;
+        appearance:none; border:1px solid {T["line"]}; background:{T["surface2"]}; color:{T["text"]};
         min-width:34px; height:32px; padding:0 10px; border-radius:7px; cursor:pointer;
         font-size:12px; font-weight:750; line-height:32px; text-align:center;
       }}
-      .hiit-fmt:hover {{ background:#293545; border-color:#526176; }}
+      .hiit-fmt:hover {{ background:{T["hover"]}; }}
       .hiit-fmt:active {{ transform:translateY(1px); }}
       .hiit-fmt-wide {{ min-width:auto; }}
-      .hiit-note-toolbar-hint {{ margin-left:auto; color:#6f7c8c; font-size:10px; white-space:nowrap; }}
+      .hiit-note-toolbar-hint {{ margin-left:auto; color:{T["muted"]}; font-size:11px; white-space:nowrap; }}
       @media(max-width:700px) {{
         .hiit-note-toolbar-hint {{ display:none; }}
         .hiit-note-toolbar {{ gap:5px; padding:8px; }}
@@ -2666,13 +2045,19 @@ def render_toolbar():
     e o Real-Time Auto-Save local.
     """
     toolbar_html = """
-    <div id="inline-toolbar" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #1e293b; padding: 10px 15px; border-radius: 8px; border: 1px solid #334155; width: 100%; box-sizing: border-box;">
-        <span style="color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; margin-right: 5px;">🪄 Formatador:</span>
-        <button class="inline-fmt-btn" data-t1="**" data-t2="**" style="padding: 6px 12px; border-radius: 6px; border: none; background: #2563eb; color: white; cursor: pointer; font-weight: bold; transition: transform 0.1s;">B</button>
-        <button class="inline-fmt-btn" data-t1="<u>" data-t2="</u>" style="padding: 6px 12px; border-radius: 6px; border: none; background: #2563eb; color: white; cursor: pointer; text-decoration: underline; transition: transform 0.1s;">U</button>
-        <button class="inline-fmt-btn" data-t1="<mark>" data-t2="</mark>" style="padding: 6px 12px; border-radius: 6px; border: none; background: #2563eb; color: white; cursor: pointer; transition: transform 0.1s;">🖍️ Grifar</button>
-        <button class="inline-fmt-btn" data-t1="\\n- " data-t2="" style="padding: 6px 12px; border-radius: 6px; border: none; background: #2563eb; color: white; cursor: pointer; transition: transform 0.1s;">📋 Tópico</button>
-        <button class="inline-fmt-btn" data-t1="PASTE" data-t2="" style="padding: 6px 12px; border-radius: 6px; border: none; background: #10b981; color: white; cursor: pointer; font-weight: bold; transition: transform 0.1s;">📸 Colar Imagem</button>
+    <style>
+      #inline-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:@SURF@;padding:8px 10px;border-radius:10px;border:1px solid @LINE@;width:100%;box-sizing:border-box;font-family:"IBM Plex Sans",system-ui,sans-serif}
+      #inline-toolbar span{color:@MUTED@;font-size:12px;margin-right:4px}
+      .inline-fmt-btn{padding:6px 11px !important;border-radius:6px !important;border:1px solid @LINE@ !important;background:@SURF2@ !important;color:@TEXT@ !important;cursor:pointer;font:500 13px "IBM Plex Sans",sans-serif}
+      .inline-fmt-btn:hover{background:@HOVER@ !important}
+    </style>
+    <div id="inline-toolbar">
+        <span>Formatar</span>
+        <button class="inline-fmt-btn" data-t1="**" data-t2="**">B</button>
+        <button class="inline-fmt-btn" data-t1="<u>" data-t2="</u>">U</button>
+        <button class="inline-fmt-btn" data-t1="<mark>" data-t2="</mark>">Grifar</button>
+        <button class="inline-fmt-btn" data-t1="\\n- " data-t2="">Tópico</button>
+        <button class="inline-fmt-btn" data-t1="PASTE" data-t2="">Colar imagem</button>
     </div>
     
     <script>
@@ -2781,7 +2166,10 @@ def render_toolbar():
     setTimeout(initAutoSave, 1000);
     </script>
     """
-    components.html(toolbar_html, height=85)
+    T = tokens()
+    for k, v in {"@SURF@": T["surface"], "@SURF2@": T["surface2"], "@LINE@": T["line"], "@MUTED@": T["muted"], "@TEXT@": T["text"], "@HOVER@": T["hover"]}.items():
+        toolbar_html = toolbar_html.replace(k, v)
+    components.html(toolbar_html, height=62)
 
 # ==========================================
 # GESTÃO DE LOGIN E SEGURANÇA
@@ -2812,26 +2200,23 @@ if not st.session_state.logado and saved_token:
 
 if not st.session_state.logado:
     if "temp_theme" not in st.session_state: st.session_state.temp_theme = "Escuro"
-    aplicar_css_tema(st.session_state.temp_theme)
-    aplicar_ui_premium(st.session_state.temp_theme)
-    aplicar_ui_elite(st.session_state.temp_theme)
+    aplicar_design(st.session_state.temp_theme)
     
-    st.markdown("""<style>
-      .main .block-container,[data-testid="stMainBlockContainer"]{max-width:460px !important;padding-top:7vh !important;margin:0 auto !important}
-      [data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],#MainMenu,footer,[data-testid="stToolbar"]{display:none !important}
-      .rp-login-brand{text-align:center;margin-bottom:22px}
-      .rp-login-logo{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;color:#fff;font:700 1.6rem Fraunces,Georgia,serif;background:linear-gradient(135deg,#e56b4f,#f2a285);box-shadow:0 14px 30px -12px #e56b4f}
-      .rp-login-title{font:600 1.9rem Fraunces,Georgia,serif;letter-spacing:-.02em}
-      .rp-login-sub{opacity:.65;font-size:.9rem;margin-top:4px}
-    </style><div class="rp-login-brand"><div class="rp-login-logo">R</div><div class="rp-login-title">Residência PRO</div><div class="rp-login-sub">Seu workspace de preparação para a residência</div></div>""", unsafe_allow_html=True)
-    st.session_state.temp_theme = st.radio("Tema Visual:", ["Escuro", "Claro"], horizontal=True, index=0 if st.session_state.temp_theme == "Escuro" else 1)
+    st.markdown(f"""<style>
+      .main .block-container,[data-testid="stMainBlockContainer"]{{max-width:420px !important;padding-top:9vh !important;margin:0 auto !important}}
+      [data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{{display:none !important}}
+      .rp-login svg{{width:44px;height:44px}} .rp-login{{margin-bottom:26px}}
+      .rp-login h2{{font:600 2.1rem/1.1 var(--rp-cond) !important;margin:16px 0 6px !important;padding:0 !important}}
+      .rp-login p{{color:var(--rp-muted) !important;margin:0 !important}}
+    </style><div class="rp-login">{LOGO_SVG}<h2>Residência PRO</h2><p>Questões, revisões e plano de estudo da residência num só lugar.</p></div>""", unsafe_allow_html=True)
+    st.session_state.temp_theme = st.radio("Aparência", ["Escuro", "Claro"], horizontal=True, index=0 if st.session_state.temp_theme == "Escuro" else 1)
     
     aba_l, aba_c = st.tabs(["Entrar", "Criar conta"])
     with aba_l:
         if cookie_controller is None: st.warning("⚠️ Biblioteca 'streamlit-cookies-controller' não detectada.")
         with st.form("login_form"):
             u, p, lembrar = st.text_input("Usuário"), st.text_input("Senha", type="password"), st.checkbox("Manter-me conectado")
-            if st.form_submit_button("Entrar no Sistema", use_container_width=True):
+            if st.form_submit_button("Entrar", use_container_width=True):
                 try:
                     logou = False
                     u_limpo = u.strip()
@@ -2859,7 +2244,7 @@ if not st.session_state.logado:
     with aba_c:
         with st.form("cadastro_form"):
             nu, np = st.text_input("Novo Usuário"), st.text_input("Senha", type="password")
-            if st.form_submit_button("Cadastrar", use_container_width=True):
+            if st.form_submit_button("Criar conta", use_container_width=True):
                 nu_limpo = nu.strip()
                 np_limpo = np.strip()
                 existe = False
@@ -2947,10 +2332,7 @@ else:
     # APLICA O TEMA DO USUARIO LOGADO
     modo_atual = user_settings.get("tema_modo", "Escuro")
     # Camada de desempenho: evita efeitos visuais que causam repaints durante reruns.
-    aplicar_css_tema(modo_atual)
-    aplicar_ui_v3(modo_atual)
-    aplicar_ui_elite(modo_atual)
-    aplicar_ui_shell5(modo_atual)
+    aplicar_design(modo_atual)
     if not st.session_state.get("rp_performance_ready"):
         st.session_state.rp_performance_ready = True
 
@@ -3030,18 +2412,19 @@ else:
         nome_u = str(st.session_state.user_nome or "")
         iniciais = "".join(p[0] for p in nome_u.split()[:2]).upper() or "R"
         foto = user_settings.get('foto_perfil_b64')
-        avatar = f'<img src="data:image/jpeg;base64,{foto}" class="rp5-av">' if foto else f'<div class="rp5-av">{html.escape(iniciais)}</div>'
-        st.markdown(f"""<div class='rp5-brand'><span class='rp5-logo'>R</span><div><b>Residência PRO</b><small>Workspace de estudo</small></div></div>
-        <div class='rp5-profile'>{avatar}<div class='rp5-pinfo'><b>{html.escape(nome_u)}</b><small>🔥 {streak} dia(s) seguidos</small></div></div>""", unsafe_allow_html=True)
+        avatar = f'<img src="data:image/jpeg;base64,{foto}" class="rp6-av" alt="">' if foto else f'<div class="rp6-av">{html.escape(iniciais)}</div>'
+        frase_streak = "Comece hoje sua sequência" if not streak else (f"{streak} dia seguido de estudo" if streak == 1 else f"{streak} dias seguidos de estudo")
+        st.markdown(f"""<div class='rp6-brand'>{LOGO_SVG}<b>Residência PRO</b></div>
+        <div class='rp6-me'>{avatar}<div><b>{html.escape(nome_u)}</b><small>{frase_streak}</small></div></div>""", unsafe_allow_html=True)
+        st.text_input("Buscar", key="busca_global", placeholder="Buscar notas, cartões, aulas…", label_visibility="collapsed")
         for grupo, itens in NAV_GRUPOS:
-            st.markdown(f"<div class='rp5-group'>{grupo}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='rp6-group'>{grupo}</div>", unsafe_allow_html=True)
             with _rp_box(f"rp5nav_{grupo}"):
                 for interno, rotulo, ic in itens:
-                    badge = f"  ·  {rev_hoje}" if interno == "📅 Agenda de Revisões" and rev_hoje else ""
+                    badge = f"   {rev_hoje}" if interno == "📅 Agenda de Revisões" and rev_hoje else ""
                     _rp_btn(st, rotulo + badge, ic, key=f"rp_nav_{interno}", use_container_width=True,
                             type="primary" if interno == menu else "secondary",
                             on_click=_selecionar_menu, args=(interno,))
-        st.markdown("<div class='rp5-spacer'></div>", unsafe_allow_html=True)
         with _rp_box("rp5_footer"):
             f1, f2 = st.columns(2)
             if _rp_btn(f1, "Sincronizar", ":material/sync:", key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
@@ -3059,162 +2442,245 @@ else:
 
     render_shell(menu, st.session_state.user_nome, modo_atual, rev_hoje=rev_hoje, streak=streak, on_nav=_selecionar_menu)
 
+    # ---------- Busca global: encontra conteúdo em qualquer parte do app ----------
+    termo_busca = str(st.session_state.get("busca_global", "") or "").strip()
+    if len(termo_busca) >= 2:
+        _tb = termo_busca.casefold()
+        _campo_busca = {"📝 Anotações Rápidas": "pesquisa_nota_premium", "⚡ Revisão HIIT": "pesq_hiit", "🗓️ Cronograma IA": "crono29_busca"}
+        def _abrir_busca(destino, termo):
+            st.session_state["menu_navegacao"] = destino
+            st.session_state["busca_global"] = ""
+            if destino in _campo_busca:
+                st.session_state[_campo_busca[destino]] = termo
+        def _marcar(txt):
+            txt = html.escape(str(txt or ""))[:110]
+            return re.sub(re.escape(html.escape(termo_busca)), lambda m: f"<mark>{m.group(0)}</mark>", txt, flags=re.I)
+        fontes_busca = [
+            ("Caderno", "📝 Anotações Rápidas", dados_anotacoes, lambda n: limpar_texto(n.get('subtema')), lambda n: f"{n.get('subtema', '')} {n.get('pontos_chave', '')}"),
+            ("Caderno HIIT", "⚡ Revisão HIIT", dados_anotacoes_hiit, lambda n: limpar_texto(n.get('subtema')), lambda n: f"{n.get('subtema', '')} {n.get('pontos_chave', '')}"),
+            ("Cartões", "✨ AI Tutor & Flashcards", dados_flashcards, lambda c: c.get('frente', ''), lambda c: f"{c.get('frente', '')} {c.get('verso', '')} {c.get('tema', '')}"),
+            ("Cartões HIIT", "⚡ Revisão HIIT", dados_flashcards_hiit, lambda c: c.get('frente', ''), lambda c: f"{c.get('frente', '')} {c.get('verso', '')} {c.get('tema', '')}"),
+            ("Plano de estudo", "🗓️ Cronograma IA", dados_cronogramas, lambda c: limpar_texto(c.get('tema')), lambda c: f"{c.get('tema', '')} {c.get('materia', '')} {c.get('semana', '')}"),
+            ("Aulas", "📚 Registro de Aulas", dados_aulas, lambda a: limpar_texto(a.get('tema')), lambda a: f"{a.get('tema', '')} {a.get('area', '')}"),
+            ("Questões", "🎯 Questões", dados_questoes, lambda q: limpar_texto(q.get('subtema')), lambda q: f"{q.get('subtema', '')} {q.get('conceito_chave', '')}"),
+        ]
+        with st.container(border=True):
+            st.markdown(f"<div class='rp7-cardhead'><b>Busca</b><span>resultados para “{html.escape(termo_busca)}”</span></div>", unsafe_allow_html=True)
+            total_busca = 0
+            for nome_f, destino_f, lista_f, titulo_f, texto_f in fontes_busca:
+                achados = [x for x in (lista_f or []) if _tb in str(texto_f(x)).casefold()]
+                if not achados:
+                    continue
+                total_busca += len(achados)
+                cb1, cb2 = st.columns([5, 1])
+                itens_b = "".join(f"<li>{_marcar(titulo_f(x))}</li>" for x in achados[:4])
+                extra_b = f"<li style='list-style:none;margin-left:-18px;color:var(--rp-muted)'>e mais {len(achados) - 4}</li>" if len(achados) > 4 else ""
+                cb1.markdown(f"<div class='rp7-sr'><b>{nome_f}</b><span>{len(achados)}</span><ul>{itens_b}{extra_b}</ul></div>", unsafe_allow_html=True)
+                cb2.button("Abrir", key=f"busca_abrir_{nome_f}", on_click=_abrir_busca, args=(destino_f, termo_busca), use_container_width=True)
+            if not total_busca:
+                st.markdown("<div class='rp7-empty'>Nada encontrado. Tente outra palavra ou um termo mais curto.</div>", unsafe_allow_html=True)
+            st.button("Fechar busca", key="busca_fechar", on_click=lambda: st.session_state.update(busca_global=""))
+
     # ==========================================
     # TELAS
     # ==========================================
     if menu == "🏠 Dashboard":
-        st.markdown(f"""
-        <div class="rp-dash-hero">
-            <div>
-                <div class="rp-dash-eyebrow">CENTRO DE COMANDO</div>
-                <div class="rp-dash-title">Seu desempenho</div>
-                <div class="rp-dash-sub">Uma visão objetiva do seu estudo para decidir o próximo passo.</div>
-            </div>
-            <div class="rp-dash-date">{['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'][hoje.weekday()]}, {hoje.strftime('%d/%m/%Y')}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        T_ = tokens()
+        nomes_dia = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"]
 
-        revs_pendentes_dash = [r for r in dados_revisoes + dados_revisoes_hiit if str(r.get('status', '')).lower() in ['pendente', 'pendentes']]
-        revs_hoje_lista = [r for r in revs_pendentes_dash if parse_data(r.get('data_agendada')) <= hoje]
-        prox_revs_lista = sorted([r for r in revs_pendentes_dash if parse_data(r.get('data_agendada')) > hoje], key=lambda x: parse_data(x.get('data_agendada')))
-        data_prox_dash = formatar_data_br(prox_revs_lista[0].get('data_agendada')) if prox_revs_lista else "Nenhuma agendada"
-
-        if revs_hoje_lista:
-            st.markdown(f"""<div class="rp-dash-alert"><div class="rp-dash-alert-title">Atenção: {len(revs_hoje_lista)} revisão(ões) pendente(s) hoje</div><div class="rp-dash-alert-sub">Priorize a agenda de revisões antes de iniciar um novo bloco.</div></div>""", unsafe_allow_html=True)
-        else:
-            st.markdown(f"""<div class="rp-dash-alert"><div class="rp-dash-alert-title">Tudo em dia</div><div class="rp-dash-alert-sub">Próxima revisão futura: {data_prox_dash}.</div></div>""", unsafe_allow_html=True)
-
+        # ---------- Uma única lista de eventos (mesmas 4 fontes do cálculo original) ----------
         qs_sess_all = [dict(q) for q in dados_questoes]
         qs_revs_all = [dict(r) for r in dados_revisoes if str(r.get('status', '')).lower() in ["concluída", "concluida"]]
         qs_hiit_all = [dict(q) for q in dados_questoes_hiit]
         revs_hiit_all = [dict(r) for r in dados_revisoes_hiit if str(r.get('status', '')).lower() in ["concluída", "concluida"]]
-
-        t_acertos_g = sum(safe_int(q.get('acertos')) for q in qs_sess_all) + sum(safe_int(r.get('acertos')) for r in qs_revs_all) + sum(safe_int(q.get('acertos')) for q in qs_hiit_all) + sum(safe_int(r.get('acertos')) for r in revs_hiit_all)
-        t_erros_g = sum(safe_int(q.get('erros')) for q in qs_sess_all) + sum(safe_int(r.get('erros')) for r in qs_revs_all) + sum(safe_int(q.get('erros')) for q in qs_hiit_all) + sum(safe_int(r.get('erros')) for r in revs_hiit_all)
+        eventos = []
+        for q in qs_sess_all + qs_hiit_all:
+            eventos.append((parse_data(q.get('data')), safe_int(q.get('acertos')), safe_int(q.get('erros')), normalizar_area(q.get('area'), mapa_aulas)))
+        for r in qs_revs_all + revs_hiit_all:
+            eventos.append((parse_data(r.get('data_conclusao') or r.get('data_agendada')), safe_int(r.get('acertos')), safe_int(r.get('erros')),
+                            normalizar_area(r.get('area_aula', r.get('area')), mapa_aulas)))
+        t_acertos_g = sum(e[1] for e in eventos)
+        t_erros_g = sum(e[2] for e in eventos)
         t_questoes_g = t_acertos_g + t_erros_g
         taxa_geral = (t_acertos_g / t_questoes_g * 100) if t_questoes_g else 0
 
-        st.markdown('<div class="rp-dash-section">Visão geral</div>', unsafe_allow_html=True)
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Questões", t_questoes_g)
-        c2.metric("🟢 Acertos", t_acertos_g)
-        c3.metric("🔴 Erros", t_erros_g)
-        c4.metric("Aproveitamento", f"{taxa_geral:.1f}%")
+        def _pct_periodo(ini, fim):
+            ac = sum(e[1] for e in eventos if ini <= e[0] <= fim); er = sum(e[2] for e in eventos if ini <= e[0] <= fim)
+            return (ac / (ac + er) * 100) if (ac + er) else None, ac + er
+        pct_30, vol_30 = _pct_periodo(hoje - timedelta(days=29), hoje)
+        pct_ant, _ = _pct_periodo(hoje - timedelta(days=59), hoje - timedelta(days=30))
+        _, vol_7 = _pct_periodo(hoje - timedelta(days=6), hoje)
 
-        aba_geral, aba_detalhada = st.tabs(["Desempenho geral", "Por matéria"])
-        with aba_geral:
-            col_g1, col_g2 = st.columns([0.9, 1.5])
-            modo_grafico_font = "#f2f4f5" if modo_atual == "Escuro" else "#17201d"
-            with col_g1:
-                st.markdown('<div class="rp-chart-title">Acertos x erros</div>', unsafe_allow_html=True)
-                if t_questoes_g > 0:
-                    fig_pie1 = px.pie(
-                        names=['Acertos', 'Erros'], values=[t_acertos_g, t_erros_g], hole=0.68,
-                        color_discrete_sequence=["#22c55e", "#ef4444"]
-                    )
-                    fig_pie1.update_traces(textinfo="percent", textposition="inside", hovertemplate="%{label}: %{value}<extra></extra>")
-                    fig_pie1.update_layout(
-                        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                        font_color=modo_grafico_font, showlegend=True,
-                        legend=dict(orientation="h", y=-0.05), margin=dict(t=10,b=10,l=5,r=5)
-                    )
-                    st.plotly_chart(fig_pie1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+        # ---------- O que está pendente hoje, de todas as origens ----------
+        pend_hoje = []
+        for r in dados_revisoes:
+            if str(r.get('status', '')).lower() in ['pendente', 'pendentes'] and parse_data(r.get('data_agendada')) <= hoje:
+                pend_hoje.append((parse_data(r.get('data_agendada')), limpar_texto(r.get('tema')), "Agenda", "📅 Agenda de Revisões"))
+        for r in dados_revisoes_hiit:
+            if str(r.get('status', '')).lower() in ['pendente', 'pendentes'] and parse_data(r.get('data_agendada')) <= hoje:
+                pend_hoje.append((parse_data(r.get('data_agendada')), limpar_texto(r.get('tema')), "HIIT", "⚡ Revisão HIIT"))
+        for q in dados_revisoes_finais:
+            if str(q.get("tipo", "")) != "questoes": continue
+            status_q = q.get("revisoes_status", {}) or {}
+            for d_rev in (q.get("revisoes", []) or []):
+                dt_rev = parse_data(d_rev)
+                if dt_rev <= hoje and str(status_q.get(dt_rev.strftime("%Y-%m-%d"), "pendente")).lower() not in ("concluida", "concluída", "concluido", "concluído"):
+                    pend_hoje.append((dt_rev, limpar_texto(q.get("tema")), "Revisão final", "🧠 Revisão Final"))
+        pend_hoje.sort(key=lambda x: x[0])
+        cards_hoje_n = sum(1 for c in dados_flashcards if parse_data(c.get('data_prox_revisao')) <= hoje)
+        cards_hiit_n = sum(1 for c in dados_flashcards_hiit if parse_data(c.get('data_prox_revisao')) <= hoje)
+
+        d1, d2, d3, d4, d5 = st.columns(5)
+        d1.metric("Questões feitas", f"{t_questoes_g:,}".replace(",", "."), f"+{vol_7} nos últimos 7 dias" if vol_7 else None, delta_color="off")
+        d2.metric("Acertos", f"{t_acertos_g:,}".replace(",", "."))
+        d3.metric("Erros", f"{t_erros_g:,}".replace(",", "."))
+        d4.metric("Aproveitamento", f"{taxa_geral:.1f}%".replace(".", ","),
+                  (f"{pct_30 - pct_ant:+.1f} pts em 30 dias".replace(".", ",")) if (pct_30 is not None and pct_ant is not None) else None)
+        d5.metric("Revisões e cartões hoje", len(pend_hoje) + cards_hoje_n + cards_hiit_n)
+
+        # ---------- Hoje ----------
+        st.markdown('<div class="rp-dash-section">Hoje</div>', unsafe_allow_html=True)
+        h_a, h_b = st.columns([1.15, 1])
+        with h_a:
+            with st.container(border=True):
+                st.markdown(f"<div class='rp7-cardhead'><b>Revisões</b><span>{len(pend_hoje)} pendente{'s' if len(pend_hoje) != 1 else ''}</span></div>", unsafe_allow_html=True)
+                if not pend_hoje:
+                    st.markdown("<div class='rp7-empty'>Nenhuma revisão para hoje. Bom momento para avançar no plano de estudo.</div>", unsafe_allow_html=True)
                 else:
-                    st.info("Registre questões para visualizar seu desempenho.")
-            with col_g2:
-                st.markdown('<div class="rp-chart-title">Aproveitamento por matéria</div>', unsafe_allow_html=True)
-                todas_questoes_grafico = []
-                for q in qs_sess_all:
-                    todas_questoes_grafico.append({"area": normalizar_area(q.get('area'), mapa_aulas), "acertos": safe_int(q.get('acertos')), "erros": safe_int(q.get('erros'))})
-                for r in qs_revs_all:
-                    todas_questoes_grafico.append({"area": normalizar_area(r.get('area_aula', r.get('area')), mapa_aulas), "acertos": safe_int(r.get('acertos')), "erros": safe_int(r.get('erros'))})
-                for q in qs_hiit_all:
-                    todas_questoes_grafico.append({"area": normalizar_area(q.get('area'), mapa_aulas), "acertos": safe_int(q.get('acertos')), "erros": safe_int(q.get('erros'))})
-                for r in revs_hiit_all:
-                    todas_questoes_grafico.append({"area": normalizar_area(r.get('area'), mapa_aulas), "acertos": safe_int(r.get('acertos')), "erros": safe_int(r.get('erros'))})
-                df_r = pd.DataFrame(todas_questoes_grafico)
-                if not df_r.empty:
-                    df_r = df_r[df_r["area"].notna()]
-                    df_g = df_r.groupby('area')[['acertos', 'erros']].sum().reset_index()
-                    df_g['Taxa'] = np.where((df_g['acertos'] + df_g['erros']) > 0, df_g['acertos'] / (df_g['acertos'] + df_g['erros']) * 100, 0)
-                    df_g = df_g.sort_values('Taxa')
-                    # A COR DA BARRA IDENTIFICA A MATÉRIA. A COR DO % IDENTIFICA O DESEMPENHO.
-                    # Assim as duas informações permanecem independentes e não se misturam.
-                    def cor_taxa(v):
-                        return cor_percentual_acerto(v)
+                    linhas = []
+                    for dt_p, tema_p, origem_p, _dest in pend_hoje[:6]:
+                        atraso = (hoje - dt_p).days
+                        quando = "hoje" if atraso == 0 else (f"atrasada há {atraso} dia" + ("s" if atraso > 1 else ""))
+                        linhas.append(f"<div class='rp7-row'><span class='rp7-dot{' rp7-late' if atraso else ''}'></span><div><b>{html.escape(tema_p)}</b><small>{origem_p}, {quando}</small></div></div>")
+                    if len(pend_hoje) > 6:
+                        linhas.append(f"<div class='rp7-more'>e mais {len(pend_hoje) - 6}</div>")
+                    st.markdown("<div class='rp7-list'>" + "".join(linhas) + "</div>", unsafe_allow_html=True)
+                    origens = {}
+                    for _dt, _t, origem_p, dest_p in pend_hoje: origens.setdefault((origem_p, dest_p), 0); origens[(origem_p, dest_p)] += 1
+                    cols_o = st.columns(len(origens))
+                    for col_o, ((origem_p, dest_p), n_o) in zip(cols_o, origens.items()):
+                        col_o.button(f"Abrir {origem_p.lower()} ({n_o})", key=f"dash_ir_{origem_p}", on_click=_selecionar_menu, args=(dest_p,), use_container_width=True)
+        with h_b:
+            with st.container(border=True):
+                hoje_nome = nomes_dia[hoje.weekday()]
+                cand = [c for c in dados_cronogramas if not bool(c.get("concluido")) and str(c.get("dia", "")) == hoje_nome]
+                if cand:
+                    def _ordem_sem(c):
+                        v = pd.to_datetime(c.get("criado_em") or c.get("data_importacao") or "", errors="coerce")
+                        return v if not pd.isna(v) else pd.Timestamp.min
+                    semana_atual = str(max(cand, key=_ordem_sem).get("semana") or "")
+                    cand = sorted([c for c in cand if str(c.get("semana") or "") == semana_atual], key=lambda c: safe_int(c.get("prioridade", 3)))
+                st.markdown(f"<div class='rp7-cardhead'><b>Plano de {hoje_nome.split('-')[0].lower()}</b><span>{len(cand)} aula{'s' if len(cand) != 1 else ''}</span></div>", unsafe_allow_html=True)
+                cor_pri = {1: "#3b82f6", 2: "#22c55e", 3: "#eab308", 4: "#ef4444", 5: "#a855f7"}
+                if not cand:
+                    st.markdown("<div class='rp7-empty'>Nada planejado para hoje no cronograma.</div>", unsafe_allow_html=True)
+                for c in cand[:5]:
+                    cid = str(c.get("id", ""))
+                    ca_, cb_ = st.columns([0.16, 1])
+                    if ca_.button("✓", key=f"dash_done_{cid}", help="Marcar como assistida"):
+                        db_update("cronogramas", "cronogramas", cid, {"concluido": True, "data_conclusao": get_agora().strftime("%Y-%m-%d %H:%M:%S")})
+                        st.toast("Aula marcada como assistida.", icon="✅"); st.rerun()
+                    cb_.markdown(f"<div class='rp7-row rp7-row-tight'><span class='rp7-dot' style='background:{cor_pri.get(safe_int(c.get('prioridade', 3)), '#94a3b8')}'></span><div><b>{html.escape(limpar_texto(c.get('tema')))}</b><small>{html.escape(normalizar_area(c.get('materia'), mapa_aulas))}</small></div></div>", unsafe_allow_html=True)
+                if len(cand) > 5:
+                    st.caption(f"e mais {len(cand) - 5} no plano de hoje")
+                st.markdown(f"<div class='rp7-cardhead' style='margin-top:14px'><b>Cartões</b><span>{cards_hoje_n + cards_hiit_n} para revisar</span></div>", unsafe_allow_html=True)
+                cc1, cc2 = st.columns(2)
+                cc1.button(f"Cartões ({cards_hoje_n})", key="dash_fc", on_click=_selecionar_menu, args=("✨ AI Tutor & Flashcards",), use_container_width=True, disabled=not cards_hoje_n)
+                cc2.button(f"Cartões HIIT ({cards_hiit_n})", key="dash_fch", on_click=_selecionar_menu, args=("⚡ Revisão HIIT",), use_container_width=True, disabled=not cards_hiit_n)
 
-                    cores_materias = [CORES_AREAS.get(str(area), "#64748b") for area in df_g['area']]
-                    fig_bar1 = go.Figure(go.Bar(
-                        x=df_g['Taxa'], y=df_g['area'], orientation='h',
-                        marker_color=cores_materias,
-                        marker_line_color=cores_materias,
-                        marker_line_width=0,
-                        hovertemplate="<b>%{y}</b><br>Aproveitamento: %{x:.1f}%<extra></extra>",
-                        cliponaxis=False
-                    ))
-                    # O percentual continua usando a escala de desempenho, sem alterar a cor da matéria.
-                    for _, row in df_g.iterrows():
-                        taxa = float(row['Taxa'])
-                        fig_bar1.add_annotation(
-                            x=min(taxa + 2.2, 108), y=row['area'],
-                            text=f"<b>{taxa:.1f}%</b>",
-                            showarrow=False,
-                            xanchor="left", yanchor="middle",
-                            font=dict(size=12, color=cor_taxa(taxa)),
-                            bgcolor="rgba(0,0,0,0)",
-                            borderwidth=0
-                        )
-                    fig_bar1.update_xaxes(range=[0, 110], ticksuffix="%", gridcolor="rgba(128,128,128,.12)")
-                    fig_bar1.update_layout(
-                        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                        font_color=modo_grafico_font, showlegend=False,
-                        margin=dict(t=8,b=8,l=8,r=48), height=max(300, 42 * len(df_g))
-                    )
-                    st.plotly_chart(fig_bar1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
-                    legenda_materias = " · ".join([
-                        f"<span style='color:{CORES_AREAS.get(a, '#64748b')};font-weight:700'>●</span> {a}"
-                        for a in AREAS_MED if a in set(df_g['area'])
-                    ])
-                    st.markdown(
-                        f"<div style='font-size:11px;line-height:1.7;margin-top:-4px'>{legenda_materias}</div>"
-                        f"<div style='font-size:11px;line-height:1.7;color:{modo_grafico_font};opacity:.82'>"
-                        f"% de acertos: <span style='color:#ef4444;font-weight:700'>● &lt;60%</span> · "
-                        f"<span style='color:#3b82f6;font-weight:700'>● 60–69%</span> · "
-                        f"<span style='color:#eab308;font-weight:700'>● 70–80%</span> · "
-                        f"<span style='color:#22c55e;font-weight:700'>● &gt;80%</span></div>",
-                        unsafe_allow_html=True
-                    )
+        # ---------- Desempenho ----------
+        st.markdown('<div class="rp-dash-section">Desempenho</div>', unsafe_allow_html=True)
+        df_ev = pd.DataFrame(eventos, columns=["data", "ac", "er", "area"])
+        df_ev = df_ev[(df_ev["ac"] + df_ev["er"]) > 0] if not df_ev.empty else df_ev
+        if df_ev.empty:
+            st.markdown("<div class='rp7-empty rp7-box'>Seus gráficos aparecem aqui depois do primeiro registro de questões.</div>", unsafe_allow_html=True)
+            st.button("Registrar questões", type="primary", on_click=_selecionar_menu, args=("🎯 Questões",), key="dash_primeiro")
+        else:
+            g_a, g_b = st.columns([1.35, 1])
+            with g_a:
+                with st.container(border=True):
+                    st.markdown("<div class='rp7-cardhead'><b>Evolução semanal</b><span>% de acerto e volume, últimas 12 semanas</span></div>", unsafe_allow_html=True)
+                    dts = pd.to_datetime(df_ev["data"])
+                    sem = df_ev.assign(semana=(dts - pd.to_timedelta(dts.dt.weekday, unit="D")).dt.normalize()).groupby("semana")[["ac", "er"]].sum().reset_index().sort_values("semana").tail(12)
+                    sem["tot"] = sem["ac"] + sem["er"]
+                    sem["pct"] = sem["ac"] / sem["tot"] * 100
+                    fig_ev = go.Figure()
+                    fig_ev.add_bar(x=sem["semana"], y=sem["tot"], name="Questões", yaxis="y2", marker_color=T_["line"], marker_line_width=0,
+                                   hovertemplate="%{y} questões<extra></extra>")
+                    fig_ev.add_scatter(x=sem["semana"], y=sem["pct"], name="% de acerto", mode="lines+markers",
+                                       line=dict(color=T_["ink"], width=2.4, shape="spline", smoothing=0.6),
+                                       marker=dict(size=10, color=[cor_percentual_acerto(v) for v in sem["pct"]], line=dict(color=T_["surface"], width=2)),
+                                       hovertemplate="%{y:.1f}% de acerto<extra></extra>")
+                    for y_lim, c_lim in ((60, "#ef4444"), (70, "#eab308"), (80, "#22c55e")):
+                        fig_ev.add_hline(y=y_lim, line=dict(color=c_lim, width=1, dash="dot"), opacity=0.5)
+                    fig_ev.update_layout(height=300, margin=dict(l=0, r=0, t=34, b=0), hovermode="x unified",
+                                         yaxis=dict(range=[0, 105], ticksuffix="%", title=None),
+                                         yaxis2=dict(overlaying="y", side="right", showgrid=False, rangemode="tozero", title=None),
+                                         xaxis=dict(tickformat="%d/%m", title=None))
+                    rp_plot(fig_ev)
+            with g_b:
+                with st.container(border=True):
+                    st.markdown("<div class='rp7-cardhead'><b>Por matéria</b><span>barra na cor da matéria, % na cor do desempenho</span></div>", unsafe_allow_html=True)
+                    df_g = df_ev.groupby("area")[["ac", "er"]].sum().reset_index()
+                    df_g["tot"] = df_g["ac"] + df_g["er"]
+                    df_g["pct"] = df_g["ac"] / df_g["tot"] * 100
+                    df_g = df_g.sort_values("pct")
+                    fig_ar = go.Figure()
+                    fig_ar.add_bar(x=[100] * len(df_g), y=df_g["area"], orientation="h", marker_color=T_["line2"], hoverinfo="skip", showlegend=False)
+                    fig_ar.add_bar(x=df_g["pct"], y=df_g["area"], orientation="h", showlegend=False, customdata=df_g["tot"],
+                                   marker_color=[CORES_AREAS.get(a, "#64748b") for a in df_g["area"]],
+                                   hovertemplate="<b>%{y}</b><br>%{x:.1f}% em %{customdata} questões<extra></extra>")
+                    for _, row_g in df_g.iterrows():
+                        fig_ar.add_annotation(x=101.5, y=row_g["area"], text=f"<b>{row_g['pct']:.0f}%</b>", showarrow=False, xanchor="left",
+                                              font=dict(size=13, color=cor_percentual_acerto(row_g["pct"])))
+                    for x_lim in (60, 70, 80):
+                        fig_ar.add_vline(x=x_lim, line=dict(color=T_["muted"], width=1, dash="dot"), opacity=0.35)
+                    fig_ar.update_layout(barmode="overlay", bargap=0.42, height=max(230, 50 * len(df_g) + 30), margin=dict(l=0, r=50, t=10, b=0),
+                                         xaxis=dict(range=[0, 100], visible=False), yaxis=dict(title=None, ticks=""))
+                    rp_plot(fig_ar)
+
+            # ---------- Constância: mapa das últimas 18 semanas ----------
+            por_dia = df_ev.assign(tot=df_ev["ac"] + df_ev["er"]).groupby("data")["tot"].sum().to_dict()
+            n_sem = 26
+            inicio_mapa = hoje - timedelta(days=hoje.weekday()) - timedelta(weeks=n_sem - 1)
+            celulas, ativos, maior_seq, seq = [], 0, 0, 0
+            for i_d in range(n_sem * 7):
+                dia_m = inicio_mapa + timedelta(days=i_d)
+                if dia_m > hoje:
+                    celulas.append("<i class='rp7-h rp7-hf'></i>"); continue
+                n_m = int(por_dia.get(dia_m, 0))
+                ativos += bool(n_m); seq = seq + 1 if n_m else 0; maior_seq = max(maior_seq, seq)
+                nivel = 0 if not n_m else 1 if n_m < 20 else 2 if n_m < 50 else 3 if n_m < 100 else 4
+                celulas.append(f"<i class='rp7-h rp7-h{nivel}' title='{dia_m.strftime('%d/%m')}: {n_m} questões'></i>")
+            with st.container(border=True):
+                st.markdown(f"""<div class='rp7-cardhead'><b>Constância</b><span>{ativos} dias com questões nas últimas {n_sem} semanas, maior sequência de {maior_seq} dias</span></div>
+                <div class='rp7-heatwrap'><div class='rp7-heatdays'><span>seg</span><span></span><span>qua</span><span></span><span>sex</span><span></span><span>dom</span></div>
+                <div class='rp7-heat'>{''.join(celulas)}</div></div>
+                <div class='rp7-heatleg'>menos <i class='rp7-h rp7-h0'></i><i class='rp7-h rp7-h1'></i><i class='rp7-h rp7-h2'></i><i class='rp7-h rp7-h3'></i><i class='rp7-h rp7-h4'></i> mais</div>""", unsafe_allow_html=True)
+
+            with st.expander("Ver uma matéria em detalhe"):
+                filtro_dash = st.selectbox("Matéria", AREAS_MED, key="dash_area_filtro")
+                df_f = df_ev[df_ev["area"] == filtro_dash]
+                t_acertos_f, t_erros_f = int(df_f["ac"].sum()), int(df_f["er"].sum())
+                t_questoes_f = t_acertos_f + t_erros_f
+                taxa_f = (t_acertos_f / t_questoes_f * 100) if t_questoes_f else 0
+                c1_f, c2_f, c3_f = st.columns(3)
+                c1_f.metric("Questões", t_questoes_f)
+                c2_f.metric("Acertos", t_acertos_f)
+                c3_f.metric("Aproveitamento", f"{taxa_f:.1f}%")
+                if t_questoes_f:
+                    st.progress(min(max(taxa_f / 100, 0), 1), text=f"{taxa_f:.1f}% de aproveitamento em {filtro_dash}")
                 else:
-                    st.info("Ainda não há dados suficientes por matéria.")
-
-        with aba_detalhada:
-            filtro_dash = st.selectbox("Selecione a matéria", AREAS_MED, key="dash_area_filtro")
-            qs_sess_f = [q for q in qs_sess_all if normalizar_area(q.get('area'), mapa_aulas) == filtro_dash]
-            qs_revs_f = [r for r in qs_revs_all if normalizar_area(r.get('area_aula', r.get('area')), mapa_aulas) == filtro_dash]
-            qs_hiit_f = [q for q in qs_hiit_all if normalizar_area(q.get('area'), mapa_aulas) == filtro_dash]
-            revs_hiit_f = [r for r in revs_hiit_all if normalizar_area(r.get('area'), mapa_aulas) == filtro_dash]
-            t_acertos_f = sum(safe_int(q.get('acertos')) for q in qs_sess_f) + sum(safe_int(r.get('acertos')) for r in qs_revs_f) + sum(safe_int(q.get('acertos')) for q in qs_hiit_f) + sum(safe_int(r.get('acertos')) for r in revs_hiit_f)
-            t_erros_f = sum(safe_int(q.get('erros')) for q in qs_sess_f) + sum(safe_int(r.get('erros')) for r in qs_revs_f) + sum(safe_int(q.get('erros')) for q in qs_hiit_f) + sum(safe_int(r.get('erros')) for r in revs_hiit_f)
-            t_questoes_f = t_acertos_f + t_erros_f
-            taxa_f = (t_acertos_f / t_questoes_f * 100) if t_questoes_f else 0
-            c1_f, c2_f, c3_f = st.columns(3)
-            c1_f.metric("Questões", t_questoes_f)
-            c2_f.metric("🟢 Acertos", t_acertos_f)
-            c3_f.metric("Aproveitamento", f"{taxa_f:.1f}%")
-            if t_questoes_f:
-                st.progress(min(max(taxa_f / 100, 0), 1), text=f"{taxa_f:.1f}% de aproveitamento em {filtro_dash}")
-            else:
-                st.info("Nenhuma questão registrada para esta matéria ainda.")
+                    st.info("Nenhuma questão registrada para esta matéria ainda.")
 
     elif menu == "📱 Instalar App":
-        st.header("Transforme o sistema em um Aplicativo Nativo")
         col1, col2 = st.columns(2)
         with col1: 
             with st.container(border=True):
-                st.subheader("🤖 No Android (Chrome)"); st.markdown("1. Toque nos **3 pontinhos**.\n2. Selecione **Adicionar à tela inicial**.\n3. Confirme.")
+                st.subheader("No Android (Chrome)"); st.markdown("1. Toque nos **3 pontinhos**.\n2. Selecione **Adicionar à tela inicial**.\n3. Confirme.")
         with col2: 
             with st.container(border=True):
-                st.subheader("🍎 No iPhone (Safari)"); st.markdown("1. Toque no botão **Compartilhar**.\n2. Selecione **Adicionar à Tela de Início**.\n3. Confirme.")
+                st.subheader("No iPhone (Safari)"); st.markdown("1. Toque no botão **Compartilhar**.\n2. Selecione **Adicionar à Tela de Início**.\n3. Confirme.")
 
     elif menu == "🧠 Revisão Final":
         # =============================================================
@@ -3248,7 +2714,7 @@ else:
         st.progress(min(max(pct_rf / 100, 0), 1), text=f"Progresso da revisão final · {pct_rf:.0f}%")
 
         aba_rf_dash, aba_rf_plano, aba_rf_importar, aba_rf_questoes, aba_rf_agenda = st.tabs([
-            "📊 Dashboard Final", "📋 Meu cronograma final", "📸 Extrair dos prints", "🎯 Questões → Revisões", "📅 Cronograma de Revisões"
+            "Dashboard Final", "Meu cronograma final", "Extrair dos prints", "Questões → Revisões", "Cronograma de Revisões"
         ])
 
         with aba_rf_dash:
@@ -3256,7 +2722,7 @@ else:
             # DASHBOARD EXCLUSIVO DA REVISÃO FINAL
             # Usa SOMENTE os registros de questões desta coleção.
             # =========================================================
-            st.markdown("### 📊 Dashboard da Revisão Final")
+            st.markdown("### Dashboard da Revisão Final")
             st.caption("Indicadores calculados exclusivamente a partir das questões registradas nesta Revisão Final.")
 
             qf_dash = [x for x in questoes_rf if safe_int(x.get("questoes")) > 0]
@@ -3320,7 +2786,7 @@ else:
                         fig_dash = px.bar(df_evol_dash, x="Data", y=["Acertos", "Erros"], barmode="group")
                         fig_dash.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=10,b=10,l=0,r=0), legend_title_text="")
                         st.markdown("### Evolução das questões")
-                        st.plotly_chart(fig_dash, use_container_width=True, config={"displayModeBar": False, "displaylogo": False, "responsive": True}, theme=None)
+                        rp_plot(fig_dash, use_container_width=True, config={"displayModeBar": False, "displaylogo": False, "responsive": True}, theme=None)
 
         with aba_rf_plano:
             if not temas_rf:
@@ -3392,7 +2858,7 @@ else:
                     with st.container(border=True):
                         cab_rf_a, cab_rf_b = st.columns([5.2, 1.3])
                         with cab_rf_a:
-                            st.markdown(f"### 📅 {html.escape(semana_rf)}")
+                            st.markdown(f"### {html.escape(semana_rf)}")
                             st.caption(f"{len(itens_semana_rf)} temas · {feitos_semana_rf} revisados · {pct_semana_rf:.0f}% concluído")
                         with cab_rf_b:
                             if st.button("🗑️ Excluir semana", key=f"rf_del_sem_{hash(semana_rf)}", help="Excluir todos os temas desta semana da Revisão Final"):
@@ -3440,7 +2906,7 @@ else:
                             feitos = sum(bool(x.get("concluido")) for x in itens)
                             pct_grupo = feitos / len(itens) * 100 if itens else 0
                             with st.container(border=True):
-                                st.markdown(f"### 📅 {html.escape(grupo)}")
+                                st.markdown(f"### {html.escape(grupo)}")
                                 st.caption(f"{feitos}/{len(itens)} revisados · {pct_grupo:.0f}%")
                                 st.progress(min(max(pct_grupo / 100, 0), 1))
                                 for item in itens:
@@ -3451,7 +2917,7 @@ else:
                                     col_a, col_b, col_c, col_d = st.columns([0.65, 3.0, 1.45, 0.95])
                                     with col_a:
                                         if bool(item.get("concluido")):
-                                            st.markdown("### ✅")
+                                            st.markdown("### ")
                                         elif st.button("✓", key=f"rf_done_{rid}", help="Marcar como revisado"):
                                             agora = get_agora().strftime("%Y-%m-%d %H:%M:%S")
                                             db_update("revisoes_finais", "revisoes_finais", rid, {"concluido": True, "data_conclusao": agora})
@@ -3475,14 +2941,14 @@ else:
                                         st.markdown(f"<div style='text-align:right;padding-top:8px;font-weight:700;color:{cor}'>{PRIORIDADES.get(p, 'Revisão')}</div>", unsafe_allow_html=True)
                                     st.caption(f"{mat}")
         with aba_rf_importar:
-            st.markdown("### 📸 Extrair seu cronograma final")
+            st.markdown("### Extrair seu cronograma final")
             st.caption("Cole um ou vários prints exatamente como você faz no Cronograma IA. A IA extrai matéria, tema, cor e, quando estiver visível, data/dia.")
             nome_rf = st.text_input("Bloco / semana da reta final", placeholder="Ex.: Semana Final · 06 a 12/10", key="rf_nome_bloco")
             ca, cb = st.columns(2)
             with ca:
                 st.markdown("**📋 Colar prints**")
                 if paste_image_button is not None:
-                    pr_rf = paste_image_button(label="Colar imagem (Ctrl+V)", background_color="#2563eb", hover_background_color="#1d4ed8", key="paste_rf")
+                    pr_rf = paste_image_button(label="Colar imagem (Ctrl+V)", background_color=tokens()["ink"], hover_background_color=tokens()["muted"], key="paste_rf")
                     if paste_e_novo(pr_rf, "paste_rf"):
                         buf = io.BytesIO(); pr_rf.image_data.save(buf, format="PNG")
                         h = hashlib.md5(buf.getvalue()).hexdigest()
@@ -3706,7 +3172,7 @@ else:
             # CRONOGRAMA EXCLUSIVO DE REVISÕES DA RETA FINAL
             # As revisões são derivadas somente das questões da Revisão Final.
             # =========================================================
-            st.markdown("### 📅 Cronograma de Revisões — Revisão Final")
+            st.markdown("### Cronograma de Revisões — Revisão Final")
             st.caption("Intervalos por aproveitamento: vermelho <60% começa em 1 dia; azul 60–69,9% em 2 dias; amarelo 70–80% em 3 dias; verde >80% em 7 dias. O nome e a cor no calendário identificam a faixa de aproveitamento.")
 
             # Migração opcional dos desempenhos já salvos para o novo espaçamento.
@@ -3836,7 +3302,7 @@ else:
             # =========================================================
             # CALENDÁRIO MENSAL — VISÃO AMPLA DA REVISÃO FINAL
             # =========================================================
-            st.markdown("#### 🗓️ Calendário da Revisão Final")
+            st.markdown("#### Calendário da Revisão Final")
             st.caption("Visão mensal completa para você enxergar toda a reta final de uma só vez. Cada data mostra as revisões programadas e o desempenho dos temas.")
 
             calendario_rf = []
@@ -3901,7 +3367,7 @@ else:
             # Mostra explicitamente DIA DA SEMANA + DATA, como o
             # Cronograma IA, mas usando somente as revisões da reta final.
             # =========================================================
-            st.markdown("#### 🗓️ Detalhamento por dia")
+            st.markdown("#### Detalhamento por dia")
             st.caption("Cada revisão aparece no dia exato em que deverá ser feita. A organização é independente do Cronograma IA.")
 
             if not agenda_rf:
@@ -4020,7 +3486,7 @@ else:
 
                 st.divider()
 
-            tab_ag_p, tab_ag_h = st.tabs(["📝 Revisões Pendentes", "✅ Histórico"])
+            tab_ag_p, tab_ag_h = st.tabs(["Revisões Pendentes", "Histórico"])
 
             with tab_ag_p:
                 f1_ag, f2_ag = st.columns(2)
@@ -4082,7 +3548,7 @@ else:
                         st.markdown(f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_ag};border-radius:7px;margin:6px 0'><strong>✅ {html.escape(str(rev_ag.get('rotulo_revisao', 'Revisão')) + ' · ' + str(rev_ag['tema']))}</strong> · <span style='color:{cor_ag};font-weight:800'>{rev_ag['percentual']:.1f}%</span><br><small>Revisão de {rev_ag['data'].strftime('%d/%m/%Y')} · {rev_ag['questoes']} questões · {rev_ag['acertos']} acertos · {rev_ag['erros']} erros</small></div>", unsafe_allow_html=True)
 
         with aba_rf_questoes:
-            st.markdown("### 🎯 Desempenho → próximas revisões")
+            st.markdown("### Desempenho → próximas revisões")
             st.caption("Informe questões, acertos e erros. A porcentagem é calculada automaticamente e o sistema define o intervalo de revisão.")
             cq1, cq2 = st.columns(2)
             with cq1:
@@ -4206,7 +3672,7 @@ else:
         k3.metric("Concluídas", len(concluidos_crono))
         st.progress(min(max(taxa_crono/100,0),1), text=f"Progresso geral · {taxa_crono:.0f}%")
 
-        tab_plano, tab_nova, tab_ia = st.tabs(["📋 Meu plano", "➕ Nova meta", "✨ Importar com IA"])
+        tab_plano, tab_nova, tab_ia = st.tabs(["Meu plano", "Nova meta", "Importar com IA"])
 
         with tab_plano:
             if not meu_crono:
@@ -4263,7 +3729,7 @@ else:
                         with st.container(border=True):
                             cab_sem_a, cab_sem_b = st.columns([5.5, 1.2])
                             with cab_sem_a:
-                                st.markdown(f"### 📚 {sem}")
+                                st.markdown(f"### {sem}")
                                 st.caption(f"{done} de {len(itens_sem)} metas concluídas · {pct:.0f}%")
                             with cab_sem_b:
                                 if st.button("🗑️ Excluir", key=f"crono29_del_sem_top_{sem}", help="Excluir todos os temas desta semana"):
@@ -4373,7 +3839,7 @@ else:
             with ca:
                 st.markdown("**📋 Colar prints**")
                 if paste_image_button is not None:
-                    pr=paste_image_button(label="Colar imagem (Ctrl+V)",background_color="#2563eb",hover_background_color="#1d4ed8",key="paste_crono29")
+                    pr=paste_image_button(label="Colar imagem (Ctrl+V)",background_color=tokens()["ink"], hover_background_color=tokens()["muted"],key="paste_crono29")
                     if paste_e_novo(pr, "paste_crono29"):
                         buf=io.BytesIO(); pr.image_data.save(buf,format="PNG"); h=hashlib.md5(buf.getvalue()).hexdigest()
                         fila_prints = st.session_state.setdefault('prints_colados', [])
@@ -4471,11 +3937,10 @@ else:
                     else: st.warning("Não foi possível encontrar metas nas imagens.")
 
     elif menu == "⚡ Revisão HIIT":
-        st.header("⚡ Revisão Intensiva (HIIT MedCof)")
-        aba_dash_hiit, aba_reg_hiit, aba_cal_hiit, aba_notas_hiit, aba_fc_hiit = st.tabs(["⚡ Dashboard HIIT", "📝 Registrar Questões", "📅 Calendário", "📓 Anotações HIIT", "📚 Flashcards HIIT"])
+        aba_dash_hiit, aba_reg_hiit, aba_cal_hiit, aba_notas_hiit, aba_fc_hiit = st.tabs(["Dashboard HIIT", "Registrar Questões", "Calendário", "Anotações HIIT", "Flashcards HIIT"])
 
         with aba_dash_hiit:
-            st.markdown("### ⚡ Desempenho Exclusivo HIIT")
+            st.markdown("### Desempenho Exclusivo HIIT")
             
             qs_hiit_all = [dict(q) for q in dados_questoes_hiit]
             revs_hiit_all = [dict(r) for r in dados_revisoes_hiit if str(r.get('status', '')).lower() in ["concluída", "concluida"]]
@@ -4487,8 +3952,8 @@ else:
             c1_h, c2_h, c3_h, c4_h = st.columns(4)
             taxa_hiit_geral = (t_acertos_h / t_questoes_h * 100) if t_questoes_h > 0 else 0
             c1_h.metric("Questões HIIT", t_questoes_h)
-            c2_h.metric("🟢 Acertos", t_acertos_h)
-            c3_h.metric("🔴 Erros", t_erros_h)
+            c2_h.metric("Acertos", t_acertos_h)
+            c3_h.metric("Erros", t_erros_h)
             c4_h.markdown(
                 f"<div style='padding-top:6px'><div style='font-size:14px;opacity:.75'>🎯 Taxa HIIT</div>"
                 f"<div style='font-size:30px;font-weight:700;color:{cor_percentual_acerto(taxa_hiit_geral)}'>{taxa_hiit_geral:.1f}%</div></div>",
@@ -4502,9 +3967,9 @@ else:
             
             with col_gh1:
                 if t_questoes_h > 0: 
-                    fig_pie_h = px.pie(names=['Acertos', 'Erros'], values=[t_acertos_h, t_erros_h], hole=0.6, color_discrete_sequence=["#2563eb", '#ef4444'])
+                    fig_pie_h = px.pie(names=['Acertos', 'Erros'], values=[t_acertos_h, t_erros_h], hole=0.6, color_discrete_sequence=["#22c55e", '#ef4444'])
                     fig_pie_h.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
-                    st.plotly_chart(fig_pie_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+                    rp_plot(fig_pie_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
             with col_gh2:
                 todas_questoes_hiit_grafico = [{"area": normalizar_area(q.get('area'), mapa_aulas), "acertos": safe_int(q.get('acertos')), "erros": safe_int(q.get('erros'))} for q in qs_hiit_all] + [{"area": normalizar_area(r.get('area'), mapa_aulas), "acertos": safe_int(r.get('acertos')), "erros": safe_int(r.get('erros'))} for r in revs_hiit_all]
                 df_rh = pd.DataFrame(todas_questoes_hiit_grafico, columns=['area', 'acertos', 'erros']).dropna(subset=['area'])
@@ -4531,7 +3996,7 @@ else:
                         )
                     fig_bar_h.update_xaxes(range=[0, 110], ticksuffix='%', gridcolor='rgba(128,128,128,.12)')
                     fig_bar_h.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, showlegend=False, margin=dict(t=0, b=0, l=0, r=48))
-                    st.plotly_chart(fig_bar_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+                    rp_plot(fig_bar_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     st.markdown(
                         "<div style='font-size:11px;line-height:1.7'>"
                         "<span style='color:#ef4444;font-weight:700'>● &lt;60%</span> · "
@@ -4579,10 +4044,9 @@ else:
 
                 components.html(
                     f"""
-                    <div style="font-family:Arial,sans-serif;margin:8px 0 14px;padding:14px 16px;
-                                border:1px solid #475569;border-radius:12px;background:#1e293b;">
-                        <div style="font-size:11px;color:#cbd5e1;font-weight:800;letter-spacing:.05em;
-                                    text-transform:uppercase;margin-bottom:9px;">
+                    <div style="font-family:'IBM Plex Sans',Arial,sans-serif;margin:8px 0 14px;padding:14px 16px;
+                                border:1px solid {tokens()["line"]};border-radius:10px;background:{tokens()["surface"]};">
+                        <div style="font-size:12px;color:{tokens()["muted"]};font-weight:500;margin-bottom:9px;">
                             Desempenho que será usado para calcular a revisão
                         </div>
                         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -4591,10 +4055,10 @@ else:
                                         text-align:center;font-size:16px;font-weight:900;box-sizing:border-box;">
                                 {taxa_preview_pct:.1f}%
                             </div>
-                            <div style="font-size:15px;font-weight:800;color:#f8fafc;">{ciclo_preview}</div>
-                            <div style="font-size:12px;color:#cbd5e1;">Próxima revisão: <b style="color:#ffffff">{intervalo_preview}</b></div>
+                            <div style="font-size:15px;font-weight:600;color:{tokens()["text"]};">{ciclo_preview}</div>
+                            <div style="font-size:12px;color:{tokens()["muted"]};">Próxima revisão: <b style="color:{tokens()["text"]}">{intervalo_preview}</b></div>
                         </div>
-                        <div style="margin-top:10px;font-size:11px;color:#cbd5e1;">
+                        <div style="margin-top:10px;font-size:11px;color:{tokens()["muted"]};">
                             <span style="color:#ef4444;font-weight:800">● &lt;60%</span> &nbsp;
                             <span style="color:#3b82f6;font-weight:800">● 60–69%</span> &nbsp;
                             <span style="color:#eab308;font-weight:800">● 70–80%</span> &nbsp;
@@ -4691,7 +4155,7 @@ else:
                 ]
                 for c in colunas_h:
                     html_h.append(
-                        f"<th style=\"text-align:left;padding:10px 8px;border-bottom:1px solid #334155;color:#94a3b8 !important;font-weight:700;white-space:nowrap;\">{html.escape(str(c))}</th>"
+                        f"<th style=\"text-align:left;padding:10px 8px;border-bottom:1px solid var(--rp-border);color:var(--rp-muted) !important;font-weight:500;white-space:nowrap;\">{html.escape(str(c))}</th>"
                     )
                 html_h.append("</tr></thead><tbody>")
 
@@ -4702,7 +4166,7 @@ else:
                         if c == "% Acertos":
                             cor_pct = cor_percentual_acerto(valor)
                             html_h.append(
-                                f"<td style=\"padding:8px;border-bottom:1px solid #334155;white-space:nowrap;\">"
+                                f"<td style=\"padding:8px;border-bottom:1px solid var(--rp-line2);white-space:nowrap;\">"
                                 f"<span style=\"display:inline-flex;align-items:center;gap:7px;font-weight:900;color:{cor_pct} !important;-webkit-text-fill-color:{cor_pct} !important;\">"
                                 f"<span style=\"display:inline-block;width:9px;height:9px;border-radius:50%;background:{cor_pct} !important;\"></span>"
                                 f"<span style=\"color:{cor_pct} !important;-webkit-text-fill-color:{cor_pct} !important;\">{html.escape(valor)}</span>"
@@ -4710,7 +4174,7 @@ else:
                             )
                         else:
                             html_h.append(
-                                f"<td style=\"padding:8px;color:var(--rp-text) !important;-webkit-text-fill-color:var(--rp-text) !important;border-bottom:1px solid #334155;white-space:nowrap;\">{html.escape(valor)}</td>"
+                                f"<td style=\"padding:8px;color:var(--rp-text) !important;-webkit-text-fill-color:var(--rp-text) !important;border-bottom:1px solid var(--rp-line2);white-space:nowrap;\">{html.escape(valor)}</td>"
                             )
                     html_h.append("</tr>")
 
@@ -4767,9 +4231,9 @@ else:
             futuras_h = sorted([r for r in todas_pendentes_hiit_cru if parse_data(r.get('data_agendada')) > hoje], key=lambda x: parse_data(x.get('data_agendada')))
             
             col_h1, col_h2, col_h3 = st.columns(3)
-            with col_h1: st.metric("🚨 HIITs Atrasados", len(atrasadas_h))
-            with col_h2: st.metric("🎯 HIITs Para Hoje", len(hoje_h))
-            with col_h3: st.metric("📅 Próximo HIIT", formatar_data_br(futuras_h[0].get('data_agendada')) if futuras_h else "Nenhum")
+            with col_h1: st.metric("HIITs Atrasados", len(atrasadas_h))
+            with col_h2: st.metric("HIITs Para Hoje", len(hoje_h))
+            with col_h3: st.metric("Próximo HIIT", formatar_data_br(futuras_h[0].get('data_agendada')) if futuras_h else "Nenhum")
 
             if atrasadas_h:
                 if st.button("🧹 Limpar HIITs Atrasados (Recomeçar a partir de Hoje)", type="primary", use_container_width=True):
@@ -4899,69 +4363,12 @@ else:
             h_com_imagem = sum(1 for n in dados_anotacoes_hiit if n.get('imagens_b64') or n.get('imagem_b64') or safe_int(n.get('imagens_qtd')))
             h_areas = len(set(normalizar_area(n.get('area', 'Geral'), mapa_aulas) for n in dados_anotacoes_hiit)) if dados_anotacoes_hiit else 0
             hm1, hm2, hm3 = st.columns(3)
-            hm1.metric("⚡ Resumos HIIT", total_h_notas)
-            hm2.metric("🗂️ Áreas", h_areas)
-            hm3.metric("🖼️ Com imagens", h_com_imagem)
-            aba_hn1, aba_hn2 = st.tabs(["➕ Novo Resumo HIIT", "📖 Cadernos HIIT"])
+            hm1.metric("Resumos HIIT", total_h_notas)
+            hm2.metric("Áreas", h_areas)
+            hm3.metric("Com imagens", h_com_imagem)
+            aba_hn1, aba_hn2 = st.tabs(["Novo Resumo HIIT", "Cadernos HIIT"])
             with aba_hn1:
-                st.markdown(f"""
-                <style>
-                  .hiit-editor-page {{
-                    border:1px solid #303844; border-radius:16px; padding:20px;
-                    background:linear-gradient(180deg,#11161d 0%,#0d1218 100%);
-                    margin-top:8px;
-                  }}
-                  .hiit-editor-head {{ display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:18px; }}
-                  .hiit-editor-kicker {{ color:#8491a1; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:5px; }}
-                  .hiit-editor-title {{ color:#f4f7fb; font-size:1.18rem; font-weight:780; letter-spacing:-.025em; }}
-                  .hiit-editor-sub {{ color:#7f8b99; font-size:.75rem; line-height:1.45; margin-top:4px; max-width:620px; }}
-                  .hiit-editor-count {{ min-width:86px; text-align:right; color:#9ba6b4; font-size:.68rem; }}
-                  .hiit-editor-count strong {{ display:block; color:#f4f7fb; font-size:1.15rem; line-height:1.1; }}
-                  .hiit-editor-meta {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px; }}
-                  .hiit-editor-field {{ padding:11px 12px; border:1px solid #303844; border-radius:10px; background:#151b23; }}
-                  .hiit-editor-field-label {{ color:#7f8b99; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }}
-                  .hiit-editor-field-value {{ color:#edf2f7; font-size:.83rem; font-weight:680; }}
-                  .hiit-editor-image-head {{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0 8px; }}
-                  .hiit-editor-image-title {{ color:#dbe3eb; font-size:.78rem; font-weight:760; }}
-                  .hiit-editor-image-help {{ color:#6f7c8c; font-size:.67rem; }}
-                  .hiit-editor-canvas {{ margin-top:10px; padding:12px; border:1px solid #303844; border-radius:12px; background:#10161e; }}
-                  .hiit-editor-canvas-label {{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }}
-                  .hiit-editor-canvas-label strong {{ color:#eef3f8; font-size:.78rem; }}
-                  .hiit-editor-canvas-label span {{ color:#697686; font-size:.65rem; }}
-                  textarea[aria-label="Anotação / Tópicos Chaves"] {{
-                    min-height:330px !important; height:330px !important;
-                    padding:17px 18px !important; border-radius:10px !important;
-                    border:1px solid #364152 !important; background:#0c1117 !important;
-                    color:#edf2f7 !important; -webkit-text-fill-color:#edf2f7 !important;
-                    font-size:15px !important; line-height:1.72 !important;
-                    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
-                    box-shadow:inset 0 1px 0 rgba(255,255,255,.025) !important;
-                    resize:vertical !important;
-                  }}
-                  textarea[aria-label="Anotação / Tópicos Chaves"]:focus {{
-                    border-color:#64748b !important; box-shadow:0 0 0 2px rgba(100,116,139,.13) !important;
-                  }}
-                  textarea[aria-label="Anotação / Tópicos Chaves"]::placeholder {{ color:#566273 !important; -webkit-text-fill-color:#566273 !important; }}
-                  @media(max-width:700px) {{
-                    .hiit-editor-page {{ padding:14px; border-radius:13px; }}
-                    .hiit-editor-head {{ margin-bottom:13px; }}
-                    .hiit-editor-title {{ font-size:1.05rem; }}
-                    .hiit-editor-meta {{ grid-template-columns:1fr; gap:8px; }}
-                    .hiit-editor-count {{ display:none; }}
-                    textarea[aria-label="Anotação / Tópicos Chaves"] {{ min-height:300px !important; height:300px !important; font-size:15px !important; }}
-                  }}
-                </style>
-                <div class="hiit-editor-page">
-                  <div class="hiit-editor-head">
-                    <div>
-                      <div class="hiit-editor-kicker">Caderno HIIT · novo registro</div>
-                      <div class="hiit-editor-title">Escreva o que precisa ser lembrado</div>
-                      <div class="hiit-editor-sub">Monte uma nota objetiva. Você pode anexar um print, tabela ou fluxograma diretamente ao lado do editor.</div>
-                    </div>
-                    <div class="hiit-editor-count"><strong>{total_h_notas}</strong>resumos salvos</div>
-                  </div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown("""<style>textarea[aria-label="Anotação / Tópicos Chaves"]{min-height:320px !important;font-size:15px !important;line-height:1.7 !important;padding:16px !important}</style>""", unsafe_allow_html=True)
 
                 col_ah, col_sh = st.columns(2)
                 area_h = col_ah.selectbox("Grande Área", AREAS_MED, key="sel_bloco_hiit")
@@ -4980,7 +4387,7 @@ else:
                     if paste_image_button is not None:
                         res_paste_hiit = paste_image_button(
                             label="📎 Colar imagem (Ctrl+V)",
-                            background_color="#334155", hover_background_color="#475569",
+                            background_color=tokens()["ink"], hover_background_color=tokens()["muted"],
                             key="paste_hiit_nota"
                         )
                         if paste_e_novo(res_paste_hiit, "paste_hiit_nota"):
@@ -5068,7 +4475,7 @@ else:
                                                 st.toast("Anotação excluída!", icon="🗑️")
                                                 st.rerun()
                                                 
-                                        st.markdown(f"<div style='border-left: 3px solid #2563eb; padding-left: 15px; margin-top: 10px; margin-bottom: 20px;'>\n\n{nh.get('pontos_chave', '')}\n\n</div>", unsafe_allow_html=True)
+                                        st.markdown(f"<div style='border-left: 3px solid var(--rp-border); padding-left: 15px; margin-top: 10px; margin-bottom: 20px;'>\n\n{nh.get('pontos_chave', '')}\n\n</div>", unsafe_allow_html=True)
                                         
                                         qtd_img_h = safe_int(nh.get("imagens_qtd", 0))
                                         if st.button(
@@ -5096,7 +4503,7 @@ else:
                                         st.divider()
                                         
                                         with st.container(border=True):
-                                            st.markdown("#### 🧠 Gerar Revisão Ativa (IA)")
+                                            st.markdown("#### Gerar Revisão Ativa (IA)")
                                             col_ia1, col_ia2 = st.columns(2)
                                             with col_ia1:
                                                 if st.button("🪄 Extrair Flashcards Atômicos", key=f"fc_ia_{id_nh}", use_container_width=True):
@@ -5152,7 +4559,7 @@ else:
                                                 st.session_state.nota_hiit_em_edicao = None
                                                 st.rerun()
                                                 
-                                            st.markdown("#### 🖼️ Imagens da Anotação")
+                                            st.markdown("#### Imagens da Anotação")
                                             # Carrega as imagens desta anotação antes do botão de colagem.
                                             # Isso evita depender de uma variável criada apenas no bloco
                                             # de visualização e elimina NameError após o primeiro rerun.
@@ -5165,8 +4572,7 @@ else:
                                                 if paste_image_button is not None:
                                                     res_paste_edit = paste_image_button(
                                                         label="Colar Imagem (Ctrl+V)",
-                                                        background_color="#2563eb",
-                                                        hover_background_color="#1d4ed8",
+                                                        background_color=tokens()["ink"], hover_background_color=tokens()["muted"],
                                                         key=f"paste_edit_h_{id_nh}" 
                                                     )
                                                     if paste_e_novo(res_paste_edit, f"paste_edit_h_{id_nh}"):
@@ -5187,7 +4593,7 @@ else:
                                                                 if remover_imagem_firestore("anotacoes_hiit", "anotacoes_hiit", id_nh, imgs_edicao_h, idx_e, img_b64_e):
                                                                     st.toast("Imagem removida da anotação.", icon="🗑️"); st.rerun()
 
-                                            st.markdown("#### ✍️ Editar Texto")
+                                            st.markdown("#### Editar Texto")
                                             
                                             col_eah, col_esh = st.columns(2)
                                             edit_ah = col_eah.selectbox("Grande Área", AREAS_MED, index=AREAS_MED.index(normalizar_area(nh.get('area'), mapa_aulas)) if normalizar_area(nh.get('area'), mapa_aulas) in AREAS_MED else 0, key=f"ea_h_{id_nh}")
@@ -5221,7 +4627,7 @@ else:
                                                         st.error("Preencha o subtema e a anotação para salvar.")
 
         with aba_fc_hiit:
-            st.markdown("### 📚 Modo Estudo - Flashcards HIIT")
+            st.markdown("### Modo Estudo - Flashcards HIIT")
             
             # --- LÓGICA DE ORGANIZAÇÃO EM CASCATA ---
             cards_vencidos = [d for d in dados_flashcards_hiit if parse_data(d.get('data_prox_revisao')) <= hoje]
@@ -5256,7 +4662,7 @@ else:
                         
                         with st.container(border=True):
                             st.markdown(f"**Tema:** {tema_ativo}")
-                            st.markdown(f"### ❔ {c_data_h.get('frente', '')}")
+                            st.markdown(f"### {c_data_h.get('frente', '')}")
                             
                             chave_ans = f"ans_hiit_{c_data_id_h}"
                             if chave_ans not in st.session_state: st.session_state[chave_ans] = False
@@ -5299,7 +4705,7 @@ else:
                         st.rerun()
 
     elif menu == "🎯 Questões":
-        aba_reg, aba_erros, aba_alvos = st.tabs(["📝 Registrar & Agendar Revisão", "🧠 Caderno de Erros Ativo", "🚨 Alvos Críticos"])
+        aba_reg, aba_erros, aba_alvos = st.tabs(["Registrar & Agendar Revisão", "Caderno de Erros Ativo", "Alvos Críticos"])
         
         with aba_reg:
             col_a, col_sub = st.columns(2)
@@ -5473,7 +4879,7 @@ else:
             else: st.success("Nenhum erro registrado com Conceito Chave.")
 
         with aba_alvos:
-            st.markdown("### ⚠️ Mapeamento de Pontos Cegos")
+            st.markdown("### Mapeamento de Pontos Cegos")
             st.caption("O sistema calcula a sua média nas últimas 3 baterias de questões de cada subtema. Abaixo de 60%, o tema entra na zona vermelha e a IA pode intervir.")
             
             historico_dict = {}
@@ -5515,7 +4921,7 @@ else:
                                 st.error(f"Erro ao gerar simulado: {e}")
 
     elif menu == "✨ AI Tutor & Flashcards":
-        aba_chat, aba_flash, aba_feynman = st.tabs(["🧠 Tutor Virtual IA", "📚 Flashcards", "🎙️ Técnica Feynman"])
+        aba_chat, aba_flash, aba_feynman = st.tabs(["Tutor Virtual IA", "Flashcards", "Técnica Feynman"])
         with aba_chat:
             chat_box = st.container(height=500)
             if 'chat_ia' not in st.session_state: st.session_state.chat_ia = []
@@ -5538,15 +4944,16 @@ else:
                         st.rerun()
 
         with aba_flash:
-            aba_f1, aba_f2, aba_f3 = st.tabs(["Modo Estudo", "Adicionar", "📥 Importar Anki (CSV)"])
+            aba_f1, aba_f2, aba_f3 = st.tabs(["Modo Estudo", "Adicionar", "Importar Anki (CSV)"])
             with aba_f1:
                 cards_hoje = [d for d in dados_flashcards if parse_data(d.get('data_prox_revisao')) <= hoje]
                 if cards_hoje:
                     c_data = cards_hoje[0]
                     c_data_id = str(c_data.get("id", "000"))
+                    st.progress(0.0 if not dados_flashcards else 1 - len(cards_hoje) / max(1, len(dados_flashcards)), text=f"{len(cards_hoje)} cartão(ões) para revisar hoje")
                     with st.container(border=True):
                         st.markdown(f"<span style='color:{CORES_AREAS.get(normalizar_area(c_data.get('area', 'Geral'), mapa_aulas), '#64748b')};'>⬤</span> **{normalizar_area(c_data.get('area', 'Geral'), mapa_aulas)}** | Tema: {limpar_texto(c_data.get('tema', 'Sem Tema'))}", unsafe_allow_html=True)
-                        st.markdown(f"### ❔ {c_data.get('frente', '')}")
+                        st.markdown(f"### {c_data.get('frente', '')}")
                         if 'ans' not in st.session_state: st.session_state.ans = False
                         if st.button("Revelar Resposta"): st.session_state.ans = True
                         if st.session_state.ans:
@@ -5584,7 +4991,7 @@ else:
                         st.rerun()
             
             with aba_f3:
-                st.markdown("### 📥 Importação em Massa")
+                st.markdown("### Importação em Massa")
                 arq_csv = st.file_uploader("Upload do CSV (Anki)", type=["csv"])
                 if arq_csv and st.button("Importar Flashcards", use_container_width=True, type="primary"):
                     try:
@@ -5624,10 +5031,9 @@ else:
                         st.success(st.session_state.feynman_resp)
 
     elif menu == "📚 Registro de Aulas":
-        st.header("Biblioteca Pessoal de Conteúdo")
         col_form, col_lista = st.columns([1, 2.5])
         with col_form:
-            st.subheader("➕ Adicionar Aula")
+            st.subheader("Adicionar Aula")
             st.caption("Aulas não geram mais revisões automáticas (Apenas questões). O registro aqui serve apenas para seu histórico.")
             c_area, c_sub = st.columns(2)
             a = c_area.selectbox("Especialidade", AREAS_MED, key="aula_area")
@@ -5699,7 +5105,6 @@ else:
                     st.caption(f"{normalizar_area(al.get('area', ''), mapa_aulas)} | Data: {formatar_data_br(al.get('data_aula'))}")
 
     elif menu == "⏱️ Modo Foco":
-        st.header("Concentração Pomodoro")
         sessoes_hoje = [s for s in dados_focus if parse_data(s.get('data_sessao')) == hoje]
         c1, c2, c3 = st.columns(3)
         c1.metric("Ciclos Hoje", len(sessoes_hoje)); c2.metric("Minutos Focados", sum(safe_int(s.get('minutos_foco')) for s in sessoes_hoje)); c3.metric("Questões no Foco", sum(safe_int(s.get('questoes_feitas')) for s in sessoes_hoje))
@@ -5718,7 +5123,7 @@ else:
                     def _vigia_foco():
                         if int((st.session_state.foco_fim - get_agora()).total_seconds()) <= 0: st.rerun()
                     _vigia_foco()
-                components.html(f"""<div style="text-align:center;"><h1 id="tmr" style="font-size:80px;color:#2563eb;">--:--</h1></div><script>var d={t_seg}*1000,el=document.getElementById("tmr");function upd(){{if(d<=0){{el.innerHTML="00:00";return;}}var m=Math.floor(d/60000),s=Math.floor((d%60000)/1000);el.innerHTML=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);d-=1000;}}upd();setInterval(upd,1000);</script>""", height=120)
+                components.html(f"""<div style="text-align:center;"><h1 id="tmr" style="font:600 88px/1 'IBM Plex Sans Condensed',sans-serif;color:{tokens()["text"]};font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0">--:--</h1></div><script>var d={t_seg}*1000,el=document.getElementById("tmr");function upd(){{if(d<=0){{el.innerHTML="00:00";return;}}var m=Math.floor(d/60000),s=Math.floor((d%60000)/1000);el.innerHTML=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);d-=1000;}}upd();setInterval(upd,1000);</script>""", height=120)
                 if st.button("❌ Cancelar"): st.session_state.foco_iniciado = False; st.rerun()
             else:
                 st.success("✅ Concluído!")
@@ -5782,8 +5187,7 @@ else:
             st.info("Nenhum PDF salvo ainda.")
 
     elif menu == "🏥 Simulados & OSCE":
-        st.header("Simulador Interativo")
-        aba_p, aba_simulado, aba_sim_pdf, aba_osce = st.tabs(["📝 Notas", "🤖 Simulado IA (Imagens)", "📄 Simulado de PDF", "🗣️ Consultório OSCE"])
+        aba_p, aba_simulado, aba_sim_pdf, aba_osce = st.tabs(["Notas", "Simulado IA (Imagens)", "Simulado de PDF", "Consultório OSCE"])
         
         with aba_p:
             with st.form("sim_f", clear_on_submit=True):
@@ -5808,12 +5212,14 @@ else:
                     p = poly_func(fut_x)
                     
                     fig = go.Figure()
-                    fig.add_trace(go.Scatter(x=dfs['D'], y=dfs['N'], name="Sua Evolução Real", line=dict(color="#2563eb", width=3)))
-                    fig.add_trace(go.Scatter(x=fut, y=p, name="Projeção IA", line=dict(color="#ef4444", dash='dot')))
+                    fig.add_trace(go.Scatter(x=dfs['D'], y=dfs['N'], name="Sua nota", mode="lines+markers", line=dict(color=tokens()["ink"], width=2.4), marker=dict(size=8), hovertemplate="%{y:.1f}<extra>Sua nota</extra>"))
+                    fig.add_trace(go.Scatter(x=[dfs['D'].iloc[-1]] + fut, y=[dfs['N'].iloc[-1]] + list(p), name="Tendência (3 meses)", mode="lines", line=dict(color=tokens()["muted"], dash='dot', width=2), hovertemplate="%{y:.1f}<extra>Tendência</extra>"))
+                    if (dfs['C'] > 0).any():
+                        fig.add_hline(y=float(dfs.loc[dfs['C'] > 0, 'C'].mean()), line=dict(color="#22c55e", width=1.5, dash="dash"), annotation_text="nota de corte média", annotation_position="top left")
                     
                     modo_grafico_font = "#f8fafc" if st.session_state.get('user_settings', {}).get('tema_modo', 'Escuro') == 'Escuro' else "#0f172a"
-                    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
-                    st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+                    fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=30, b=0, l=0, r=0), height=320, hovermode="x unified")
+                    rp_plot(fig, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
 
         with aba_simulado:
             col_sim1, col_sim2 = st.columns(2)
@@ -5821,7 +5227,7 @@ else:
             with col_sim1:
                 imgs_prova = st.file_uploader("🖼️ Múltiplas Imagens da Prova", type=['png', 'jpg', 'jpeg'], accept_multiple_files=True)
                 if paste_image_button is not None:
-                    paste_result_sim = paste_image_button(label="Colar print de questão (Ctrl+V)", background_color="#2563eb", hover_background_color="#1d4ed8", key="paste_sim")
+                    paste_result_sim = paste_image_button(label="Colar print de questão (Ctrl+V)", background_color=tokens()["ink"], hover_background_color=tokens()["muted"], key="paste_sim")
                     if paste_result_sim.image_data is not None: colagem_img_sim = paste_result_sim.image_data; st.success("Print colado!")
             with col_sim2: arq_pdf = st.file_uploader("📄 Ou anexe o PDF Completo", type=['pdf'])
             
@@ -5867,7 +5273,7 @@ else:
                         st.rerun()
 
             if "prova_ativa" in st.session_state and st.session_state.prova_ativa:
-                st.divider(); st.subheader("📝 Resolvendo Simulado")
+                st.divider(); st.subheader("Resolvendo Simulado")
                 for i, q in enumerate(st.session_state.prova_ativa):
                     with st.container(border=True):
                         st.markdown(f"**Questão {q.get('num', i+1)}**")
@@ -6007,7 +5413,7 @@ else:
                                 st.rerun()
 
                     if getattr(st.session_state, 'osce_finished', False):
-                        st.divider(); st.markdown("### 📋 Avaliação"); st.info(st.session_state.get("osce_eval", "Avaliação indisponível. Abra o consultório novamente."))
+                        st.divider(); st.markdown("### Avaliação"); st.info(st.session_state.get("osce_eval", "Avaliação indisponível. Abra o consultório novamente."))
 
     elif menu == "📝 Anotações Rápidas":
         preservar_posicao_caderno("rp_caderno_scroll_normal")
@@ -6027,10 +5433,10 @@ else:
         notas_com_imagem = sum(1 for n in dados_anotacoes if n.get('imagens_b64') or n.get('imagem_b64') or safe_int(n.get('imagens_qtd')))
         areas_notas = len(set(normalizar_area(n.get('area', 'Geral'), mapa_aulas) for n in dados_anotacoes)) if dados_anotacoes else 0
         m1, m2, m3 = st.columns(3)
-        m1.metric("📝 Resumos", total_notas)
-        m2.metric("🗂️ Áreas", areas_notas)
-        m3.metric("🖼️ Com imagens", notas_com_imagem)
-        aba_nova, aba_lista = st.tabs(["➕ Nova Anotação", "📖 Meus Resumos"])
+        m1.metric("Resumos", total_notas)
+        m2.metric("Áreas", areas_notas)
+        m3.metric("Com imagens", notas_com_imagem)
+        aba_nova, aba_lista = st.tabs(["Nova Anotação", "Meus Resumos"])
         
         with aba_nova:
             st.markdown("<div class='note-section-label'><span>01</span> · Criar novo resumo</div>", unsafe_allow_html=True)
@@ -6039,14 +5445,13 @@ else:
             with st.container(border=True):
                 col_btn, col_img = st.columns([1, 2])
                 with col_btn:
-                    st.markdown("#### 📸 1. Anexos Visuais")
+                    st.markdown("#### 1. Anexos Visuais")
                     st.caption("Tabelas, fluxogramas ou o print do seu erro.")
                     marcador_scroll_caderno("rp_caderno_scroll_normal")
                     if paste_image_button is not None:
                         res_paste_nota = paste_image_button(
                             label="CLIQUE AQUI E APERTE Ctrl+V",
-                            background_color="#2563eb",
-                            hover_background_color="#1d4ed8",
+                            background_color=tokens()["ink"], hover_background_color=tokens()["muted"],
                             key="paste_nota_nova"
                         )
                         if paste_e_novo(res_paste_nota, "paste_nota_nova"):
@@ -6119,7 +5524,7 @@ else:
             else:
                 fcol1, fcol2 = st.columns([2.2, 1])
                 with fcol1:
-                    pesquisa_nota = st.text_input("🔎 Buscar no caderno", "", placeholder="Subtema, palavra-chave ou conteúdo...", key="pesquisa_nota_premium")
+                    pesquisa_nota = st.text_input("Buscar no caderno", placeholder="Subtema, palavra-chave ou conteúdo...", key="pesquisa_nota_premium")
                 with fcol2:
                     filtro_area_nota = st.selectbox("Área", ["Todas"] + sorted(list(set(normalizar_area(n.get('area', 'Geral'), mapa_aulas) for n in minhas_anotacoes))), key="filtro_area_nota_premium")
                 
@@ -6197,7 +5602,7 @@ else:
                                             st.session_state.nota_em_edicao = None
                                             st.rerun()
                                             
-                                        st.markdown("#### 🖼️ Imagens da Anotação")
+                                        st.markdown("#### Imagens da Anotação")
                                         # Carrega as imagens da anotação normal antes do bloco de edição.
                                         imgs_edicao_n = obter_imagens_nota("anotacoes", nota, u_id)
                                         imgs_exibir_edit_n = imgs_edicao_n or []
@@ -6208,8 +5613,7 @@ else:
                                             if paste_image_button is not None:
                                                 res_paste_edit = paste_image_button(
                                                     label="Colar Imagem (Ctrl+V)",
-                                                    background_color="#2563eb",
-                                                    hover_background_color="#1d4ed8",
+                                                    background_color=tokens()["ink"], hover_background_color=tokens()["muted"],
                                                     key=f"paste_edit_{nota_id}" 
                                                 )
                                                 if paste_e_novo(res_paste_edit, f"paste_edit_{nota_id}"):
@@ -6230,7 +5634,7 @@ else:
                                                             if remover_imagem_firestore("anotacoes", "anotacoes", nota_id, imgs_edicao_n, idx_e, img_b64_e):
                                                                 st.toast("Imagem removida da anotação.", icon="🗑️"); st.rerun()
 
-                                        st.markdown("#### ✍️ Editar Texto")
+                                        st.markdown("#### Editar Texto")
                                         
                                         col_ea, col_es = st.columns(2)
                                         edit_a = col_ea.selectbox("Grande Área", AREAS_MED, index=AREAS_MED.index(normalizar_area(nota.get('area'), mapa_aulas)) if normalizar_area(nota.get('area'), mapa_aulas) in AREAS_MED else 0, key=f"ea_{nota_id}")
@@ -6297,12 +5701,12 @@ else:
         c4.metric("Questões (7 dias)", q_semana)
         c5.metric("Revisões atrasadas", len(atrasadas), delta_color="inverse")
         fig_g = go.Figure(go.Indicator(mode="gauge+number", value=prontidao, number={'suffix': "/100"},
-            gauge={'axis': {'range': [0, 100]}, 'bar': {'color': "#e56b4f"}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
+            gauge={'axis': {'range': [0, 100]}, 'bar': {'color': tokens()['ink']}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
                    'threshold': {'line': {'color': "#22c55e", 'width': 3}, 'value': 80}}))
         fig_g.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa")
         g1, g2 = st.columns([1, 2])
         with g1:
-            st.plotly_chart(fig_g, use_container_width=True, config={'displayModeBar': False})
+            rp_plot(fig_g, use_container_width=True, config={'displayModeBar': False})
             st.caption(f"Foco: **{alvo}** · {min_semana} min de foco na semana")
         with g2:
             if por_area:
@@ -6311,7 +5715,7 @@ else:
                 fig_a.update_traces(marker_color=[cor_percentual_acerto(x) for x in df_a["Acerto"]])
                 fig_a.add_vline(x=meta, line_dash="dash", line_color="#9aa3aa", annotation_text="meta")
                 fig_a.update_layout(height=max(230, 34 * len(df_a)), margin=dict(l=0, r=10, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", coloraxis_showscale=False, font_color="#9aa3aa", xaxis_range=[0, 105])
-                st.plotly_chart(fig_a, use_container_width=True, config={'displayModeBar': False})
+                rp_plot(fig_a, use_container_width=True, config={'displayModeBar': False})
             else:
                 st.info("Registre questões para ver seu mapa por área.")
         if len(notas) > 1:
@@ -6321,9 +5725,9 @@ else:
             fig_s.add_hline(y=meta, line_dash="dot", line_color="#22c55e")
             fig_s.update_layout(height=260, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa", legend_title_text="")
             st.markdown("##### Evolução nos simulados")
-            st.plotly_chart(fig_s, use_container_width=True, config={'displayModeBar': False})
+            rp_plot(fig_s, use_container_width=True, config={'displayModeBar': False})
         # --- Plano de ação automático ---
-        st.markdown("##### 🧭 Rota recomendada para hoje")
+        st.markdown("##### Rota recomendada para hoje")
         acoes = []
         if atrasadas: acoes.append(("🔴", f"Zerar {len(atrasadas)} revisão(ões) atrasada(s) antes de conteúdo novo.", "📅 Agenda de Revisões"))
         fracas = sorted([(a, v[0] / (v[0] + v[1]) * 100) for a, v in por_area.items() if v[0] + v[1] >= 10], key=lambda x: x[1])[:3]
@@ -6336,10 +5740,9 @@ else:
         for i_ac, (ic, txt, dest) in enumerate(acoes):
             ca, cb = st.columns([6, 1])
             ca.markdown(f"<div class='rp-acao'>{ic} {html.escape(txt)}</div>", unsafe_allow_html=True)
-            cb.button("Ir →", key=f"gps_ir_{i_ac}", use_container_width=True, on_click=_selecionar_menu, args=(dest,))
+            cb.button("Abrir", key=f"gps_ir_{i_ac}", use_container_width=True, on_click=_selecionar_menu, args=(dest,))
 
     elif menu == "📅 Agenda de Revisões":
-        st.header("Organizador Adaptativo de Ciclos")
         
         todas_pendentes_cru = [r for r in dados_revisoes if str(r.get('status', '')).lower() in ['pendente', 'pendentes']]
         hoje_revs = [r for r in todas_pendentes_cru if parse_data(r.get('data_agendada')) == hoje]
@@ -6347,7 +5750,7 @@ else:
         futuras = sorted([r for r in todas_pendentes_cru if parse_data(r.get('data_agendada')) > hoje], key=lambda x: parse_data(x.get('data_agendada')))
         prox_data_str = formatar_data_br(futuras[0].get('data_agendada')) if futuras else "Nenhuma agendada"
 
-        st.markdown("### 🎯 Seu Painel de Missões")
+        st.markdown("### Seu Painel de Missões")
         col_st1, col_st2 = st.columns(2)
         with col_st1:
             st.info(f"**🗓️ Para Hoje:** Você tem **{qtd_hoje}** revisões agendadas.")
@@ -6355,7 +5758,7 @@ else:
             st.success(f"**⏭️ Próxima Futura:** {prox_data_str}")
         st.divider()
         
-        aba_pendentes, aba_historico = st.tabs(["📝 Revisões Pendentes", "✅ Histórico"])
+        aba_pendentes, aba_historico = st.tabs(["Revisões Pendentes", "Histórico"])
         
         with aba_pendentes:
             c_v, c_o = st.columns(2)
@@ -6475,15 +5878,15 @@ else:
                     with c1g: 
                         fig1 = px.bar(df_ag, x="Data", y=["Acertos", "Erros"], barmode="group", color_discrete_map={"Acertos":"#22c55e", "Erros":"#ef4444"})
                         fig1.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
-                        st.plotly_chart(fig1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+                        rp_plot(fig1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     with c2g: 
                         fig2 = px.bar(df_ag, x="Data", y="Cards")
                         fig2.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
-                        st.plotly_chart(fig2, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
+                        rp_plot(fig2, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     
                     df_h["Data"] = df_h["Conclusão_dt"].dt.strftime('%d/%m/%Y')
                     df_h = df_h.sort_values(by="Conclusão_dt", ascending=False)
-                    st.markdown("### 📋 Detalhamento Diário por Matéria")
+                    st.markdown("### Detalhamento Diário por Matéria")
                     st.table(df_h[["Data", "Tema", "Ciclo", "Questões", "Acertos", "Erros", "Cards"]])
                     
                     st.divider()
@@ -6499,7 +5902,6 @@ else:
                                 st.rerun()
 
     elif menu == "⚙️ Configurações":
-        st.header("Controle de Perfil")
         uf = st.file_uploader("Foto de Perfil", type=['jpg', 'png'])
         if uf and st.button("Confirmar Foto", use_container_width=True):
             b64_img = otimizar_imagem_para_api(uf, max_size=320)  # foto grande estourava o limite de 1 MiB do documento
@@ -6508,7 +5910,7 @@ else:
             st.rerun()
 
         st.divider()
-        st.subheader("📲 Integração gratuita com Telegram")
+        st.subheader("Integração gratuita com Telegram")
         st.caption("Vincule sua conta para consultar revisões pelo Telegram. O bot não precisa da sua senha do Residência PRO.")
         chat_telegram_atual = user_settings.get("telegram_chat_id")
         if chat_telegram_atual:
@@ -6562,7 +5964,6 @@ else:
                 st.rerun()
 
     elif is_super_admin(st.session_state.user_nome) and menu == "👑 Admin":
-        st.header("Painel de Administração Global (Firebase)")
         try:
             usuarios_todos = db.collection("usuarios").get()
             st.write(f"**Contas Ativas:** {len(usuarios_todos)}")
@@ -6596,7 +5997,7 @@ else:
                     else: st.warning("Você não pode banir a si mesmo.")
             
             st.divider()
-            st.subheader("📦 Exportação de Backup em Nuvem")
+            st.subheader("Exportação de Backup em Nuvem")
             if st.button("Baixar Dados (JSON)"):
                 with st.spinner("Coletando tudo..."):
                     backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "revisoes_finais", "focus_sessoes", "materiais"]}
