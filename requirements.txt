@@ -1,8 +1,13 @@
-streamlit
+streamlit>=1.39
 pandas
+numpy
 plotly
 firebase-admin
+google-cloud-firestore
+Pillow
+PyMuPDF
+PyPDF2
 groq
+pdf2image
 streamlit-cookies-controller
 streamlit-paste-button
-PyPDF2
