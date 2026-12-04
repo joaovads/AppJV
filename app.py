@@ -306,6 +306,20 @@ div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp
 .rp-acao {{ padding:12px 14px; border:1px solid var(--rp-border); border-radius:var(--rp-r-box); background:var(--rp-surface); font-size:.92rem; }}
 .profile-img {{ display:none; }}
 
+/* ---------- 10.1: texto de botão sempre legível ---------- */
+button [data-testid="stMarkdownContainer"], button p, button span:not([data-testid="stIconMaterial"]) {{ color:inherit !important; }}
+/* Seletor de seções: pílulas em linha, com espaço entre elas */
+[class*="st-key-secbar_"], [class*="st-key-secbar_"] > [data-testid="stVerticalBlock"] {{
+  display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; gap:8px !important; align-items:center !important; margin:0 0 20px !important; }}
+[class*="st-key-secbar_"] :is([data-testid="stElementContainer"],.element-container,.stButton) {{ width:auto !important; flex:0 0 auto !important; margin:0 !important; }}
+[class*="st-key-secbar_"] button {{ width:auto !important; min-height:34px !important; height:34px !important; padding:0 16px !important; border-radius:999px !important;
+  background:var(--rp-surface) !important; color:var(--rp-muted) !important; border:1px solid var(--rp-border) !important; box-shadow:none !important; white-space:nowrap !important; }}
+[class*="st-key-secbar_"] button p {{ font-size:.88rem !important; font-weight:500 !important; }}
+[class*="st-key-secbar_"] button:hover {{ color:var(--rp-text) !important; border-color:var(--rp-muted) !important; }}
+[class*="st-key-secbar_"] button[kind*="rimary"] {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; border-color:var(--rp-ink) !important; }}
+[class*="st-key-secbar_"] button[kind*="rimary"] p {{ font-weight:600 !important; }}
+.rp6-group.rp6-sep {{ border-top:1px solid var(--rp-border); margin-top:12px; padding-top:16px; }}
+
 /* ---------- 8.0: seções, grupos, rodapé do menu ---------- */
 [class*="st-key-sec_"] {{ margin:0 0 18px; }}
 [data-testid="stButtonGroup"] {{ flex-wrap:wrap; gap:6px; }}
@@ -405,14 +419,23 @@ TRACE_SVG = ("<svg viewBox='0 0 132 26' width='132' height='26' aria-hidden='tru
 
 
 def rp_secoes(opcoes, chave):
-    """Um seletor de seção por página. Só a seção escolhida é desenhada:
-    mais claro que abas aninhadas e mais rápido a cada clique."""
-    kw = {} if chave in st.session_state else {"default": opcoes[0]}
+    """Seletor de seção da página: botões em pílula, separados, com a seção ativa destacada.
+    Usa botões comuns (mais estáveis entre versões do Streamlit que o segmented_control).
+    Só a seção escolhida é desenhada."""
+    atual = st.session_state.get(chave)
+    if atual not in opcoes:
+        atual = opcoes[0]
+        st.session_state[chave] = atual
+    def _definir(valor):
+        st.session_state[chave] = valor
     try:
-        v = st.segmented_control("Seção", opcoes, key=chave, label_visibility="collapsed", selection_mode="single", **kw)
-    except (AttributeError, TypeError):
-        v = st.radio("Seção", opcoes, key=chave, horizontal=True, label_visibility="collapsed")
-    return v if v in opcoes else opcoes[0]
+        caixa = st.container(key=f"secbar_{chave}")
+    except TypeError:
+        caixa = st.container()
+    with caixa:
+        for i, op in enumerate(opcoes):
+            st.button(op, key=f"{chave}__op{i}", type="primary" if op == atual else "secondary", on_click=_definir, args=(op,))
+    return atual
 
 
 def rp_plot(fig, **kw):
@@ -2544,8 +2567,8 @@ else:
         frase_streak = "Comece hoje sua sequência" if not streak else (f"{streak} dia seguido de estudo" if streak == 1 else f"{streak} dias seguidos de estudo")
         st.markdown(f"<div class='rp6-brand'>{LOGO_SVG}<b>Residência PRO</b></div>", unsafe_allow_html=True)
         st.text_input("Buscar", key="busca_global", placeholder="Buscar notas, cartões, aulas…", label_visibility="collapsed")
-        for grupo, itens in NAV_GRUPOS:
-            st.markdown(f"<div class='rp6-group'>{grupo}</div>", unsafe_allow_html=True)
+        for i_grupo, (grupo, itens) in enumerate(NAV_GRUPOS):
+            st.markdown(f"<div class='rp6-group{' rp6-sep' if i_grupo else ''}'>{grupo}</div>", unsafe_allow_html=True)
             with _rp_box(f"rp5nav_{grupo}"):
                 for interno, rotulo, ic in itens:
                     badge = ""  # a contagem do dia aparece no cabeçalho da página
