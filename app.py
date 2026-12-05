@@ -24,6 +24,7 @@ from google.cloud.firestore_v1.base_query import FieldFilter
 import html
 import unicodedata
 import hmac
+import secrets
 import streamlit.components.v1 as components
 
 # ==========================================
@@ -60,7 +61,7 @@ except ImportError:
 # ==========================================
 # CONFIGURAÇÃO GERAL DA PÁGINA E MODELOS
 # ==========================================
-st.set_page_config(page_title="Residência PRO 4.0", page_icon="🏥", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Residência PRO", page_icon="🩺", layout="wide", initial_sidebar_state="expanded")
 
 # Modelos atuais da Groq (2026-08)
 # Texto: substitui llama-3.1-8b-instant, desligado em 16/08/2026.
@@ -86,15 +87,15 @@ def ativar_pwa():
             const manifest = {
                 "name": "Residência PRO",
                 "short_name": "Residência",
-                "theme_color": "#1C2126",
-                "background_color": "#F4F6F4",
+                "theme_color": "#17171A",
+                "background_color": "#F7F7F5",
                 "display": "standalone",
                 "orientation": "portrait",
                 "start_url": "/",
                 "icons": [{
-                    "src": "https://cdn-icons-png.flaticon.com/512/3004/3004416.png", 
-                    "sizes": "512x512", 
-                    "type": "image/png"
+                    "src": "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='#17171a'/><path d='M4 17h6l2-5 3 10 3-13 2 8h8' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"),
+                    "sizes": "any",
+                    "type": "image/svg+xml"
                 }]
             };
             const stringManifest = JSON.stringify(manifest);
@@ -122,40 +123,52 @@ ativar_pwa()
 # papel milimetrado de ECG ao fundo e o traçado PQRST sob o título da página.
 # ==========================================
 def tokens(modo=None):
-    """Tokens de cor também usados dentro de iframes (onde variáveis CSS não chegam)."""
+    """Tokens de cor também usados dentro de iframes (onde variáveis CSS não chegam).
+
+    Design 7.0 — "Prontuário Premium": papel e tinta neutros, um acento discreto (íris)
+    para foco e navegação, e cor reservada para DADOS. As cores de desempenho têm um
+    passo próprio em cada tema (claro e escuro) para manter contraste.
+    """
     if modo is None:
         modo = (st.session_state.get("user_settings") or {}).get("tema_modo") or st.session_state.get("temp_theme", "Escuro")
     if modo == "Escuro":  # monitor de plantão
-        return dict(dark=True, bg="#0F1719", surface="#141E21", surface2="#192428", line="#25333A", line2="#1E2A2F",
-                    text="#E4EBE9", muted="#8B9C9B", ink="#E4EBE9", on_ink="#0F1719", hover="#1B272B",
-                    grid="rgba(108,196,168,.028)", grid2="rgba(108,196,168,.055)", trace="#6CC4A8", ring="rgba(108,196,168,.28)")
-    return dict(dark=False, bg="#F4F6F4", surface="#FFFFFF", surface2="#F8F9F8", line="#DCE1DE", line2="#E9ECEA",
-                text="#1C2126", muted="#66707A", ink="#1C2126", on_ink="#FFFFFF", hover="#EEF1EF",
-                grid="rgba(200,70,62,.045)", grid2="rgba(200,70,62,.085)", trace="#C8463E", ring="rgba(28,33,38,.14)")
+        return dict(dark=True, bg="#0C0C0E", surface="#141417", surface2="#1A1A1E", line="#27272C", line2="#1F1F24",
+                    text="#EDEDF0", muted="#9A9AA3", ink="#EDEDF0", on_ink="#111114", hover="#1E1E23",
+                    grid="rgba(139,139,240,.03)", grid2="rgba(139,139,240,.06)", trace="#8B8BF0", ring="rgba(139,139,240,.42)",
+                    brand="#8B8BF0", shadow="0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -18px rgba(0,0,0,.8)",
+                    b_vermelho="#EB6263", b_azul="#338CED", b_amarelo="#D49B0A", b_verde="#0F9A3A", neutro="#8A8A93")
+    return dict(dark=False, bg="#F7F7F5", surface="#FFFFFF", surface2="#F2F2EF", line="#E6E5E1", line2="#EFEEEA",
+                text="#17171A", muted="#6B6B73", ink="#17171A", on_ink="#FFFFFF", hover="#F0F0EC",
+                grid="rgba(91,91,214,.035)", grid2="rgba(91,91,214,.07)", trace="#5B5BD6", ring="rgba(91,91,214,.30)",
+                brand="#5B5BD6", shadow="0 1px 2px rgba(16,16,20,.04), 0 8px 24px -12px rgba(16,16,20,.12)",
+                b_vermelho="#EC4647", b_azul="#257DE0", b_amarelo="#F2A600", b_verde="#008A17", neutro="#94949C")
 
 
-LOGO_SVG = ("<svg viewBox='0 0 28 28' width='28' height='28' aria-hidden='true'><rect width='28' height='28' rx='7' fill='var(--rp-ink)'/>"
-            "<path d='M3 15h6l2-5 3 10 3-13 2 8h6' fill='none' stroke='var(--rp-on-ink)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+LOGO_SVG = ("<svg viewBox='0 0 28 28' width='28' height='28' aria-hidden='true'><rect width='28' height='28' rx='8' fill='var(--rp-ink)'/>"
+            "<path d='M3 15h6l2-5 3 10 3-13 2 8h6' fill='none' stroke='var(--rp-on-ink)' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>"
+            "<circle cx='22.5' cy='15' r='1.6' fill='var(--rp-brand)'/></svg>")
 
 
 def aplicar_design(modo):
     T = tokens(modo)
     css = f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap');
 :root {{
   --rp-bg:{T['bg']}; --rp-surface:{T['surface']}; --rp-surface2:{T['surface2']}; --rp-border:{T['line']}; --rp-line2:{T['line2']};
   --rp-text:{T['text']}; --rp-muted:{T['muted']}; --rp-ink:{T['ink']}; --rp-on-ink:{T['on_ink']}; --rp-hover:{T['hover']};
-  --rp-accent:{T['ink']}; --rp-trace:{T['trace']}; --rp-ring:{T['ring']};
-  --rp-sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --rp-cond:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;
-  --rp-r-ctl:6px; --rp-r-box:10px;
+  --rp-accent:{T['ink']}; --rp-trace:{T['trace']}; --rp-ring:{T['ring']}; --rp-brand:{T['brand']}; --rp-shadow:{T['shadow']};
+  --rp-b-vermelho:{T['b_vermelho']}; --rp-b-azul:{T['b_azul']}; --rp-b-amarelo:{T['b_amarelo']}; --rp-b-verde:{T['b_verde']};
+  --rp-sans:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --rp-cond:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --rp-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --rp-r-ctl:8px; --rp-r-box:14px;
 }}
 html,body {{ color-scheme:{'dark' if T['dark'] else 'light'}; }}
 html,body,.stApp,[data-testid="stAppViewContainer"],.main {{ background-color:var(--rp-bg) !important; color:var(--rp-text) !important; }}
-body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:var(--rp-sans) !important; }}
+body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:var(--rp-sans) !important; -webkit-font-smoothing:antialiased; font-feature-settings:'ss01','cv11'; }}
 p,li,label,[data-testid="stMarkdownContainer"] {{ color:var(--rp-text); }}
 .stMarkdown p,.stMarkdown li {{ font-size:.94rem; line-height:1.6; }}
-h1,h2,h3,h4,h5,h6 {{ font-family:var(--rp-cond) !important; color:var(--rp-text) !important; letter-spacing:-.005em !important; font-weight:600 !important; }}
+h1,h2,h3,h4,h5,h6 {{ font-family:var(--rp-cond) !important; color:var(--rp-text) !important; letter-spacing:-.022em !important; font-weight:600 !important; }}
 h1 {{ font-size:2.1rem !important; }} h2 {{ font-size:1.6rem !important; }} h3 {{ font-size:1.2rem !important; }} h4 {{ font-size:1.05rem !important; }} h5 {{ font-size:.98rem !important; }}
 [data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,small {{ color:var(--rp-muted) !important; }}
 hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; margin:1.25rem 0 !important; }}
@@ -170,7 +183,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .rp-dash-hero,.rp-simple-crono-head,.notes-hero,.hiit-editor-head,.rp-topbar,.rp-brand,.rp-nav-caption {{ display:none !important; }}
 
 /* ---------- Barra lateral ---------- */
-[data-testid="stSidebar"] {{ background:var(--rp-surface2) !important; border-right:1px solid var(--rp-border) !important; width:252px !important; min-width:252px !important; }}
+[data-testid="stSidebar"] {{ background:var(--rp-surface) !important; border-right:1px solid var(--rp-border) !important; width:252px !important; min-width:252px !important; }}
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{ padding:20px 14px 14px !important; }}
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap:1px !important; }}
 .rp6-brand {{ display:flex; align-items:center; gap:10px; padding:2px 6px 18px; }}
@@ -197,7 +210,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
   margin:0 !important; font-size:.9rem !important; font-weight:450 !important; line-height:1.2 !important; color:inherit !important;
   text-align:left !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button:hover {{ background:color-mix(in srgb, var(--rp-ink) 6%, transparent) !important; color:var(--rp-text) !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:color-mix(in srgb, var(--rp-ink) 11%, transparent) !important; color:var(--rp-text) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:var(--rp-surface2) !important; color:var(--rp-text) !important; box-shadow:inset 2px 0 0 var(--rp-brand) !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] p {{ font-weight:600 !important; }}
 [data-testid="stSidebar"] .st-key-busca_global {{ margin:2px 0 6px !important; }}
 [data-testid="stSidebar"] .st-key-busca_global :is([data-baseweb="input"],[data-baseweb="base-input"],[data-testid="stTextInputRootElement"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:8px !important; }}
@@ -206,7 +219,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 
 /* ---------- Cabeçalho da página: o traçado é o único gesto expressivo ---------- */
 .rp6-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; padding-bottom:20px; margin-bottom:26px; border-bottom:1px solid var(--rp-border); }}
-.rp6-title {{ font:600 2.35rem/1.05 var(--rp-cond); letter-spacing:-.012em; color:var(--rp-text); margin:0; }}
+.rp6-title {{ font:600 2.2rem/1.08 var(--rp-cond); letter-spacing:-.032em; color:var(--rp-text); margin:0; }}
 .rp6-sub {{ color:var(--rp-muted); font-size:.95rem; margin-top:8px; max-width:62ch; }}
 .rp6-meta {{ text-align:right; font-size:.86rem; color:var(--rp-muted); line-height:1.5; }}
 .rp6-meta strong {{ color:var(--rp-text); font-weight:600; }}
@@ -218,15 +231,15 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 
 /* ---------- Sinais vitais: métricas numa faixa contínua, como um monitor ---------- */
 [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) {{
-  gap:0 !important; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); overflow:hidden; margin-bottom:8px; }}
+  gap:0 !important; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); overflow:hidden; margin-bottom:8px; box-shadow:var(--rp-shadow); }}
 [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]) + :is([data-testid="stColumn"],[data-testid="column"]) {{ border-left:1px solid var(--rp-line2); }}
 [data-testid="stMetric"] {{ padding:16px 20px !important; background:transparent !important; border:0 !important; box-shadow:none !important; }}
 [data-testid="stMetricLabel"],[data-testid="stMetricLabel"] p {{ color:var(--rp-muted) !important; font-size:.82rem !important; font-weight:500 !important; text-transform:none !important; letter-spacing:0 !important; }}
-[data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font:600 1.75rem/1.15 var(--rp-cond) !important; color:var(--rp-text) !important; font-variant-numeric:tabular-nums; }}
+[data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font:600 1.7rem/1.15 var(--rp-cond) !important; letter-spacing:-.03em !important; color:var(--rp-text) !important; font-variant-numeric:tabular-nums; }}
 [data-testid="stMetricDelta"] {{ font-size:.8rem !important; }}
 
 /* ---------- Superfícies ---------- */
-[data-testid="stVerticalBlockBorderWrapper"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; box-shadow:none !important; }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; box-shadow:var(--rp-shadow) !important; }}
 [data-testid="stExpander"] details {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
 [data-testid="stExpander"] summary {{ padding:12px 16px !important; border-radius:var(--rp-r-box) !important; }}
 [data-testid="stExpander"] summary:hover {{ background:var(--rp-hover) !important; }}
@@ -244,6 +257,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ background:var(--rp-ink) !important; border-color:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
 .stButton button[kind*="rimary"]:hover,[data-testid="stFormSubmitButton"] button:hover {{ opacity:.9; }}
 button:focus-visible,a:focus-visible {{ outline:none !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
+::selection {{ background:var(--rp-ring); }}
 input,textarea,[data-baseweb="select"] span {{ color:var(--rp-text) !important; -webkit-text-fill-color:var(--rp-text) !important; }}
 input::placeholder,textarea::placeholder {{ color:var(--rp-muted) !important; -webkit-text-fill-color:var(--rp-muted) !important; opacity:.8 !important; }}
 textarea {{ line-height:1.6 !important; }}
@@ -284,7 +298,7 @@ div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp
 .js-plotly-plot .modebar {{ display:none !important; }}
 
 /* ---------- Blocos próprios do app ---------- */
-.rp-dash-alert {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-left:3px solid var(--rp-trace); border-radius:var(--rp-r-box); padding:14px 16px; margin:0 0 18px; }}
+.rp-dash-alert {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-left:3px solid var(--rp-trace); border-radius:var(--rp-r-box); padding:14px 16px; margin:0 0 18px; box-shadow:var(--rp-shadow); }}
 .rp-dash-alert-title {{ font-weight:600; color:var(--rp-text); }} .rp-dash-alert-sub {{ color:var(--rp-muted); font-size:.86rem; margin-top:2px; }}
 .rp-dash-section,.note-section-label,.note-library-title,.note-form-title {{ font:600 1.1rem var(--rp-cond); color:var(--rp-text); margin:22px 0 10px; }}
 .note-section-label span {{ display:none; }}
@@ -386,7 +400,7 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 .rp7-row b {{ display:block; font-weight:500; font-size:.92rem; color:var(--rp-text); line-height:1.35; }}
 .rp7-row small {{ color:var(--rp-muted); font-size:.8rem; }}
 .rp7-dot {{ width:8px; height:8px; border-radius:50%; background:var(--rp-muted); flex:none; margin-top:7px; }}
-.rp7-dot.rp7-late {{ background:#ef4444; }}
+.rp7-dot.rp7-late {{ background:var(--rp-b-vermelho); }}
 .rp7-more {{ color:var(--rp-muted); font-size:.82rem; padding:6px 0 0 18px; }}
 .rp7-empty {{ color:var(--rp-muted); font-size:.9rem; padding:6px 0 10px; }}
 .rp7-box {{ background:var(--rp-surface); border:1px dashed var(--rp-border); border-radius:var(--rp-r-box); padding:22px; text-align:center; }}
@@ -395,16 +409,28 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 .rp7-heat {{ display:grid; grid-template-rows:repeat(7,13px); grid-auto-flow:column; grid-auto-columns:13px; gap:3px; }}
 .rp7-h {{ display:inline-block; width:13px; height:13px; border-radius:3px; background:var(--rp-line2); }}
 .rp7-hf {{ background:transparent; }}
-.rp7-h1 {{ background:color-mix(in srgb, var(--rp-ink) 22%, transparent); }}
-.rp7-h2 {{ background:color-mix(in srgb, var(--rp-ink) 45%, transparent); }}
-.rp7-h3 {{ background:color-mix(in srgb, var(--rp-ink) 70%, transparent); }}
-.rp7-h4 {{ background:var(--rp-ink); }}
+.rp7-h1 {{ background:color-mix(in srgb, var(--rp-brand) 25%, var(--rp-surface)); }}
+.rp7-h2 {{ background:color-mix(in srgb, var(--rp-brand) 48%, var(--rp-surface)); }}
+.rp7-h3 {{ background:color-mix(in srgb, var(--rp-brand) 72%, var(--rp-surface)); }}
+.rp7-h4 {{ background:var(--rp-brand); }}
 .rp7-heatleg {{ display:flex; align-items:center; gap:3px; justify-content:flex-end; color:var(--rp-muted); font-size:.74rem; margin-top:8px; }}
 .rp7-heatleg .rp7-h {{ width:11px; height:11px; }}
 .rp7-sr b {{ font-weight:600; }} .rp7-sr span {{ color:var(--rp-muted); font-size:.82rem; margin-left:6px; }}
 .rp7-sr ul {{ margin:4px 0 6px 0; padding-left:18px; }} .rp7-sr li {{ font-size:.88rem; color:var(--rp-text); }}
-.rp7-sr mark {{ background:color-mix(in srgb, #eab308 30%, transparent); color:inherit; border-radius:3px; padding:0 2px; }}
+.rp7-sr mark {{ background:color-mix(in srgb, var(--rp-b-amarelo) 30%, transparent); color:inherit; border-radius:3px; padding:0 2px; }}
 [data-testid="stSidebar"] .st-key-busca_global input {{ font-size:.88rem !important; }}
+
+/* ---------- 7.0: pontos de atenção, pílulas de faixa, login ---------- */
+.rp9-alerts {{ display:flex; flex-direction:column; gap:8px; }}
+.rp9-alert {{ display:flex; gap:12px; align-items:flex-start; padding:11px 13px; border:1px solid var(--rp-line2); border-radius:12px; background:var(--rp-surface2); }}
+.rp9-alert i {{ flex:none; width:8px; height:8px; border-radius:50%; margin-top:7px; background:var(--rp-muted); }}
+.rp9-alert.alta i {{ background:var(--rp-b-vermelho); }} .rp9-alert.media i {{ background:var(--rp-b-amarelo); }} .rp9-alert.boa i {{ background:var(--rp-b-verde); }}
+.rp9-alert b {{ display:block; font-weight:600; font-size:.92rem; color:var(--rp-text); line-height:1.3; }}
+.rp9-alert small {{ color:var(--rp-muted); font-size:.82rem; }}
+.rp9-pill {{ display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius:99px; border:1px solid var(--rp-line2); background:var(--rp-surface2); font-size:.8rem; font-weight:600; font-variant-numeric:tabular-nums; }}
+.rp9-pill::before {{ content:""; width:7px; height:7px; border-radius:50%; background:var(--c, var(--rp-muted)); }}
+.rp9-login-feats {{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; }}
+.rp9-login-feats span {{ font-size:.78rem; color:var(--rp-muted); border:1px solid var(--rp-border); border-radius:99px; padding:3px 10px; background:var(--rp-surface); }}
 
 /* ---------- Barra de abas do celular ---------- */
 .st-key-rp5_tabbar {{ display:none !important; }}
@@ -414,7 +440,7 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 }}
 @media (max-width:768px) {{
   .st-key-rp5_tabbar {{ display:block !important; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:999;
-    background:{'rgba(20,30,33,.86)' if T['dark'] else 'rgba(255,255,255,.88)'}; backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
+    background:{'rgba(20,20,23,.86)' if T['dark'] else 'rgba(255,255,255,.88)'}; backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
     border:1px solid var(--rp-border); border-radius:16px; padding:5px !important; box-shadow:0 14px 36px -14px rgba(0,0,0,.4); }}
   .st-key-rp5_tabbar [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:2px !important; }}
   .st-key-rp5_tabbar :is([data-testid="stColumn"],[data-testid="column"]) {{ min-width:0 !important; flex:1 1 0 !important; width:auto !important; }}
@@ -441,12 +467,12 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
         nome = "rp_dark" if T["dark"] else "rp_light"
         if nome not in pio.templates:
             pio.templates[nome] = go.layout.Template(layout=dict(
-                font=dict(family="IBM Plex Sans, sans-serif", color=T["muted"], size=12),
+                font=dict(family="Geist, Inter, sans-serif", color=T["muted"], size=12),
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                colorway=[T["ink"], "#3b82f6", "#eab308", "#22c55e", "#ef4444", "#a855f7"],
+                colorway=[T["ink"], T["b_azul"], T["b_amarelo"], T["b_verde"], T["b_vermelho"], T["brand"]],
                 xaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
                 yaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
-                legend=dict(font=dict(color=T["muted"])), hoverlabel=dict(font=dict(family="IBM Plex Sans"))))
+                legend=dict(font=dict(color=T["muted"])), hoverlabel=dict(font=dict(family="Geist, Inter, sans-serif"))))
         pio.templates.default = nome
     except Exception:
         pass
@@ -503,9 +529,9 @@ def rp_plot(fig, **kw):
     """Desenha qualquer gráfico Plotly no padrão visual do app (fonte, cores, grade, tooltip)."""
     T = tokens()
     try:
-        fig.update_layout(font=dict(family="IBM Plex Sans, sans-serif", color=T["muted"], size=12),
+        fig.update_layout(font=dict(family="Geist, Inter, sans-serif", color=T["muted"], size=12),
                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                          hoverlabel=dict(bgcolor=T["surface"], bordercolor=T["line"], font=dict(color=T["text"], family="IBM Plex Sans, sans-serif", size=13)),
+                          hoverlabel=dict(bgcolor=T["surface"], bordercolor=T["line"], font=dict(color=T["text"], family="Geist, Inter, sans-serif", size=13)),
                           legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, font=dict(color=T["muted"]), title_text="", bgcolor="rgba(0,0,0,0)"))
         fig.update_xaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
         fig.update_yaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
@@ -699,7 +725,7 @@ def remover_imagem_firestore(colecao, state_key, doc_id, imagens=None, indice=No
                 break
         return True
     except Exception as exc:
-        st.error(f"Não foi possível remover a imagem: {exc}")
+        mostrar_erro("Não foi possível remover a imagem", exc)
         return False
 
 
@@ -757,7 +783,8 @@ def init_firebase():
             cred = credentials.Certificate(schema)
             firebase_admin.initialize_app(cred)
         except Exception as e:
-            st.error(f"Erro ao conectar ao Firebase. Verifique se 'textkey' está configurado nos Secrets do Streamlit. Detalhes: {e}")
+            print(f"[firebase] {type(e).__name__}: {e}")
+            st.error("Erro ao conectar ao banco de dados. Verifique se 'textkey' está configurado nos Secrets do Streamlit (o detalhe técnico está no log do app).")
             st.stop()
     return firestore.client()
 
@@ -1460,8 +1487,36 @@ def adicionar_imagem_anotacao(colecao, doc_id, imagem_b64, state_key):
                 break
         return True
     except Exception as exc:
-        st.error(f"Não foi possível anexar a imagem: {exc}")
+        mostrar_erro("Não foi possível anexar a imagem", exc)
         return False
+
+
+PROMPT_TUTOR = (
+    "Você é um preceptor de residência médica experiente, ajudando um médico/estudante a se preparar para provas de residência no Brasil. "
+    "Responda em português, de forma direta e didática, no estilo de prova: raciocínio clínico, diagnóstico diferencial, condutas e pegadinhas comuns. "
+    "Regras de segurança, sem exceção: (1) nunca invente referências, diretrizes, artigos, números de estudo ou estatísticas; cite uma diretriz ou "
+    "sociedade só quando tiver segurança e diga o ano quando souber; (2) doses, cálculos e prescrições só quando forem padrão consolidado, "
+    "mostrando a conta e lembrando de conferir na bula/protocolo local; (3) quando houver incerteza, divergência entre fontes ou mudança recente "
+    "de diretriz, diga isso claramente em vez de chutar; (4) o conteúdo é para estudo e não substitui avaliação clínica individual."
+)
+
+
+def mostrar_erro(contexto, exc):
+    """Mensagem clara para o usuário; o detalhe técnico vai só para o log do servidor."""
+    txt = f"{type(exc).__name__}: {exc}"
+    print(f"[{contexto}] {txt}")
+    baixo = txt.lower()
+    if "429" in baixo or "rate" in baixo and "limit" in baixo:
+        msg = "A IA atingiu o limite gratuito de uso por agora. Aguarde um minuto e tente de novo."
+    elif "401" in baixo or "invalid api key" in baixo or "authentication" in baixo:
+        msg = "A chave da IA (GROQ) é inválida ou expirou. Atualize nos Secrets do Streamlit."
+    elif "timeout" in baixo or "timed out" in baixo or "connection" in baixo:
+        msg = "Sem resposta do servidor. Verifique a internet e tente de novo."
+    elif "413" in baixo or "too large" in baixo or "context_length" in baixo or "maximum context" in baixo:
+        msg = "O conteúdo é grande demais para a IA. Tente um trecho menor."
+    else:
+        msg = "Algo deu errado nesta ação. Tente de novo; se continuar, recarregue a página."
+    st.error(f"{contexto}: {msg}")
 
 
 def get_ia_client():
@@ -1471,7 +1526,7 @@ def get_ia_client():
                 st.session_state.model_ia = Groq(api_key=CHAVE_GROQ_FIXA)
             except Exception as e:
                 st.session_state.model_ia = None
-                st.error(f"Erro ao conectar IA: {e}")
+                mostrar_erro("IA", e)
         else:
             st.session_state.model_ia = None
     return st.session_state.model_ia
@@ -1650,17 +1705,22 @@ CORES_AREAS = {"Clínica Médica": "#3b82f6", "Pediatria": "#ec4899", "Ginecolog
 
 # Paleta EXCLUSIVA para percentual de acerto. Não reutilizar CORES_AREAS aqui.
 def cor_percentual_acerto(valor):
+    """Faixas preservadas: <60 vermelho | 60–69,9 azul | 70–80 amarelo | >80 verde (tom ajustado ao tema)."""
+    try:
+        T = tokens()
+    except Exception:
+        T = {"b_verde": "#22c55e", "b_amarelo": "#eab308", "b_azul": "#3b82f6", "b_vermelho": "#ef4444", "neutro": "#94a3b8"}
     try:
         pct = float(str(valor).replace("%", "").replace(",", "."))
     except Exception:
-        return "#94a3b8"
+        return T["neutro"]
     if pct > 80:
-        return "#22c55e"   # verde = excelente
+        return T["b_verde"]     # verde = excelente
     if pct >= 70:
-        return "#eab308"   # amarelo = bom
+        return T["b_amarelo"]   # amarelo = bom
     if pct >= 60:
-        return "#3b82f6"   # azul = atenção
-    return "#ef4444"       # vermelho = baixo
+        return T["b_azul"]      # azul = atenção
+    return T["b_vermelho"]      # vermelho = baixo
 PRIORIDADES = {1: "💎 Azul", 2: "🟩 Verde", 3: "🟨 Amarelo", 4: "🟥 Vermelho", 5: "🟪 Roxo"}
 
 BANCO_IMAGENS_OSCE = {
@@ -1718,6 +1778,40 @@ def verificar_senha(senha, armazenado):
     legado = hashlib.sha256(str(senha).encode()).hexdigest()
     return (bool(armazenado) and hmac.compare_digest(legado, armazenado)), True
 
+def hash_token(token):
+    """O token de "manter conectado" é guardado só como hash (um vazamento do banco não dá acesso às contas)."""
+    return hashlib.sha256(("rp-sessao:" + str(token or "")).encode()).hexdigest()
+
+def problema_senha(senha):
+    """Política para senhas novas. Contas existentes continuam entrando com a senha que já têm."""
+    senha = str(senha or "")
+    if len(senha) < 8:
+        return "A senha precisa ter pelo menos 8 caracteres."
+    if senha.isdigit() or senha.isalpha():
+        return "Use letras e números na senha."
+    return None
+
+MAX_FALHAS_LOGIN = 6
+BLOQUEIO_MIN = 15
+SESSAO_DIAS = 30
+
+def _login_bloqueado(dados):
+    ate = str((dados or {}).get("bloqueado_ate") or "")
+    try:
+        return bool(ate) and datetime.fromisoformat(ate) > datetime.now(timezone.utc)
+    except Exception:
+        return False
+
+def _registrar_falha_login(doc_id, dados):
+    falhas = safe_int((dados or {}).get("falhas_login")) + 1
+    upd = {"falhas_login": falhas}
+    if falhas >= MAX_FALHAS_LOGIN:
+        upd = {"falhas_login": 0, "bloqueado_ate": (datetime.now(timezone.utc) + timedelta(minutes=BLOQUEIO_MIN)).isoformat()}
+    try:
+        db.collection("usuarios").document(doc_id).update(upd)
+    except Exception:
+        pass
+
 def _nome_chave(nome):
     t = unicodedata.normalize("NFKD", str(nome or "")).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"\s+", " ", t).strip().casefold()
@@ -1770,6 +1864,24 @@ def formatar_data_br(d):
 def safe_int(valor):
     try: return int(float(valor)) if valor else 0
     except: return 0
+
+_RE_TAG_PERIGOSA = re.compile(r"<\s*(script|style|iframe|object|embed|form|input|button|textarea|select|link|meta|base|svg|math)\b[^>]*>.*?<\s*/\s*\1\s*>|<\s*/?\s*(script|style|iframe|object|embed|form|input|button|textarea|select|link|meta|base|svg|math)\b[^>]*>", re.I | re.S)
+_RE_ATR_EVENTO = re.compile(r"\s+on[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
+_RE_URL_PERIGOSA = re.compile(r"(href|src|action|formaction|xlink:href)\s*=\s*([\"']?)\s*(javascript|vbscript|data:text/html)[^\"'>\s]*\2", re.I)
+
+def sanitizar_html_nota(conteudo):
+    """Mantém a formatação das anotações (markdown, negrito, cores, listas, tabelas)
+    e remove o que pode executar código: <script>, iframes, formulários, on*= e javascript:."""
+    txt = str(conteudo or "")
+    if "<" not in txt:
+        return txt
+    anterior = None
+    while anterior != txt:  # repete para pegar tags aninhadas/quebradas de propósito
+        anterior = txt
+        txt = _RE_TAG_PERIGOSA.sub("", txt)
+        txt = _RE_ATR_EVENTO.sub("", txt)
+        txt = _RE_URL_PERIGOSA.sub(r'\1="#"', txt)
+    return txt
 
 def limpar_texto(texto):
     if not texto: return "Sem título"
@@ -2154,13 +2266,13 @@ def gerar_calendario_revisoes_html(revisoes_lista, ano, mes):
                             except (TypeError, ValueError):
                                 pct_evento = 0.0
                             if pct_evento > 80:
-                                cor_evento, faixa_evento = '#22c55e', '🟢 Domínio'
+                                cor_evento, faixa_evento = tokens()['b_verde'], '🟢 Domínio'
                             elif pct_evento >= 70:
-                                cor_evento, faixa_evento = '#eab308', '🟡 Consolidação'
+                                cor_evento, faixa_evento = tokens()['b_amarelo'], '🟡 Consolidação'
                             elif pct_evento >= 60:
-                                cor_evento, faixa_evento = '#3b82f6', '🔵 Atenção'
+                                cor_evento, faixa_evento = tokens()['b_azul'], '🔵 Atenção'
                             else:
-                                cor_evento, faixa_evento = '#ef4444', '🔴 Recuperação'
+                                cor_evento, faixa_evento = tokens()['b_vermelho'], '🔴 Recuperação'
                             tema_exibicao = f"{faixa_evento}: {tema_exibicao} · {pct_evento:.1f}%"
                         tema_html = html.escape(tema_exibicao)
                         titulo_html = html.escape(f"{tema_exibicao} ({ciclo_evento})")
@@ -2401,9 +2513,26 @@ if not saved_token and cookie_controller:
 
 if not st.session_state.logado and saved_token:
     try:
-        token_docs = db.collection("usuarios").where(filter=FieldFilter("token_sessao", "==", saved_token)).limit(1).get()
+        token_docs = list(db.collection("usuarios").where(filter=FieldFilter("token_sessao_hash", "==", hash_token(saved_token))).limit(1).get())
+        legado = False
+        if not token_docs:  # cookies criados antes desta versão (token guardado em texto)
+            token_docs = list(db.collection("usuarios").where(filter=FieldFilter("token_sessao", "==", saved_token)).limit(1).get())
+            legado = bool(token_docs)
         for doc in token_docs:
             dados_token = doc.to_dict() or {}
+            expira = str(dados_token.get("token_expira") or "")
+            vencido = False
+            try:
+                vencido = bool(expira) and datetime.fromisoformat(expira) < datetime.now(timezone.utc)
+            except Exception:
+                vencido = False
+            if vencido:
+                db.collection("usuarios").document(doc.id).update({"token_sessao_hash": None, "token_expira": None})
+                break
+            if legado:
+                db.collection("usuarios").document(doc.id).update({
+                    "token_sessao": None, "token_sessao_hash": hash_token(saved_token),
+                    "token_expira": (datetime.now(timezone.utc) + timedelta(days=SESSAO_DIAS)).isoformat()})
             st.session_state.logado = True
             st.session_state.user_id = doc.id
             st.session_state.user_nome = dados_token.get("nome", "")
@@ -2421,7 +2550,8 @@ if not st.session_state.logado:
       .rp-login svg{{width:44px;height:44px}} .rp-login{{margin-bottom:26px}}
       .rp-login h2{{font:600 2.1rem/1.1 var(--rp-cond) !important;margin:16px 0 6px !important;padding:0 !important}}
       .rp-login p{{color:var(--rp-muted) !important;margin:0 !important}}
-    </style><div class="rp-login">{LOGO_SVG}<h2>Residência PRO</h2><p>Questões, revisões e plano de estudo da residência num só lugar.</p></div>""", unsafe_allow_html=True)
+    </style><div class="rp-login">{LOGO_SVG}<h2>Residência PRO</h2><p>O centro de comando da sua aprovação: questões, revisões e plano de estudo num só lugar.</p>
+    <div class="rp9-login-feats"><span>Revisões pelo seu % de acerto</span><span>Cronograma com IA</span><span>Caderno e flashcards</span><span>Simulados e OSCE</span></div></div>""", unsafe_allow_html=True)
     st.session_state.temp_theme = st.radio("Aparência", ["Escuro", "Claro"], horizontal=True, index=0 if st.session_state.temp_theme == "Escuro" else 1)
     
     aba_l, aba_c = st.tabs(["Entrar", "Criar conta"])
@@ -2438,22 +2568,35 @@ if not st.session_state.logado:
                     if not candidatos_login and u_limpo:
                         # Compatibilidade com contas antigas/capitalização diferente.
                         candidatos_login = db.collection("usuarios").get()
+                    bloqueado = False
                     for doc in candidatos_login:
                         dados_login = doc.to_dict() or {}
                         if _nome_chave(dados_login.get("nome")) != _nome_chave(u_limpo): continue
+                        if _login_bloqueado(dados_login):
+                            bloqueado = True
+                            break
                         ok_p, migrar = verificar_senha(p, dados_login.get("senha"))
                         if not ok_p: ok_p, migrar = verificar_senha(p_limpo, dados_login.get("senha"))
-                        if ok_p:
-                            if migrar: db.collection("usuarios").document(doc.id).update({"senha": hash_senha(p_limpo or p)})
-                            st.session_state.logado, st.session_state.user_id, st.session_state.user_nome = True, doc.id, dados_login.get('nome', '')
-                            logou = True
-                            if lembrar and cookie_controller:
-                                novo_token = str(uuid.uuid4())
-                                db.collection("usuarios").document(doc.id).update({"token_sessao": novo_token})
-                                cookie_controller.set('mr_token', novo_token, max_age=30*24*60*60, path='/')
-                            st.rerun()
-                    if not logou: st.error("Usuário ou senha incorretos.")
-                except Exception as e: st.error(f"🚨 Erro no Firebase: {e}")
+                        if not ok_p:
+                            _registrar_falha_login(doc.id, dados_login)
+                            continue
+                        upd_login = {"falhas_login": 0, "bloqueado_ate": None, "ultimo_login": datetime.now(timezone.utc).isoformat()}
+                        if migrar: upd_login["senha"] = hash_senha(p_limpo or p)
+                        if lembrar and cookie_controller:
+                            novo_token = secrets.token_urlsafe(32)
+                            upd_login.update({"token_sessao": None, "token_sessao_hash": hash_token(novo_token),
+                                              "token_expira": (datetime.now(timezone.utc) + timedelta(days=SESSAO_DIAS)).isoformat()})
+                            cookie_controller.set('mr_token', novo_token, max_age=SESSAO_DIAS*24*60*60, path='/')
+                        db.collection("usuarios").document(doc.id).update(upd_login)
+                        st.session_state.logado, st.session_state.user_id, st.session_state.user_nome = True, doc.id, dados_login.get('nome', '')
+                        logou = True
+                        st.rerun()
+                    if bloqueado: st.error(f"Muitas tentativas incorretas. Por segurança, aguarde {BLOQUEIO_MIN} minutos e tente de novo.")
+                    elif not logou: st.error("Usuário ou senha incorretos.")
+                except Exception as e:
+                    if type(e).__name__ in ("RerunException", "StopException"): raise
+                    print(f"[login] falha: {type(e).__name__}: {e}")
+                    st.error("Não foi possível entrar agora. Verifique sua conexão e tente novamente.")
     with aba_c:
         with st.form("cadastro_form"):
             nu, np = st.text_input("Novo Usuário"), st.text_input("Senha", type="password")
@@ -2469,9 +2612,9 @@ if not st.session_state.logado:
                     candidatos_cadastro = db.collection("usuarios").get()
                     existe = any(_nome_chave(doc.to_dict().get("nome", "")) == _nome_chave(nu_limpo) for doc in candidatos_cadastro)
                 if existe or _nome_chave(nu_limpo) in NOMES_ADMIN: st.error("Usuário já existe ou nome indisponível.")
-                elif len(np_limpo) < 6: st.error("A senha precisa ter pelo menos 6 caracteres.")
                 elif not nu_limpo or not np_limpo:
                     st.error("Preencha o usuário e a senha para criar a conta.")
+                elif problema_senha(np_limpo): st.error(problema_senha(np_limpo))
                 else:
                     db.collection("usuarios").add({"nome": nu_limpo, "senha": hash_senha(np_limpo), "tema_modo": st.session_state.temp_theme})
                     st.toast("✅ Conta criada com sucesso!", icon="🎉")
@@ -2643,7 +2786,7 @@ else:
             if _rp_btn(st, "Sincronizar dados", None, key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
                 invalidar_cache(); st.rerun()
             if _rp_btn(st, "Sair", None, key="rp_logout", use_container_width=True):
-                db.collection("usuarios").document(u_id).update({"token_sessao": None})
+                db.collection("usuarios").document(u_id).update({"token_sessao": None, "token_sessao_hash": None, "token_expira": None})
                 if cookie_controller: cookie_controller.remove('mr_token')
                 st.session_state.clear(); st.rerun()
 
@@ -2789,7 +2932,7 @@ else:
                     semana_atual = str(max(cand, key=_ordem_sem).get("semana") or "")
                     cand = sorted([c for c in cand if str(c.get("semana") or "") == semana_atual], key=lambda c: safe_int(c.get("prioridade", 3)))
                 st.markdown(f"<div class='rp7-cardhead'><b>Plano de {hoje_nome.split('-')[0].lower()}</b><span>{len(cand)} aula{'s' if len(cand) != 1 else ''}</span></div>", unsafe_allow_html=True)
-                cor_pri = {1: "#3b82f6", 2: "#22c55e", 3: "#eab308", 4: "#ef4444", 5: "#a855f7"}
+                cor_pri = {1: T_["b_azul"], 2: T_["b_verde"], 3: T_["b_amarelo"], 4: T_["b_vermelho"], 5: "#8E4EC6"}
                 if not cand:
                     st.markdown("<div class='rp7-empty'>Nada planejado para hoje no cronograma.</div>", unsafe_allow_html=True)
                 for c in cand[:5]:
@@ -2806,6 +2949,52 @@ else:
                 cc1.button(f"Cartões ({cards_hoje_n})", key="dash_fc", on_click=_selecionar_menu, args=("✨ AI Tutor & Flashcards",), use_container_width=True, disabled=not cards_hoje_n)
                 cc2.button(f"Cartões HIIT ({cards_hiit_n})", key="dash_fch", on_click=_selecionar_menu, args=("⚡ Revisão HIIT",), use_container_width=True, disabled=not cards_hiit_n)
 
+        # ---------- Pontos de atenção (calculados dos seus registros; só aparecem com dados suficientes) ----------
+        alertas_dash = []
+        por_area_dash = {}
+        for _d, _ac, _er, _ar in eventos:
+            a_ = por_area_dash.setdefault(_ar, [0, 0, None]); a_[0] += _ac; a_[1] += _er
+            if _ac + _er and (a_[2] is None or _d > a_[2]): a_[2] = _d
+        for _ar, (_ac, _er, _ult) in sorted(por_area_dash.items(), key=lambda kv: (kv[1][0] / max(kv[1][0] + kv[1][1], 1))):
+            _tot = _ac + _er
+            if _ar != "Geral" and _tot >= 20 and _ac / _tot * 100 < 70:
+                alertas_dash.append(("alta" if _ac / _tot * 100 < 60 else "media", f"{_ar} abaixo da meta",
+                                     f"{_ac / _tot * 100:.0f}% de acerto em {_tot} questões.", "🎯 Questões"))
+        sessoes_tema = {}
+        for q in sorted(dados_questoes, key=lambda x: parse_data(x.get('data')), reverse=True):
+            tema_q = limpar_texto(q.get('subtema'))
+            if safe_int(q.get('acertos')) + safe_int(q.get('erros')) > 0 and len(sessoes_tema.setdefault(tema_q, [])) < 3:
+                sessoes_tema[tema_q].append((safe_int(q.get('acertos')), safe_int(q.get('erros'))))
+        criticos = []
+        for tema_q, sess in sessoes_tema.items():
+            if len(sess) >= 2:
+                _ac = sum(x[0] for x in sess); _tt = sum(x[0] + x[1] for x in sess)
+                if _tt and _ac / _tt * 100 < 60: criticos.append((_ac / _tt * 100, tema_q))
+        for pct_c, tema_c in sorted(criticos)[:3]:
+            alertas_dash.append(("alta", f"Erros recorrentes em {tema_c}", f"{pct_c:.0f}% nas últimas sessões deste tema.", "🎯 Questões"))
+        pct_14, vol_14 = _pct_periodo(hoje - timedelta(days=13), hoje)
+        pct_14a, vol_14a = _pct_periodo(hoje - timedelta(days=27), hoje - timedelta(days=14))
+        if pct_14 is not None and pct_14a is not None and vol_14 >= 30 and vol_14a >= 30:
+            if pct_14 - pct_14a <= -5:
+                alertas_dash.append(("alta", "Queda de desempenho", f"{pct_14:.0f}% nas últimas 2 semanas contra {pct_14a:.0f}% nas 2 anteriores.", "🎯 Questões"))
+            elif pct_14 - pct_14a >= 5:
+                alertas_dash.append(("boa", "Desempenho em alta", f"+{pct_14 - pct_14a:.0f} pontos nas últimas 2 semanas ({pct_14:.0f}%).", "🎯 Questões"))
+        for _ar, (_ac, _er, _ult) in por_area_dash.items():
+            if _ar in AREAS_MED and _ar != "Geral" and _ult and (hoje - _ult).days > 14:
+                alertas_dash.append(("media", f"{_ar} parada há {(hoje - _ult).days} dias", "Sem questões registradas nas últimas duas semanas.", "🎯 Questões"))
+        atrasadas_dash = sum(1 for p_ in pend_hoje if (hoje - p_[0]).days > 0)
+        if atrasadas_dash:
+            alertas_dash.append(("alta" if atrasadas_dash >= 5 else "media", f"{atrasadas_dash} revisão(ões) atrasada(s)",
+                                 "Zere as atrasadas antes de conteúdo novo para não perder retenção.", "📅 Agenda de Revisões"))
+        ordem_sev = {"alta": 0, "media": 1, "boa": 2}
+        alertas_dash.sort(key=lambda a_: ordem_sev.get(a_[0], 3))
+        if alertas_dash:
+            st.markdown('<div class="rp-dash-section">Pontos de atenção</div>', unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown("<div class='rp9-alerts'>" + "".join(
+                    f"<div class='rp9-alert {sev}'><i></i><div><b>{html.escape(tit)}</b><small>{html.escape(det)}</small></div></div>"
+                    for sev, tit, det, _dest in alertas_dash[:6]) + "</div>", unsafe_allow_html=True)
+
         # ---------- Desempenho ----------
         st.markdown('<div class="rp-dash-section">Desempenho</div>', unsafe_allow_html=True)
         df_ev = pd.DataFrame(eventos, columns=["data", "ac", "er", "area"])
@@ -2817,25 +3006,30 @@ else:
             g_a, g_b = st.columns([1.35, 1])
             with g_a:
                 with st.container(border=True):
-                    st.markdown("<div class='rp7-cardhead'><b>Evolução semanal</b><span>% de acerto e volume, últimas 12 semanas</span></div>", unsafe_allow_html=True)
+                    st.markdown("<div class='rp7-cardhead'><b>Evolução semanal</b><span>% de acerto, últimas 12 semanas</span></div>", unsafe_allow_html=True)
                     dts = pd.to_datetime(df_ev["data"])
                     sem = df_ev.assign(semana=(dts - pd.to_timedelta(dts.dt.weekday, unit="D")).dt.normalize()).groupby("semana")[["ac", "er"]].sum().reset_index().sort_values("semana").tail(12)
                     sem["tot"] = sem["ac"] + sem["er"]
                     sem["pct"] = sem["ac"] / sem["tot"] * 100
                     fig_ev = go.Figure()
-                    fig_ev.add_bar(x=sem["semana"], y=sem["tot"], name="Questões", yaxis="y2", marker_color=T_["line"], marker_line_width=0,
-                                   hovertemplate="%{y} questões<extra></extra>")
                     fig_ev.add_scatter(x=sem["semana"], y=sem["pct"], name="% de acerto", mode="lines+markers",
                                        line=dict(color=T_["ink"], width=2.4, shape="spline", smoothing=0.6),
                                        marker=dict(size=10, color=[cor_percentual_acerto(v) for v in sem["pct"]], line=dict(color=T_["surface"], width=2)),
-                                       hovertemplate="%{y:.1f}% de acerto<extra></extra>")
-                    for y_lim, c_lim in ((60, "#ef4444"), (70, "#eab308"), (80, "#22c55e")):
-                        fig_ev.add_hline(y=y_lim, line=dict(color=c_lim, width=1, dash="dot"), opacity=0.5)
-                    fig_ev.update_layout(height=300, margin=dict(l=0, r=0, t=34, b=0), hovermode="x unified",
+                                       customdata=sem["tot"], hovertemplate="%{y:.1f}% de acerto · %{customdata} questões<extra></extra>", showlegend=False)
+                    for y_lim, c_lim in ((60, T_["b_vermelho"]), (70, T_["b_amarelo"]), (80, T_["b_verde"])):
+                        fig_ev.add_hline(y=y_lim, line=dict(color=c_lim, width=1, dash="dot"), opacity=0.55,
+                                         annotation_text=f"{y_lim}%", annotation_position="right", annotation_font=dict(size=10, color=T_["muted"]))
+                    fig_ev.update_layout(height=250, margin=dict(l=0, r=28, t=10, b=0), hovermode="x unified",
                                          yaxis=dict(range=[0, 105], ticksuffix="%", title=None),
-                                         yaxis2=dict(overlaying="y", side="right", showgrid=False, rangemode="tozero", title=None),
                                          xaxis=dict(tickformat="%d/%m", title=None))
                     rp_plot(fig_ev)
+                    st.markdown("<div class='rp7-cardhead' style='margin-top:6px'><b>Volume</b><span>questões por semana</span></div>", unsafe_allow_html=True)
+                    fig_vol = go.Figure()
+                    fig_vol.add_bar(x=sem["semana"], y=sem["tot"], marker_color=T_["muted"], opacity=0.45, marker_line_width=0,
+                                    hovertemplate="%{y} questões<extra></extra>", showlegend=False)
+                    fig_vol.update_layout(height=140, margin=dict(l=0, r=28, t=4, b=0), bargap=0.45,
+                                          yaxis=dict(rangemode="tozero", title=None, nticks=3), xaxis=dict(tickformat="%d/%m", title=None))
+                    rp_plot(fig_vol)
             with g_b:
                 with st.container(border=True):
                     st.markdown("<div class='rp7-cardhead'><b>Por matéria</b><span>barra na cor da matéria, % na cor do desempenho</span></div>", unsafe_allow_html=True)
@@ -3465,7 +3659,7 @@ else:
                                 st.warning("Alguns registros não foram preparados: " + "; ".join(erros_migracao_rf[:3]))
                             st.rerun()
                         except Exception as erro_commit_rf:
-                            st.error(f"Não foi possível salvar a atualização no banco de dados: {erro_commit_rf}")
+                            mostrar_erro("Não foi possível salvar a atualização", erro_commit_rf)
                     else:
                         st.warning("Nenhum registro antigo pôde ser atualizado.")
 
@@ -3845,7 +4039,7 @@ else:
                                     st.toast("Registro excluído; revisões removidas da agenda.", icon="🗑️")
                                     st.rerun()
                                 except Exception as erro_exclusao_rf:
-                                    st.error(f"Não foi possível excluir o registro: {erro_exclusao_rf}")
+                                    mostrar_erro("Não foi possível excluir o registro", erro_exclusao_rf)
                         with canc_col:
                             if st.button("Cancelar", key=f"rf_cancelar_excluir_questoes_{id_hist}", use_container_width=True):
                                 st.session_state.pop("rf_confirmar_exclusao_questoes_id", None)
@@ -3967,7 +4161,7 @@ else:
                                             st.toast("Aula assistida! Ela foi movida para o histórico da semana.", icon="✅")
                                             st.rerun()
                                     with b:
-                                        st.markdown(f"<div style='padding:5px 0'><span style='color:{cor};font-weight:800'>●</span> <strong>{tema}</strong><br><small style='color:var(--rp-muted)'>{mat}</small></div>", unsafe_allow_html=True)
+                                        st.markdown(f"<div style='padding:5px 0'><span style='color:{cor};font-weight:800'>●</span> <strong>{tema}</strong><br><small style='color:var(--rp-muted)'>{html.escape(str(mat))}</small></div>", unsafe_allow_html=True)
                                     with c:
                                         p=safe_int(t.get("prioridade",3)); novo=st.selectbox("Prioridade",[1,2,3,4,5],index=max(0,min(4,p-1)),format_func=lambda x: PRIORIDADES.get(x),key=f"crono29_pri_{tid}",label_visibility="collapsed")
                                         if novo!=p: db_update("cronogramas","cronogramas",tid,{"prioridade":novo}); st.rerun()
@@ -4167,7 +4361,7 @@ else:
             
             with col_gh1:
                 if t_questoes_h > 0: 
-                    fig_pie_h = px.pie(names=['Acertos', 'Erros'], values=[t_acertos_h, t_erros_h], hole=0.6, color_discrete_sequence=["#22c55e", '#ef4444'])
+                    fig_pie_h = px.pie(names=['Acertos', 'Erros'], values=[t_acertos_h, t_erros_h], hole=0.6, color_discrete_sequence=[tokens()['b_verde'], tokens()['b_vermelho']])
                     fig_pie_h.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
                     rp_plot(fig_pie_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
             with col_gh2:
@@ -4199,10 +4393,10 @@ else:
                     rp_plot(fig_bar_h, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     st.markdown(
                         "<div style='font-size:11px;line-height:1.7'>"
-                        "<span style='color:#ef4444;font-weight:700'>● &lt;60%</span> · "
-                        "<span style='color:#3b82f6;font-weight:700'>● 60–69%</span> · "
-                        "<span style='color:#eab308;font-weight:700'>● 70–80%</span> · "
-                        "<span style='color:#22c55e;font-weight:700'>● &gt;80%</span>"
+                        "<span style='color:var(--rp-b-vermelho);font-weight:700'>● &lt;60%</span> · "
+                        "<span style='color:var(--rp-b-azul);font-weight:700'>● 60–69%</span> · "
+                        "<span style='color:var(--rp-b-amarelo);font-weight:700'>● 70–80%</span> · "
+                        "<span style='color:var(--rp-b-verde);font-weight:700'>● &gt;80%</span>"
                         "</div>", unsafe_allow_html=True
                     )
 
@@ -4259,10 +4453,10 @@ else:
                             <div style="font-size:12px;color:{tokens()["muted"]};">Próxima revisão: <b style="color:{tokens()["text"]}">{intervalo_preview}</b></div>
                         </div>
                         <div style="margin-top:10px;font-size:11px;color:{tokens()["muted"]};">
-                            <span style="color:#ef4444;font-weight:800">● &lt;60%</span> &nbsp;
-                            <span style="color:#3b82f6;font-weight:800">● 60–69%</span> &nbsp;
-                            <span style="color:#eab308;font-weight:800">● 70–80%</span> &nbsp;
-                            <span style="color:#22c55e;font-weight:800">● &gt;80%</span>
+                            <span style="color:var(--rp-b-vermelho);font-weight:800">● &lt;60%</span> &nbsp;
+                            <span style="color:var(--rp-b-azul);font-weight:800">● 60–69%</span> &nbsp;
+                            <span style="color:var(--rp-b-amarelo);font-weight:800">● 70–80%</span> &nbsp;
+                            <span style="color:var(--rp-b-verde);font-weight:800">● &gt;80%</span>
                         </div>
                     </div>
                     """,
@@ -4339,10 +4533,10 @@ else:
                 def colorir_porcentagem_hiit(val):
                     try:
                         num = float(str(val).replace('%', ''))
-                        if num > 80: return 'color: #22c55e !important; font-weight: bold !important;'
-                        elif num >= 70: return 'color: #eab308 !important; font-weight: bold !important;'
-                        elif num >= 60: return 'color: #3b82f6 !important; font-weight: bold !important;'
-                        else: return 'color: #ef4444 !important; font-weight: bold !important;'
+                        if num > 80: return f'color: {tokens()["b_verde"]} !important; font-weight: bold !important;'
+                        elif num >= 70: return f'color: {tokens()["b_amarelo"]} !important; font-weight: bold !important;'
+                        elif num >= 60: return f'color: {tokens()["b_azul"]} !important; font-weight: bold !important;'
+                        else: return f'color: {tokens()["b_vermelho"]} !important; font-weight: bold !important;'
                     except: return ''
 
                 # Tabela HIIT: a última coluna recebe a cor diretamente no conteúdo.
@@ -4384,10 +4578,10 @@ else:
                 st.markdown(
                     "<div style='font-size:11px;margin-top:8px;color:var(--rp-muted);'>"
                     "<b>Desempenho:</b> "
-                    "<span style='display:inline-block;background:#ef4444;color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &lt;60% </span> · "
-                    "<span style='display:inline-block;background:#3b82f6;color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 60–69% </span> · "
-                    "<span style='display:inline-block;background:#eab308;color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 70–80% </span> · "
-                    "<span style='display:inline-block;background:#22c55e;color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &gt;80% </span>"
+                    "<span style='display:inline-block;background:var(--rp-b-vermelho);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &lt;60% </span> · "
+                    "<span style='display:inline-block;background:var(--rp-b-azul);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 60–69% </span> · "
+                    "<span style='display:inline-block;background:var(--rp-b-amarelo);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 70–80% </span> · "
+                    "<span style='display:inline-block;background:var(--rp-b-verde);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &gt;80% </span>"
                     "</div>",
                     unsafe_allow_html=True
                 )
@@ -4492,7 +4686,7 @@ else:
             if not lista_pendentes_h: st.success("🎉 Tudo em dia no seu projeto HIIT!")
             for r in lista_pendentes_h:
                 with st.container(border=True):
-                    st.markdown(f"**<span style='color:{cor_area(r['area'], mapa_aulas)};'>⬤</span> {r['tema']}**", unsafe_allow_html=True)
+                    st.markdown(f"**<span style='color:{cor_area(r['area'], mapa_aulas)};'>⬤</span> {html.escape(str(r['tema']))}**", unsafe_allow_html=True)
                     st.caption(f"Status: {r.get('ciclo','')} | Agendado: {formatar_data_br(r['data_agendada_obj'])}")
                     with st.expander("✅ Registrar Desempenho e Concluir"):
                         with st.form(f"form_concluir_hiit_{r['id']}", clear_on_submit=True):
@@ -4673,7 +4867,7 @@ else:
                                                 st.toast("Anotação excluída!", icon="🗑️")
                                                 st.rerun()
                                                 
-                                        st.markdown(f"<div style='border-left: 3px solid var(--rp-border); padding-left: 15px; margin-top: 10px; margin-bottom: 20px;'>\n\n{nh.get('pontos_chave', '')}\n\n</div>", unsafe_allow_html=True)
+                                        st.markdown(f"<div style='border-left: 3px solid var(--rp-border); padding-left: 15px; margin-top: 10px; margin-bottom: 20px;'>\n\n{sanitizar_html_nota(nh.get('pontos_chave', ''))}\n\n</div>", unsafe_allow_html=True)
                                         
                                         qtd_img_h = safe_int(nh.get("imagens_qtd", 0))
                                         if st.button(
@@ -4731,7 +4925,7 @@ else:
                                                                     st.success(f"✅ {len(fcs)} Flashcards HIIT gerados e adicionados ao deck HIIT!")
                                                                 else:
                                                                     st.warning("IA não conseguiu extrair cartões válidos.")
-                                                            except Exception as e: st.error(f"Erro IA: {e}")
+                                                            except Exception as e: mostrar_erro("IA", e)
                                             with col_ia2:
                                                 if st.button("Criar Bateria de Questões", key=f"q_ia_{id_nh}", use_container_width=True):
                                                     client_ia = get_ia_client()
@@ -4741,7 +4935,7 @@ else:
                                                                 prompt_q = f"[SISTEMA NÍVEL 5] Você é banca de residência médica. Use os conceitos DESTE resumo para criar um mini-simulado de 3 questões de caso clínico. Inclua alternativas e gabarito comentado focado em explicar o conceito.\nResumo: {nh.get('pontos_chave', '')}"
                                                                 r_q = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt_q}], temperature=0.4, max_tokens=3000)
                                                                 st.session_state[f"q_gerada_{id_nh}"] = r_q.choices[0].message.content
-                                                            except Exception as e: st.error(f"Erro IA: {e}")
+                                                            except Exception as e: mostrar_erro("IA", e)
                                             if st.session_state.get(f"q_gerada_{id_nh}"):
                                                 st.markdown(st.session_state[f"q_gerada_{id_nh}"])
 
@@ -4961,13 +5155,13 @@ else:
                     try:
                         num = float(str(val).replace('%', ''))
                         if num > 80:
-                            return 'color: #22c55e !important; font-weight: bold !important;'
+                            return f'color: {tokens()["b_verde"]} !important; font-weight: bold !important;'
                         elif num >= 70:
-                            return 'color: #eab308 !important; font-weight: bold !important;'
+                            return f'color: {tokens()["b_amarelo"]} !important; font-weight: bold !important;'
                         elif num >= 60:
-                            return 'color: #3b82f6 !important; font-weight: bold !important;'
+                            return f'color: {tokens()["b_azul"]} !important; font-weight: bold !important;'
                         else:
-                            return 'color: #ef4444 !important; font-weight: bold !important;'
+                            return f'color: {tokens()["b_vermelho"]} !important; font-weight: bold !important;'
                     except:
                         return ''
 
@@ -5032,7 +5226,7 @@ else:
                                 prompt_clonagem = f"[SISTEMA NÍVEL 5] Você é banca de residência médica. O aluno errou o conceito: '{conceito_alvo}'. Crie uma questão INÉDITA de caso clínico para testar isso, com alternativas e gabarito comentado. Siga as diretrizes do MS."
                                 resposta_clone = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt_clonagem}], temperature=0.4, max_tokens=2500)
                                 with st.container(border=True): st.markdown(resposta_clone.choices[0].message.content)
-                            except Exception as e: st.error(str(e))
+                            except Exception as e: mostrar_erro("IA", e)
                 
                 st.write("---")
                 st.write("**Transformar Conceito Errado em Flashcard**")
@@ -5083,7 +5277,7 @@ else:
                                 with st.container(border=True):
                                     st.markdown(resposta_recup.choices[0].message.content)
                             except Exception as e:
-                                st.error(f"Erro ao gerar simulado: {e}")
+                                mostrar_erro("Simulado", e)
 
     elif menu == "✨ AI Tutor & Flashcards":
         _sec_tutor = rp_secoes(['Tutor', 'Cartões', 'Técnica Feynman'], "sec_tutor")
@@ -5099,13 +5293,13 @@ else:
                 client_ia = get_ia_client()
                 if client_ia:
                     with st.spinner("Analisando..."):
-                        msgs_api = [{"role": "system", "content": "Você é um Preceptor Médico Sênior. É OBRIGATÓRIO fornecer cálculos de doses exatas, prescrições e diagnósticos diretos. O usuário É UM MÉDICO LICENCIADO."}]
+                        msgs_api = [{"role": "system", "content": PROMPT_TUTOR}]
                         st.session_state.setdefault('chat_ia', []).append({"role": "user", "content": u_in})
-                        for m in st.session_state.chat_ia: msgs_api.append({"role": m["role"], "content": str(m["content"])})
+                        for m in st.session_state.chat_ia[-20:]: msgs_api.append({"role": m["role"], "content": str(m["content"])})
                         try:
                             r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=msgs_api, temperature=0.2, max_tokens=2500)
                             st.session_state.setdefault('chat_ia', []).append({"role": "assistant", "content": r.choices[0].message.content})
-                        except Exception as e: st.error(str(e))
+                        except Exception as e: mostrar_erro("IA", e)
                         st.rerun()
 
         if _sec_tutor == "Cartões":
@@ -5117,7 +5311,7 @@ else:
                     c_data_id = str(c_data.get("id", "000"))
                     st.progress(0.0 if not dados_flashcards else 1 - len(cards_hoje) / max(1, len(dados_flashcards)), text=f"{len(cards_hoje)} cartão(ões) para revisar hoje")
                     with st.container(border=True):
-                        st.markdown(f"<span style='color:{CORES_AREAS.get(normalizar_area(c_data.get('area', 'Geral'), mapa_aulas), '#64748b')};'>⬤</span> **{normalizar_area(c_data.get('area', 'Geral'), mapa_aulas)}** | Tema: {limpar_texto(c_data.get('tema', 'Sem Tema'))}", unsafe_allow_html=True)
+                        st.markdown(f"<span style='color:{CORES_AREAS.get(normalizar_area(c_data.get('area', 'Geral'), mapa_aulas), '#64748b')};'>⬤</span> **{normalizar_area(c_data.get('area', 'Geral'), mapa_aulas)}** | Tema: {html.escape(limpar_texto(c_data.get('tema', 'Sem Tema')))}", unsafe_allow_html=True)
                         st.markdown(f"### {c_data.get('frente', '')}")
                         if 'ans' not in st.session_state: st.session_state.ans = False
                         if st.button("Revelar Resposta"): st.session_state.ans = True
@@ -5175,7 +5369,7 @@ else:
                             st.rerun()
                         else:
                             st.error("O CSV precisa ter as colunas: Area, Tema, Frente, Verso.")
-                    except Exception as e: st.error(f"Erro ao ler o arquivo: {e}")
+                    except Exception as e: mostrar_erro("Leitura do arquivo", e)
 
         if _sec_tutor == "Técnica Feynman":
             client_ia = get_ia_client()
@@ -5191,7 +5385,7 @@ else:
                                 r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "system", "content": "Avalie rigidamente o aluno."}, {"role": "user", "content": f"Avalie: '{tema_f}'. Transcrição: '{transcription.text}'."}], temperature=0.2, max_tokens=2500)
                                 st.session_state.feynman_resp = r.choices[0].message.content
                                 st.session_state.feynman_hash = _h_fey
-                            except Exception as e: st.error(f"Erro: {e}")
+                            except Exception as e: mostrar_erro("Erro", e)
                     if st.session_state.get("feynman_hash") == _h_fey and st.session_state.get("feynman_resp"):
                         st.success(st.session_state.feynman_resp)
 
@@ -5266,7 +5460,7 @@ else:
             aulas_exibir.sort(key=lambda x: parse_data(x.get('data_aula')), reverse=True)
             for al in aulas_exibir:
                 with st.container(border=True):
-                    st.markdown(f"#### <span style='color:{cor_area(al.get('area'), mapa_aulas)};'>⬤</span> {limpar_texto(al.get('tema', 'Aula sem título'))}", unsafe_allow_html=True)
+                    st.markdown(f"#### <span style='color:{cor_area(al.get('area'), mapa_aulas)};'>⬤</span> {html.escape(limpar_texto(al.get('tema', 'Aula sem título')))}", unsafe_allow_html=True)
                     st.caption(f"{normalizar_area(al.get('area', ''), mapa_aulas)} | Data: {formatar_data_br(al.get('data_aula'))}")
 
     elif menu == "⏱️ Modo Foco":
@@ -5313,7 +5507,7 @@ else:
                         st.toast("PDF salvo na nuvem!", icon="📄")
                         st.rerun()
                     except Exception as e:
-                        st.error(f"Não foi possível salvar o PDF: {e}")
+                        mostrar_erro("Não foi possível salvar o PDF", e)
 
         if dados_materiais:
             st.markdown("#### Meus arquivos")
@@ -5380,7 +5574,7 @@ else:
                     fig.add_trace(go.Scatter(x=dfs['D'], y=dfs['N'], name="Sua nota", mode="lines+markers", line=dict(color=tokens()["ink"], width=2.4), marker=dict(size=8), hovertemplate="%{y:.1f}<extra>Sua nota</extra>"))
                     fig.add_trace(go.Scatter(x=[dfs['D'].iloc[-1]] + fut, y=[dfs['N'].iloc[-1]] + list(p), name="Tendência (3 meses)", mode="lines", line=dict(color=tokens()["muted"], dash='dot', width=2), hovertemplate="%{y:.1f}<extra>Tendência</extra>"))
                     if (dfs['C'] > 0).any():
-                        fig.add_hline(y=float(dfs.loc[dfs['C'] > 0, 'C'].mean()), line=dict(color="#22c55e", width=1.5, dash="dash"), annotation_text="nota de corte média", annotation_position="top left")
+                        fig.add_hline(y=float(dfs.loc[dfs['C'] > 0, 'C'].mean()), line=dict(color=tokens()['b_verde'], width=1.5, dash="dash"), annotation_text="nota de corte média", annotation_position="top left")
                     
                     modo_grafico_font = "#f8fafc" if st.session_state.get('user_settings', {}).get('tema_modo', 'Escuro') == 'Escuro' else "#0f172a"
                     fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=30, b=0, l=0, r=0), height=320, hovermode="x unified")
@@ -5408,7 +5602,7 @@ else:
                                 for img in imagens_paginas:
                                     buf_p = io.BytesIO(); img.save(buf_p, format="JPEG")
                                     todas_imagens_b64.append(otimizar_imagem_para_api(buf_p.getvalue(), max_size=500))
-                            except Exception as e_pdf: st.error(f"Erro no PDF: {e_pdf}")
+                            except Exception as e_pdf: mostrar_erro("PDF", e_pdf)
                         if imgs_prova:
                             for img in imgs_prova: 
                                 todas_imagens_b64.append(otimizar_imagem_para_api(img, max_size=500))
@@ -5511,7 +5705,7 @@ else:
                                         else:
                                             st.warning("A IA não devolveu questões válidas. Tente novamente ou reduza a quantidade.")
                                 except Exception as e:
-                                    st.error(f"Erro ao analisar PDF: {e}")
+                                    mostrar_erro("Análise do PDF", e)
 
         if _sec_sim == "Consultório OSCE":
             client_ia = get_ia_client()
@@ -5555,7 +5749,7 @@ else:
                                 try:
                                     r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "system", "content": st.session_state.osce_sys_prompt}] + st.session_state.osce_hist + [{"role": "user", "content": f"O aluno prescreveu: {prescricao_final}. Avalie de 0 a 10 e aponte os erros baseados nas diretrizes."}], temperature=0.3, max_tokens=2500)
                                     st.session_state.osce_eval = r.choices[0].message.content; st.rerun()
-                                except Exception as e: st.error(str(e))
+                                except Exception as e: mostrar_erro("IA", e)
                         
                         entrada_final = texto_medico
                         if audio_medico:
@@ -5566,7 +5760,7 @@ else:
                                 st.session_state.osce_audio_hash = _h_aud
                                 with st.spinner("Transcrevendo..."):
                                     try: entrada_final = client_ia.audio.transcriptions.create(file=("audio.wav", audio_medico.getvalue()), model="whisper-large-v3").text
-                                    except Exception as e: st.error(f"Erro no áudio: {e}")
+                                    except Exception as e: mostrar_erro("Áudio", e)
                         
                         if entrada_final:
                             st.session_state.setdefault('osce_hist', []).append({"role": "user", "content": entrada_final})
@@ -5574,7 +5768,7 @@ else:
                                 try:
                                     r = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "system", "content": st.session_state.osce_sys_prompt}] + st.session_state.osce_hist, temperature=0.6, max_tokens=1000)
                                     st.session_state.setdefault('osce_hist', []).append({"role": "assistant", "content": r.choices[0].message.content})
-                                except Exception as e: st.error(f"Erro IA: {e}")
+                                except Exception as e: mostrar_erro("IA", e)
                                 st.rerun()
 
                     if getattr(st.session_state, 'osce_finished', False):
@@ -5727,7 +5921,7 @@ else:
                                             st.rerun()
                                     
                                     # Renderização permitindo HTML e Markdown Nativo (Títulos e Tópicos)
-                                    conteudo_nota = nota.get('pontos_chave', '')
+                                    conteudo_nota = sanitizar_html_nota(nota.get('pontos_chave', ''))
                                     st.markdown(f"<div style='border-left: 3px solid {cor_area(nota.get('area'), mapa_aulas)}; padding-left: 15px; margin-top: 10px; margin-bottom: 20px;'>\n\n{conteudo_nota}\n\n</div>", unsafe_allow_html=True)
                                     
                                     qtd_img_n = safe_int(nota.get("imagens_qtd", 0))
@@ -5865,7 +6059,7 @@ else:
         c5.metric("Revisões atrasadas", len(atrasadas), delta_color="inverse")
         fig_g = go.Figure(go.Indicator(mode="gauge+number", value=prontidao, number={'suffix': "/100"},
             gauge={'axis': {'range': [0, 100]}, 'bar': {'color': tokens()['ink']}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
-                   'threshold': {'line': {'color': "#22c55e", 'width': 3}, 'value': 80}}))
+                   'threshold': {'line': {'color': tokens()['b_verde'], 'width': 3}, 'value': 80}}))
         fig_g.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa")
         g1, g2 = st.columns([1, 2])
         with g1:
@@ -5885,7 +6079,7 @@ else:
             df_s = pd.DataFrame([{"Data": parse_data(s.get('data_realizacao')), "Nota": _f(s.get('minha_nota'))} for s in dados_simulados if _f(s.get('minha_nota')) is not None]).sort_values("Data")
             df_s["Tendência"] = df_s["Nota"].rolling(3, min_periods=1).mean()
             fig_s = px.line(df_s, x="Data", y=["Nota", "Tendência"], markers=True)
-            fig_s.add_hline(y=meta, line_dash="dot", line_color="#22c55e")
+            fig_s.add_hline(y=meta, line_dash="dot", line_color=tokens()["b_verde"])
             fig_s.update_layout(height=260, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa", legend_title_text="")
             st.markdown("##### Evolução nos simulados")
             rp_plot(fig_s, use_container_width=True, config={'displayModeBar': False})
@@ -6047,7 +6241,7 @@ else:
                 with st.container(border=True):
                     c1_card, c2_card = st.columns([0.8, 0.2])
                     with c1_card:
-                        st.markdown(f"<h5 style='margin-bottom:0;'><span style='color:{cor_area(r['area'], mapa_aulas)};'>⬤</span> {tema_card}</h5>", unsafe_allow_html=True)
+                        st.markdown(f"<h5 style='margin-bottom:0;'><span style='color:{cor_area(r['area'], mapa_aulas)};'>⬤</span> {html.escape(tema_card)}</h5>", unsafe_allow_html=True)
                         st.caption(f"Ciclo: **{r.get('ciclo','')}** | Data: **{formatar_data_br(r['data_agendada_obj'])}**")
                     with c2_card:
                         st.markdown(f"<div style='text-align:right;'><span style='font-size:11px; color:#94a3b8;'>Sua Taxa de Acertos</span><br><strong style='font-size:18px; color:{cor_pct};'>{pct_str}</strong></div>", unsafe_allow_html=True)
@@ -6098,7 +6292,7 @@ else:
                     modo_grafico_font = "#f8fafc" if st.session_state.get('user_settings', {}).get('tema_modo', 'Escuro') == 'Escuro' else "#0f172a"
                     
                     with c1g: 
-                        fig1 = px.bar(df_ag, x="Data", y=["Acertos", "Erros"], barmode="group", color_discrete_map={"Acertos":"#22c55e", "Erros":"#ef4444"})
+                        fig1 = px.bar(df_ag, x="Data", y=["Acertos", "Erros"], barmode="group", color_discrete_map={"Acertos":tokens()["b_verde"], "Erros":tokens()["b_vermelho"]})
                         fig1.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
                         rp_plot(fig1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     with c2g: 
@@ -6157,7 +6351,7 @@ else:
                     db.collection("telegram_links").document(str(chat_telegram_atual)).delete()
                     db.collection("telegram_user_links").document(str(u_id)).delete()
                 except Exception as erro_desvincular_telegram:
-                    st.error(f"Não foi possível liberar o vínculo do Telegram: {erro_desvincular_telegram}")
+                    mostrar_erro("Telegram", erro_desvincular_telegram)
                     st.stop()
                 db.collection("usuarios").document(u_id).update({
                     "telegram_chat_id": firestore.DELETE_FIELD,
@@ -6202,8 +6396,16 @@ else:
     elif is_super_admin(st.session_state.user_nome) and menu == "👑 Admin":
         try:
             usuarios_todos = db.collection("usuarios").get()
+            try:
+                _tem_admin_ids = bool(st.secrets.get("ADMIN_IDS"))
+            except Exception:
+                _tem_admin_ids = False
+            if not _tem_admin_ids:
+                st.warning("Segurança: o acesso de administrador está sendo concedido pelo NOME da conta. "
+                           "Para fixar pelo ID (ninguém consegue se passar por você criando outro nome parecido), "
+                           f"adicione nos Secrets do Streamlit:  ADMIN_IDS = \"{u_id}\"")
             st.write(f"**Contas Ativas:** {len(usuarios_todos)}")
-            df_u = pd.DataFrame([{"ID Nuvem": u.id, "Nome": u.to_dict().get('nome')} for u in usuarios_todos])
+            df_u = pd.DataFrame([{"ID Nuvem": u.id, "Nome": u.to_dict().get('nome')} for u in usuarios_todos], columns=["ID Nuvem", "Nome"])
             rp_tabela(df_u[["Nome"]])
             
             c1, c2, c3 = st.columns(3)
@@ -6214,10 +6416,17 @@ else:
             with c2:
                 res_u = st.selectbox("Reset de Senha:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 ns = st.text_input("Nova Senha")
-                if st.button("Forçar Nova Senha", use_container_width=True) and len(ns.strip()) >= 6: db.collection("usuarios").document(res_u.split(" | ")[0]).update({"senha": hash_senha(ns)}); invalidar_cache(); st.rerun()
+                if st.button("Forçar Nova Senha", use_container_width=True):
+                    if problema_senha(ns.strip()): st.error(problema_senha(ns.strip()))
+                    else:
+                        db.collection("usuarios").document(res_u.split(" | ")[0]).update({
+                            "senha": hash_senha(ns.strip()), "falhas_login": 0, "bloqueado_ate": None,
+                            "token_sessao": None, "token_sessao_hash": None, "token_expira": None})
+                        invalidar_cache(); st.success("Senha redefinida. As sessões salvas dessa conta foram encerradas.")
             with c3:
                 del_u = st.selectbox("Banir:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
-                if st.button("Apagar Conta", use_container_width=True):
+                conf_del = st.checkbox("Confirmo: apagar a conta e todos os dados dela (não dá para desfazer)", key="adm_conf_del")
+                if st.button("Apagar Conta", use_container_width=True, disabled=not conf_del):
                     uid = del_u.split(" | ")[0]
                     if uid != u_id:
                         for col in ["aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "focus_sessoes", "materiais", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "anotacoes_imagens", "anotacoes_imagens_hiit", "materiais_arquivos"]:
@@ -6239,4 +6448,4 @@ else:
                     backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "revisoes_finais", "focus_sessoes", "materiais"]}
                     st.download_button(label="📥 Baixar snapshot_nuvem.json", data=json.dumps(backup_data, default=str, indent=4), file_name="snapshot_nuvem.json", mime="application/json")
         except Exception as e:
-            st.error(f"Erro Admin: {e}")
+            mostrar_erro("Admin", e)
