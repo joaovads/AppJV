@@ -2616,18 +2616,42 @@ if not st.session_state.logado and saved_token:
 
 if not st.session_state.logado:
     if "temp_theme" not in st.session_state: st.session_state.temp_theme = "Escuro"
+    # O seletor de aparência é lido ANTES de desenhar o tema (antes a troca só aparecia no clique seguinte).
+    if st.session_state.get("login_aparencia") in ("Escuro", "Claro"):
+        st.session_state.temp_theme = st.session_state["login_aparencia"]
     aplicar_design(st.session_state.temp_theme)
-    
-    st.markdown(f"""<style>
-      .main .block-container,[data-testid="stMainBlockContainer"]{{max-width:420px !important;padding-top:9vh !important;margin:0 auto !important}}
-      [data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{{display:none !important}}
-      .rp-login svg{{width:44px;height:44px}} .rp-login{{margin-bottom:26px}}
-      .rp-login h2{{font:600 2.1rem/1.1 var(--rp-cond) !important;margin:16px 0 6px !important;padding:0 !important}}
-      .rp-login p{{color:var(--rp-muted) !important;margin:0 !important}}
-    </style><div class="rp-login">{LOGO_SVG}<h2>Residência PRO</h2><p>O centro de comando da sua aprovação: questões, revisões e plano de estudo num só lugar.</p>
-    <div class="rp9-login-feats"><span>Revisões pelo seu % de acerto</span><span>Cronograma com IA</span><span>Caderno e flashcards</span><span>Simulados e OSCE</span></div></div>""", unsafe_allow_html=True)
-    st.session_state.temp_theme = st.radio("Aparência", ["Escuro", "Claro"], horizontal=True, index=0 if st.session_state.temp_theme == "Escuro" else 1)
-    
+
+    # Estilo e conteúdo em chamadas separadas e sem recuo: linhas recuadas com 4 espaços
+    # viram "bloco de código" no Markdown e apareciam como texto cru na tela de entrada.
+    st.markdown("""<style>
+.main .block-container,[data-testid="stMainBlockContainer"]{max-width:440px !important;padding-top:8vh !important;margin:0 auto !important}
+[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],.st-key-rp5_tabbar{display:none !important}
+.rp-login{text-align:center;margin-bottom:22px}
+.rp-login svg{width:52px;height:52px;filter:drop-shadow(0 10px 22px var(--rp-ring))}
+.rp-login h2{font:650 2.15rem/1.1 var(--rp-cond) !important;letter-spacing:-.03em !important;margin:16px 0 8px !important;padding:0 !important}
+.rp-login h2 span{background:linear-gradient(90deg,var(--rp-brand),var(--rp-s3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rp-login p{color:var(--rp-muted) !important;margin:0 auto !important;max-width:34ch;font-size:.95rem !important}
+.rp9-login-feats{justify-content:center}
+.rp9-login-feats span{display:inline-flex;align-items:center;gap:6px}
+.rp9-login-feats span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.st-key-login_aparencia [role="radiogroup"]{justify-content:center}
+.st-key-login_aparencia [data-testid="stWidgetLabel"]{display:none}
+[data-testid="stTabs"] [data-baseweb="tab-list"]{justify-content:center}
+.rp-login-rodape{text-align:center;color:var(--rp-muted);font-size:.78rem;margin-top:18px}
+</style>""", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='rp-login'>{LOGO_SVG}<h2>Residência <span>PRO</span></h2>"
+        "<p>O centro de comando da sua aprovação: questões, revisões e plano de estudo num só lugar.</p>"
+        "<div class='rp9-login-feats'>"
+        "<span style='--c:var(--rp-s1)'>Revisões pelo seu % de acerto</span>"
+        "<span style='--c:var(--rp-s7)'>Cronograma com IA</span>"
+        "<span style='--c:var(--rp-s3)'>Caderno e flashcards</span>"
+        "<span style='--c:var(--rp-s2)'>Simulados e OSCE</span>"
+        "</div></div>", unsafe_allow_html=True)
+    st.radio("Aparência", ["Escuro", "Claro"], horizontal=True, key="login_aparencia",
+             index=0 if st.session_state.temp_theme == "Escuro" else 1,
+             format_func=lambda x: "🌙 Escuro" if x == "Escuro" else "☀️ Claro")
+
     aba_l, aba_c = st.tabs(["Entrar", "Criar conta"])
     with aba_l:
         if cookie_controller is None: st.warning("⚠️ Biblioteca 'streamlit-cookies-controller' não detectada.")
