@@ -136,12 +136,16 @@ def tokens(modo=None):
                     text="#EDEDF0", muted="#9A9AA3", ink="#EDEDF0", on_ink="#111114", hover="#1E1E23",
                     grid="rgba(139,139,240,.03)", grid2="rgba(139,139,240,.06)", trace="#8B8BF0", ring="rgba(139,139,240,.42)",
                     brand="#8B8BF0", shadow="0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -18px rgba(0,0,0,.8)",
-                    b_vermelho="#EB6263", b_azul="#338CED", b_amarelo="#D49B0A", b_verde="#0F9A3A", neutro="#8A8A93")
+                    b_vermelho="#EB6263", b_azul="#338CED", b_amarelo="#D49B0A", b_verde="#0F9A3A", neutro="#8A8A93",
+                    brand_btn="#6262E0", on_brand="#FFFFFF", brand_soft="rgba(139,139,240,.14)",
+                    serie=["#338CED", "#E76624", "#00A888", "#D28E05", "#E24D8B", "#0AAC23", "#9887EF", "#EB6263"])
     return dict(dark=False, bg="#F7F7F5", surface="#FFFFFF", surface2="#F2F2EF", line="#E6E5E1", line2="#EFEEEA",
                 text="#17171A", muted="#6B6B73", ink="#17171A", on_ink="#FFFFFF", hover="#F0F0EC",
                 grid="rgba(91,91,214,.035)", grid2="rgba(91,91,214,.07)", trace="#5B5BD6", ring="rgba(91,91,214,.30)",
                 brand="#5B5BD6", shadow="0 1px 2px rgba(16,16,20,.04), 0 8px 24px -12px rgba(16,16,20,.12)",
-                b_vermelho="#EC4647", b_azul="#257DE0", b_amarelo="#F2A600", b_verde="#008A17", neutro="#94949C")
+                b_vermelho="#EC4647", b_azul="#257DE0", b_amarelo="#F2A600", b_verde="#008A17", neutro="#94949C",
+                brand_btn="#5B5BD6", on_brand="#FFFFFF", brand_soft="rgba(91,91,214,.10)",
+                serie=["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"])
 
 
 LOGO_SVG = ("<svg viewBox='0 0 28 28' width='28' height='28' aria-hidden='true'><rect width='28' height='28' rx='8' fill='var(--rp-ink)'/>"
@@ -158,6 +162,8 @@ def aplicar_design(modo):
   --rp-text:{T['text']}; --rp-muted:{T['muted']}; --rp-ink:{T['ink']}; --rp-on-ink:{T['on_ink']}; --rp-hover:{T['hover']};
   --rp-accent:{T['ink']}; --rp-trace:{T['trace']}; --rp-ring:{T['ring']}; --rp-brand:{T['brand']}; --rp-shadow:{T['shadow']};
   --rp-b-vermelho:{T['b_vermelho']}; --rp-b-azul:{T['b_azul']}; --rp-b-amarelo:{T['b_amarelo']}; --rp-b-verde:{T['b_verde']};
+  --rp-btn:{T['brand_btn']}; --rp-on-btn:{T['on_brand']}; --rp-brand-soft:{T['brand_soft']};
+  --rp-s1:{T['serie'][0]}; --rp-s2:{T['serie'][1]}; --rp-s3:{T['serie'][2]}; --rp-s4:{T['serie'][3]}; --rp-s5:{T['serie'][4]}; --rp-s6:{T['serie'][5]}; --rp-s7:{T['serie'][6]};
   --rp-sans:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --rp-cond:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --rp-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
@@ -165,6 +171,8 @@ def aplicar_design(modo):
 }}
 html,body {{ color-scheme:{'dark' if T['dark'] else 'light'}; }}
 html,body,.stApp,[data-testid="stAppViewContainer"],.main {{ background-color:var(--rp-bg) !important; color:var(--rp-text) !important; }}
+[data-testid="stAppViewContainer"] {{ background-image:radial-gradient(900px 380px at 12% -120px, color-mix(in srgb, var(--rp-brand) 13%, transparent), transparent 70%),
+  radial-gradient(700px 320px at 92% -140px, color-mix(in srgb, var(--rp-s3) 10%, transparent), transparent 70%) !important; background-repeat:no-repeat !important; }}
 body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:var(--rp-sans) !important; -webkit-font-smoothing:antialiased; font-feature-settings:'ss01','cv11'; }}
 p,li,label,[data-testid="stMarkdownContainer"] {{ color:var(--rp-text); }}
 .stMarkdown p,.stMarkdown li {{ font-size:.94rem; line-height:1.6; }}
@@ -189,10 +197,10 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .rp6-brand {{ display:flex; align-items:center; gap:10px; padding:2px 6px 18px; }}
 .rp6-brand b {{ font-family:var(--rp-cond); font-size:1.08rem; font-weight:600; color:var(--rp-text); }}
 .rp6-me {{ display:flex; align-items:center; gap:10px; padding:10px; margin:0 0 6px; border:1px solid var(--rp-border); border-radius:var(--rp-r-box); background:var(--rp-surface); }}
-.rp6-av {{ width:34px; height:34px; border-radius:50%; flex:none; object-fit:cover; display:grid; place-items:center; background:var(--rp-hover); color:var(--rp-text); font:600 .8rem var(--rp-sans); }}
+.rp6-av {{ width:34px; height:34px; border-radius:50%; flex:none; object-fit:cover; display:grid; place-items:center; background:linear-gradient(135deg, var(--rp-brand), var(--rp-s3)); color:#fff; font:600 .8rem var(--rp-sans); }}
 .rp6-me b {{ display:block; font-size:.88rem; font-weight:600; color:var(--rp-text); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
 .rp6-me small {{ font-size:.76rem; }}
-.rp6-group {{ display:block; font:600 .72rem/1 var(--rp-sans); color:var(--rp-muted); letter-spacing:.02em; padding:18px 12px 6px; }}
+.rp6-group {{ display:block; font:600 .7rem/1 var(--rp-sans); color:var(--rp-muted); letter-spacing:.06em; text-transform:uppercase; padding:18px 12px 6px; }}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] .stMarkdown {{ margin:0 !important; }}
 [data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.rp6-group) {{ margin:0 !important; height:auto !important; }}
 [data-testid="stSidebar"] [class*="st-key-rp5nav_"],[data-testid="stSidebar"] [class*="st-key-rp5nav_"] [data-testid="stVerticalBlock"] {{ gap:2px !important; }}
@@ -210,7 +218,7 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
   margin:0 !important; font-size:.9rem !important; font-weight:450 !important; line-height:1.2 !important; color:inherit !important;
   text-align:left !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button:hover {{ background:color-mix(in srgb, var(--rp-ink) 6%, transparent) !important; color:var(--rp-text) !important; }}
-[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:var(--rp-surface2) !important; color:var(--rp-text) !important; box-shadow:inset 2px 0 0 var(--rp-brand) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:var(--rp-brand-soft) !important; color:var(--rp-brand) !important; box-shadow:inset 3px 0 0 var(--rp-brand) !important; }}
 [data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] p {{ font-weight:600 !important; }}
 [data-testid="stSidebar"] .st-key-busca_global {{ margin:2px 0 6px !important; }}
 [data-testid="stSidebar"] .st-key-busca_global :is([data-baseweb="input"],[data-baseweb="base-input"],[data-testid="stTextInputRootElement"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:8px !important; }}
@@ -219,7 +227,8 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 
 /* ---------- Cabeçalho da página: o traçado é o único gesto expressivo ---------- */
 .rp6-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; padding-bottom:20px; margin-bottom:26px; border-bottom:1px solid var(--rp-border); }}
-.rp6-title {{ font:600 2.2rem/1.08 var(--rp-cond); letter-spacing:-.032em; color:var(--rp-text); margin:0; }}
+.rp6-title {{ font:650 2.2rem/1.08 var(--rp-cond); letter-spacing:-.032em; color:var(--rp-text); margin:0; }}
+.rp6-title::after {{ content:""; display:block; width:44px; height:4px; border-radius:4px; margin-top:12px; background:linear-gradient(90deg, var(--rp-brand), var(--rp-s3)); }}
 .rp6-sub {{ color:var(--rp-muted); font-size:.95rem; margin-top:8px; max-width:62ch; }}
 .rp6-meta {{ text-align:right; font-size:.86rem; color:var(--rp-muted); line-height:1.5; }}
 .rp6-meta strong {{ color:var(--rp-text); font-weight:600; }}
@@ -234,6 +243,12 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
   gap:0 !important; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); overflow:hidden; margin-bottom:8px; box-shadow:var(--rp-shadow); }}
 [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]) + :is([data-testid="stColumn"],[data-testid="column"]) {{ border-left:1px solid var(--rp-line2); }}
 [data-testid="stMetric"] {{ padding:16px 20px !important; background:transparent !important; border:0 !important; box-shadow:none !important; }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]) {{ --mc:var(--rp-s1); box-shadow:inset 0 3px 0 var(--mc); }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(2) {{ --mc:var(--rp-s3); }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(3) {{ --mc:var(--rp-s7); }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(4) {{ --mc:var(--rp-s2); }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(5) {{ --mc:var(--rp-s5); }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(6) {{ --mc:var(--rp-s6); }}
 [data-testid="stMetricLabel"],[data-testid="stMetricLabel"] p {{ color:var(--rp-muted) !important; font-size:.82rem !important; font-weight:500 !important; text-transform:none !important; letter-spacing:0 !important; }}
 [data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font:600 1.7rem/1.15 var(--rp-cond) !important; letter-spacing:-.03em !important; color:var(--rp-text) !important; font-variant-numeric:tabular-nums; }}
 [data-testid="stMetricDelta"] {{ font-size:.8rem !important; }}
@@ -254,8 +269,10 @@ hr {{ border:0 !important; border-top:1px solid var(--rp-border) !important; mar
 .stButton button p,.stDownloadButton button p,[data-testid="stFormSubmitButton"] button p {{ color:inherit !important; font-weight:500 !important; font-size:.9rem !important; }}
 .stButton button:hover,.stDownloadButton button:hover {{ background:var(--rp-hover) !important; border-color:var(--rp-muted) !important; }}
 .stButton button:active,[data-testid="stFormSubmitButton"] button:active,.stDownloadButton button:active {{ transform:scale(.985); }}
-.stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ background:var(--rp-ink) !important; border-color:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
-.stButton button[kind*="rimary"]:hover,[data-testid="stFormSubmitButton"] button:hover {{ opacity:.9; }}
+.stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ background:var(--rp-btn) !important; border-color:var(--rp-btn) !important; color:var(--rp-on-btn) !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -8px var(--rp-btn) !important; }}
+.stButton button[kind*="rimary"]:hover,[data-testid="stFormSubmitButton"] button:hover {{ filter:brightness(1.08); }}
+.stButton button:not([kind*="rimary"]):hover,.stDownloadButton button:hover {{ border-color:var(--rp-brand) !important; color:var(--rp-brand) !important; }}
 button:focus-visible,a:focus-visible {{ outline:none !important; box-shadow:0 0 0 3px var(--rp-ring) !important; }}
 ::selection {{ background:var(--rp-ring); }}
 input,textarea,[data-baseweb="select"] span {{ color:var(--rp-text) !important; -webkit-text-fill-color:var(--rp-text) !important; }}
@@ -273,20 +290,24 @@ textarea {{ line-height:1.6 !important; }}
 [data-baseweb="tab"] {{ padding:10px 0 11px !important; background:transparent !important; flex:none !important; }}
 [data-baseweb="tab"] p {{ color:var(--rp-muted) !important; font-size:.9rem !important; font-weight:500 !important; }}
 [data-baseweb="tab"]:hover p {{ color:var(--rp-text) !important; }}
-[aria-selected="true"][data-baseweb="tab"] p {{ color:var(--rp-text) !important; font-weight:600 !important; }}
-[data-baseweb="tab-highlight"] {{ background:var(--rp-ink) !important; height:2px !important; }}
+[aria-selected="true"][data-baseweb="tab"] p {{ color:var(--rp-brand) !important; font-weight:600 !important; }}
+[data-baseweb="tab-highlight"] {{ background:var(--rp-brand) !important; height:2.5px !important; border-radius:2px; }}
 [data-baseweb="tab-border"] {{ display:none !important; }}
 
 /* ---------- Feedback ---------- */
 [data-testid="stAlert"] {{ border-radius:var(--rp-r-box) !important; }}
 [data-testid="stAlert"] > div {{ border-radius:var(--rp-r-box) !important; }}
-div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; color:var(--rp-text) !important; }}
+div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:color-mix(in srgb, var(--rp-b-azul) 9%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-azul) 30%, var(--rp-border)) !important; color:var(--rp-text) !important; }}
+div[role="alert"]:has([data-testid="stAlertContentSuccess"]) {{ background:color-mix(in srgb, var(--rp-b-verde) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-verde) 32%, var(--rp-border)) !important; }}
+div[role="alert"]:has([data-testid="stAlertContentWarning"]) {{ background:color-mix(in srgb, var(--rp-b-amarelo) 11%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-amarelo) 35%, var(--rp-border)) !important; }}
+div[role="alert"]:has([data-testid="stAlertContentError"]) {{ background:color-mix(in srgb, var(--rp-b-vermelho) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-vermelho) 32%, var(--rp-border)) !important; }}
+div[role="alert"] :is(p,li,span) {{ color:var(--rp-text) !important; }}
 [data-testid="stAlertContentInfo"] p {{ color:var(--rp-text) !important; }}
 [data-testid="stProgress"] [role="progressbar"] > div {{ background:var(--rp-line2) !important; height:6px !important; border-radius:99px !important; }}
-[data-testid="stProgress"] [role="progressbar"] > div > div > div {{ background:var(--rp-ink) !important; border-radius:99px !important; }}
-[data-testid="stToast"] {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; border-radius:var(--rp-r-box) !important; }}
-[data-testid="stToast"] p {{ color:var(--rp-on-ink) !important; }}
-[data-testid="stSpinner"] i {{ border-top-color:var(--rp-ink) !important; }}
+[data-testid="stProgress"] [role="progressbar"] > div > div > div {{ background:linear-gradient(90deg, var(--rp-brand), var(--rp-s3)) !important; border-radius:99px !important; }}
+[data-testid="stToast"] {{ background:var(--rp-surface) !important; color:var(--rp-text) !important; border:1px solid var(--rp-border) !important; border-left:4px solid var(--rp-brand) !important; border-radius:var(--rp-r-box) !important; box-shadow:var(--rp-shadow) !important; }}
+[data-testid="stToast"] p {{ color:var(--rp-text) !important; }}
+[data-testid="stSpinner"] i {{ border-top-color:var(--rp-brand) !important; }}
 
 /* ---------- Tabelas e chat ---------- */
 [data-testid="stDataFrame"],[data-testid="stTable"] {{ border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; overflow:auto !important; background:var(--rp-surface) !important; }}
@@ -300,7 +321,8 @@ div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp
 /* ---------- Blocos próprios do app ---------- */
 .rp-dash-alert {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-left:3px solid var(--rp-trace); border-radius:var(--rp-r-box); padding:14px 16px; margin:0 0 18px; box-shadow:var(--rp-shadow); }}
 .rp-dash-alert-title {{ font-weight:600; color:var(--rp-text); }} .rp-dash-alert-sub {{ color:var(--rp-muted); font-size:.86rem; margin-top:2px; }}
-.rp-dash-section,.note-section-label,.note-library-title,.note-form-title {{ font:600 1.1rem var(--rp-cond); color:var(--rp-text); margin:22px 0 10px; }}
+.rp-dash-section,.note-section-label,.note-library-title,.note-form-title {{ display:flex; align-items:center; gap:10px; font:600 1.1rem var(--rp-cond); color:var(--rp-text); margin:24px 0 10px; }}
+.rp-dash-section::before {{ content:""; width:4px; height:18px; border-radius:3px; background:linear-gradient(180deg, var(--rp-brand), var(--rp-s3)); }}
 .note-section-label span {{ display:none; }}
 .rp-chart-title {{ font-weight:600; font-size:.92rem; color:var(--rp-text); margin:4px 0 8px; }}
 .note-tip,.notes-toolbar,.notes-result-bar,.note-image-strip {{ background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); padding:12px 14px; margin:6px 0 14px; color:var(--rp-text); font-size:.88rem; }}
@@ -337,29 +359,34 @@ div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:var(--rp
 :is([data-baseweb="popover"],[data-baseweb="calendar"],[data-baseweb="datepicker"]) :is(div,ul,li,span,button,select):not([aria-selected="true"]) {{ background-color:transparent !important; color:var(--rp-text) !important; }}
 [data-baseweb="popover"] > div {{ background-color:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; box-shadow:0 12px 32px -12px rgba(0,0,0,.3) !important; }}
 :is([role="option"],[data-baseweb="menu"] li):hover {{ background-color:var(--rp-hover) !important; }}
-:is([data-baseweb="calendar"],[data-baseweb="datepicker"]) [aria-selected="true"],:is([data-baseweb="calendar"],[data-baseweb="datepicker"]) [aria-selected="true"] * {{ background-color:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
+:is([data-baseweb="calendar"],[data-baseweb="datepicker"]) [aria-selected="true"],:is([data-baseweb="calendar"],[data-baseweb="datepicker"]) [aria-selected="true"] * {{ background-color:var(--rp-btn) !important; color:#fff !important; }}
 :is([data-baseweb="calendar"],[data-baseweb="datepicker"]) [role="gridcell"]:hover {{ background-color:var(--rp-hover) !important; }}
 /* caixa de marcar, opção, botão do upload */
 :is([data-testid="stCheckbox"],[data-baseweb="checkbox"]) label > span:first-child,[data-baseweb="checkbox"] > span:first-child {{
   background-color:var(--rp-surface) !important; border:1.5px solid var(--rp-muted) !important; border-radius:4px !important; }}
 :is([data-testid="stCheckbox"],[data-baseweb="checkbox"]) label:has(input:checked) > span:first-child,[data-baseweb="checkbox"]:has(input:checked) > span:first-child {{
-  background-color:var(--rp-ink) !important; border-color:var(--rp-ink) !important; }}
+  background-color:var(--rp-btn) !important; border-color:var(--rp-btn) !important; }}
 [data-testid="stRadio"] label > div:first-child,[data-baseweb="radio"] > div:first-child {{ background-color:var(--rp-surface) !important; border:1.5px solid var(--rp-muted) !important; }}
-[data-testid="stRadio"] label:has(input:checked) > div:first-child,[data-baseweb="radio"]:has(input:checked) > div:first-child {{ background-color:var(--rp-ink) !important; border-color:var(--rp-ink) !important; }}
-[data-testid="stRadio"] label:has(input:checked) > div:first-child > div,[data-baseweb="radio"]:has(input:checked) > div:first-child > div {{ background-color:var(--rp-on-ink) !important; }}
+[data-testid="stRadio"] label:has(input:checked) > div:first-child,[data-baseweb="radio"]:has(input:checked) > div:first-child {{ background-color:var(--rp-btn) !important; border-color:var(--rp-btn) !important; }}
+[data-testid="stRadio"] label:has(input:checked) > div:first-child > div,[data-baseweb="radio"]:has(input:checked) > div:first-child > div {{ background-color:#fff !important; }}
 [data-testid="stFileUploader"] button {{ background:var(--rp-surface) !important; color:var(--rp-text) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-ctl) !important; }}
 [data-testid="stFileUploader"] button:hover {{ background:var(--rp-hover) !important; }}
 [data-testid="stFileUploader"] :is(small,span,p):not(button *) {{ color:var(--rp-muted) !important; }}
 [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] * {{ color:var(--rp-text) !important; }}
-:is([data-testid="stSlider"],[data-testid="stSelectSlider"]) [role="slider"] {{ background-color:var(--rp-ink) !important; border-color:var(--rp-ink) !important; box-shadow:none !important; }}
+:is([data-testid="stSlider"],[data-testid="stSelectSlider"]) [role="slider"] {{ background-color:var(--rp-btn) !important; border-color:var(--rp-btn) !important; box-shadow:0 0 0 4px var(--rp-brand-soft) !important; }}
 :is([data-testid="stSlider"],[data-testid="stSelectSlider"]) [data-testid="stSliderThumbValue"],:is([data-testid="stSlider"],[data-testid="stSelectSlider"]) [data-testid="stTickBar"] * {{ color:var(--rp-muted) !important; }}
 [data-testid="stAudioInput"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-border) !important; border-radius:var(--rp-r-box) !important; }}
 [data-testid="stTooltipContent"],[data-baseweb="tooltip"] > div {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; }}
 /* tabelas HTML do app (substituem o st.dataframe, que é desenhado em canvas e ignora o tema) */
 .rp-tabela {{ overflow:auto; border:1px solid var(--rp-border); border-radius:var(--rp-r-box); background:var(--rp-surface); margin:4px 0 14px; }}
 .rp-tabela table {{ width:100%; border-collapse:collapse; font-size:.88rem; }}
-.rp-tabela th {{ position:sticky; top:0; background:var(--rp-surface2); color:var(--rp-muted); font-weight:500; text-align:left; padding:10px 12px; border-bottom:1px solid var(--rp-border); white-space:nowrap; }}
-.rp-tabela td {{ padding:9px 12px; border-bottom:1px solid var(--rp-line2); color:var(--rp-text); font-variant-numeric:tabular-nums; }}
+.rp-tabela th {{ position:sticky; top:0; z-index:1; background:color-mix(in srgb, var(--rp-brand) 8%, var(--rp-surface2)) !important; color:var(--rp-text) !important; font-weight:600 !important; font-size:.8rem !important; text-align:left; padding:10px 12px !important; border-bottom:1px solid var(--rp-border) !important; white-space:nowrap; }}
+.rp-tabela td {{ padding:9px 12px !important; border-bottom:1px solid var(--rp-line2) !important; color:var(--rp-text); font-variant-numeric:tabular-nums; font-size:.88rem; }}
+.rp-tabela tbody tr:nth-child(even) td {{ background:color-mix(in srgb, var(--rp-surface2) 60%, transparent); }}
+.rp-tabela tbody tr:hover td {{ background:var(--rp-brand-soft); }}
+.rp-tabela td.rp-pct span {{ display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius:99px; font-weight:600;
+  background:color-mix(in srgb, var(--c) 14%, transparent); color:var(--rp-text); border:1px solid color-mix(in srgb, var(--c) 40%, transparent); }}
+.rp-tabela td.rp-pct span::before {{ content:""; width:7px; height:7px; border-radius:50%; background:var(--c); }}
 .rp-tabela tr:last-child td {{ border-bottom:0; }}
 
 /* ---------- 10.1: texto de botão sempre legível ---------- */
@@ -372,7 +399,7 @@ button [data-testid="stMarkdownContainer"], button p, button span:not([data-test
   background:var(--rp-surface) !important; color:var(--rp-muted) !important; border:1px solid var(--rp-border) !important; box-shadow:none !important; white-space:nowrap !important; }}
 [class*="st-key-secbar_"] button p {{ font-size:.88rem !important; font-weight:500 !important; }}
 [class*="st-key-secbar_"] button:hover {{ color:var(--rp-text) !important; border-color:var(--rp-muted) !important; }}
-[class*="st-key-secbar_"] button[kind*="rimary"] {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; border-color:var(--rp-ink) !important; }}
+[class*="st-key-secbar_"] button[kind*="rimary"] {{ background:var(--rp-btn) !important; color:var(--rp-on-btn) !important; border-color:var(--rp-btn) !important; box-shadow:0 6px 16px -9px var(--rp-btn) !important; }}
 [class*="st-key-secbar_"] button[kind*="rimary"] p {{ font-weight:600 !important; }}
 .rp6-group.rp6-sep {{ border-top:1px solid var(--rp-border); margin-top:12px; padding-top:16px; }}
 
@@ -382,9 +409,9 @@ button [data-testid="stMarkdownContainer"], button p, button span:not([data-test
 button[data-testid^="stBaseButton-segmented_control"] {{ background:var(--rp-surface) !important; color:var(--rp-muted) !important; border:1px solid var(--rp-border) !important; border-radius:999px !important; padding:6px 14px !important; min-height:34px !important; box-shadow:none !important; }}
 button[data-testid^="stBaseButton-segmented_control"] p {{ font-size:.88rem !important; font-weight:500 !important; color:inherit !important; }}
 button[data-testid^="stBaseButton-segmented_control"]:hover {{ color:var(--rp-text) !important; border-color:var(--rp-muted) !important; }}
-button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--rp-ink) !important; color:var(--rp-on-ink) !important; border-color:var(--rp-ink) !important; }}
-.rp8-group {{ font:600 1rem var(--rp-cond); color:var(--rp-text); margin:20px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--rp-line2); }}
-.rp8-month {{ text-align:center; font:600 1.1rem var(--rp-cond); color:var(--rp-text); padding-top:6px; }}
+button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--rp-btn) !important; color:var(--rp-on-btn) !important; border-color:var(--rp-btn) !important; }}
+.rp8-group {{ font:600 1rem var(--rp-cond); color:var(--rp-text); margin:20px 0 8px; padding-bottom:6px; border-bottom:2px solid var(--rp-brand-soft); }}
+.rp8-month {{ text-align:center; font:650 1.15rem var(--rp-cond); letter-spacing:-.01em; color:var(--rp-text); padding-top:6px; }}
 .rp8-user {{ display:flex; align-items:center; gap:10px; padding:4px 6px 10px; }}
 .rp8-user b {{ display:block; font-size:.86rem; font-weight:600; color:var(--rp-text); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
 .rp8-user small {{ font-size:.75rem; }}
@@ -422,7 +449,8 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 
 /* ---------- 7.0: pontos de atenção, pílulas de faixa, login ---------- */
 .rp9-alerts {{ display:flex; flex-direction:column; gap:8px; }}
-.rp9-alert {{ display:flex; gap:12px; align-items:flex-start; padding:11px 13px; border:1px solid var(--rp-line2); border-radius:12px; background:var(--rp-surface2); }}
+.rp9-alert {{ --c:var(--rp-muted); display:flex; gap:12px; align-items:flex-start; padding:11px 13px; border:1px solid color-mix(in srgb, var(--c) 28%, var(--rp-line2)); border-left:4px solid var(--c); border-radius:12px; background:color-mix(in srgb, var(--c) 8%, var(--rp-surface)); }}
+.rp9-alert.alta {{ --c:var(--rp-b-vermelho); }} .rp9-alert.media {{ --c:var(--rp-b-amarelo); }} .rp9-alert.boa {{ --c:var(--rp-b-verde); }}
 .rp9-alert i {{ flex:none; width:8px; height:8px; border-radius:50%; margin-top:7px; background:var(--rp-muted); }}
 .rp9-alert.alta i {{ background:var(--rp-b-vermelho); }} .rp9-alert.media i {{ background:var(--rp-b-amarelo); }} .rp9-alert.boa i {{ background:var(--rp-b-verde); }}
 .rp9-alert b {{ display:block; font-weight:600; font-size:.92rem; color:var(--rp-text); line-height:1.3; }}
@@ -431,6 +459,43 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
 .rp9-pill::before {{ content:""; width:7px; height:7px; border-radius:50%; background:var(--c, var(--rp-muted)); }}
 .rp9-login-feats {{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; }}
 .rp9-login-feats span {{ font-size:.78rem; color:var(--rp-muted); border:1px solid var(--rp-border); border-radius:99px; padding:3px 10px; background:var(--rp-surface); }}
+
+/* ---------- Calendários (grade própria; não usa <table>, que herda estilos de tabela) ---------- */
+.rpcal-wrap {{ overflow-x:auto; margin:4px 0 22px; padding:14px; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:var(--rp-r-box); box-shadow:var(--rp-shadow); }}
+.rpcal {{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; min-width:660px; }}
+.rpcal-wd {{ text-align:center; font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--rp-muted); padding:2px 0 6px; }}
+.rpcal-wd.rpcal-we {{ color:var(--rp-brand); }}
+.rpcal-d {{ min-height:104px; min-width:0; padding:7px; border-radius:10px; background:var(--rp-surface2); border:1px solid var(--rp-line2); display:flex; flex-direction:column; gap:4px; overflow:hidden; }}
+.rpcal-d.rpcal-we {{ background:color-mix(in srgb, var(--rp-brand) 4%, var(--rp-surface2)); }}
+.rpcal-d.rpcal-out {{ background:transparent; border-color:transparent; }}
+.rpcal-d.rpcal-past {{ opacity:.78; }}
+.rpcal-d.rpcal-today {{ border:1.5px solid var(--rp-brand); box-shadow:0 0 0 3px var(--rp-brand-soft); opacity:1; }}
+.rpcal-n {{ display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px; }}
+.rpcal-n b {{ font-size:.86rem; font-weight:600; color:var(--rp-muted); font-variant-numeric:tabular-nums; }}
+.rpcal-has .rpcal-n b {{ color:var(--rp-text); }}
+.rpcal-today .rpcal-n b {{ display:inline-grid; place-items:center; min-width:24px; height:24px; border-radius:99px; background:var(--rp-btn); color:#fff; }}
+.rpcal-c {{ font-size:.68rem; font-weight:600; color:var(--rp-muted); background:var(--rp-surface); border:1px solid var(--rp-line2); border-radius:99px; padding:0 6px; line-height:16px; }}
+.rpcal-ev {{ --c:var(--rp-neutro, #7B7B86); display:block; min-width:0; font-size:.74rem; line-height:1.25; font-weight:500; color:var(--rp-text); padding:3px 6px 3px 7px;
+  border-radius:6px; border-left:3px solid var(--c); background:var(--rp-surface); background:color-mix(in srgb, var(--c) 17%, var(--rp-surface));
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; }}
+.rpcal-more {{ display:flex; align-items:center; gap:3px; font-size:.72rem; font-weight:600; color:var(--rp-muted); padding:2px 2px 0; cursor:help; }}
+.rpcal-more i {{ width:7px; height:7px; border-radius:50%; background:var(--c); flex:none; }}
+.rpcal-more span {{ margin-left:3px; }}
+
+.rpcal-list {{ display:none; }}
+@media (max-width:640px) {{
+  .rpcal-wrap {{ display:none; }}
+  .rpcal-list {{ display:flex; flex-direction:column; gap:8px; margin:4px 0 22px; }}
+  .rpcal-li {{ display:flex; gap:12px; padding:10px 12px; background:var(--rp-surface); border:1px solid var(--rp-border); border-radius:12px; }}
+  .rpcal-li.rpcal-today {{ border-color:var(--rp-brand); box-shadow:0 0 0 3px var(--rp-brand-soft); }}
+  .rpcal-lid {{ flex:none; width:38px; text-align:center; }}
+  .rpcal-lid b {{ display:block; font-size:1.15rem; font-weight:650; color:var(--rp-text); font-variant-numeric:tabular-nums; }}
+  .rpcal-lid span {{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--rp-muted); }}
+  .rpcal-today .rpcal-lid b {{ color:var(--rp-brand); }}
+  .rpcal-lie {{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }}
+  .rpcal-lie .rpcal-ev {{ font-size:.82rem; padding:5px 8px; white-space:normal; }}
+  .rpcal-vazio {{ color:var(--rp-muted); font-size:.9rem; padding:12px; border:1px dashed var(--rp-border); border-radius:12px; text-align:center; }}
+}}
 
 /* ---------- Barra de abas do celular ---------- */
 .st-key-rp5_tabbar {{ display:none !important; }}
@@ -464,12 +529,12 @@ button[data-testid="stBaseButton-segmented_controlActive"] {{ background:var(--r
     st.markdown(css, unsafe_allow_html=True)
     try:  # gráficos seguem o mesmo sistema
         import plotly.io as pio
-        nome = "rp_dark" if T["dark"] else "rp_light"
+        nome = "rp9_dark" if T["dark"] else "rp9_light"
         if nome not in pio.templates:
             pio.templates[nome] = go.layout.Template(layout=dict(
                 font=dict(family="Geist, Inter, sans-serif", color=T["muted"], size=12),
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                colorway=[T["ink"], T["b_azul"], T["b_amarelo"], T["b_verde"], T["b_vermelho"], T["brand"]],
+                colorway=T["serie"],
                 xaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
                 yaxis=dict(gridcolor=T["line2"], linecolor=T["line"], zerolinecolor=T["line"]),
                 legend=dict(font=dict(color=T["muted"])), hoverlabel=dict(font=dict(family="Geist, Inter, sans-serif"))))
@@ -519,8 +584,10 @@ def rp_tabela_cor(df, coluna="% Acertos", max_altura=440):
         tds = []
         for c in df.columns:
             v = "" if pd.isna(row[c]) else str(row[c])
-            estilo = f" style='color:{cor_percentual_acerto(v)};font-weight:600'" if c == coluna else ""
-            tds.append(f"<td{estilo}>{html.escape(v)}</td>")
+            if c == coluna and v:
+                tds.append(f"<td class='rp-pct'><span style='--c:{cor_percentual_acerto(v)}'>{html.escape(v)}</span></td>")
+            else:
+                tds.append(f"<td>{html.escape(v)}</td>")
         linhas.append("<tr>" + "".join(tds) + "</tr>")
     st.markdown(f"<div class='rp-tabela' style='max-height:{int(max_altura)}px'><table><thead><tr>{cab}</tr></thead><tbody>{''.join(linhas)}</tbody></table></div>", unsafe_allow_html=True)
 
@@ -532,7 +599,8 @@ def rp_plot(fig, **kw):
         fig.update_layout(font=dict(family="Geist, Inter, sans-serif", color=T["muted"], size=12),
                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                           hoverlabel=dict(bgcolor=T["surface"], bordercolor=T["line"], font=dict(color=T["text"], family="Geist, Inter, sans-serif", size=13)),
-                          legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, font=dict(color=T["muted"]), title_text="", bgcolor="rgba(0,0,0,0)"))
+                          legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, font=dict(color=T["muted"]), title_text="", bgcolor="rgba(0,0,0,0)"),
+                          colorway=T["serie"])
         fig.update_xaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
         fig.update_yaxes(gridcolor=T["line2"], linecolor=T["line"], zeroline=False, tickfont=dict(color=T["muted"]), title_font=dict(color=T["muted"]))
     except Exception:
@@ -1701,7 +1769,8 @@ SUB_CM = ["Geral", "Cardiologia", "Nefrologia", "Endocrinologia", "Pneumologia",
 SUB_CG = ["Geral", "Cirurgia do Trauma", "Cirurgia Vascular", "Cirurgia Plástica", "Cirurgia Torácica", "Cirurgia Pediátrica", "Urologia", "Neurocirurgia", "Ortopedia", "Cirurgia Oncológica", "Cirurgia Cabeça e Pescoço"]
 INSTITUICOES = ["USP-SP", "SUS-SP", "UNICAMP", "UNIFESP", "SCMSP", "IAMSPE", "UFRJ", "Hospital Albert Einstein", "Sírio-Libanês", "Outra"]
 MESES_PT = ["", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
-CORES_AREAS = {"Clínica Médica": "#3b82f6", "Pediatria": "#ec4899", "Ginecologia e Obstetrícia": "#a855f7", "Medicina Preventiva": "#22c55e", "Cirurgia Geral": "#ef4444", "Geral": "#64748b"}
+# Cores de área (identidade). Tons da paleta categórica validada para daltonismo, legíveis no claro e no escuro.
+CORES_AREAS = {"Clínica Médica": "#2F86E6", "Pediatria": "#E5609A", "Ginecologia e Obstetrícia": "#7C62E8", "Medicina Preventiva": "#00A88A", "Cirurgia Geral": "#EC6A2A", "Geral": "#7B7B86"}
 
 # Paleta EXCLUSIVA para percentual de acerto. Não reutilizar CORES_AREAS aqui.
 def cor_percentual_acerto(valor):
@@ -2195,95 +2264,100 @@ def garantir_dados_menu(user_id, menu):
                 dados.setdefault(chave, [])
                 st.toast(f"Não foi possível carregar '{chave}'. Tente 'Sincronizar'.", icon="⚠️")
 
+_RE_COR_HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+def _cor_valida(cor, reserva="#7B7B86"):
+    """Só aceita cor em hexadecimal; registros antigos com valor estranho caem na cor de reserva."""
+    cor = str(cor or "").strip()
+    return cor if _RE_COR_HEX.match(cor) else reserva
+
+
+def _calendario_grade_html(eventos_por_dia, ano, mes, max_por_dia=4):
+    """Calendário mensal em grade (div + CSS do app). eventos_por_dia: {dia: [(texto, dica, cor_hex), ...]}.
+    Mostra até `max_por_dia` itens por dia; o resto vira "+N" com a lista completa na dica."""
+    hoje_cal = get_agora().date()
+    partes = ["<div class='rpcal-wrap'><div class='rpcal'>"]
+    for i_sem, dia_sem in enumerate(["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]):
+        partes.append(f"<div class='rpcal-wd{' rpcal-we' if i_sem >= 5 else ''}'>{dia_sem}</div>")
+    for semana in calendar.monthcalendar(ano, mes):
+        for i_sem, dia in enumerate(semana):
+            if dia == 0:
+                partes.append("<div class='rpcal-d rpcal-out'></div>")
+                continue
+            evs = eventos_por_dia.get(dia, [])
+            classes = "rpcal-d"
+            if i_sem >= 5: classes += " rpcal-we"
+            if evs: classes += " rpcal-has"
+            if date(ano, mes, dia) == hoje_cal: classes += " rpcal-today"
+            elif date(ano, mes, dia) < hoje_cal: classes += " rpcal-past"
+            cont = f"<span class='rpcal-c'>{len(evs)}</span>" if len(evs) > 1 else ""
+            partes.append(f"<div class='{classes}'><div class='rpcal-n'><b>{dia}</b>{cont}</div>")
+            for texto, dica, cor in evs[:max_por_dia]:
+                partes.append(f"<div class='rpcal-ev' style='--c:{_cor_valida(cor)}' title='{html.escape(dica, quote=True)}'>{html.escape(texto)}</div>")
+            if len(evs) > max_por_dia:
+                resto = evs[max_por_dia:]
+                dica_resto = html.escape("\n".join(t for t, _d, _c in resto), quote=True)
+                bolinhas = "".join(f"<i style='--c:{_cor_valida(c)}'></i>" for _t, _d, c in resto[:6])
+                partes.append(f"<div class='rpcal-more' title='{dica_resto}'>{bolinhas}<span>+{len(resto)} mais</span></div>")
+            partes.append("</div>")
+    partes.append("</div></div>")
+    # No celular a grade fica apertada: mostra uma lista só com os dias que têm itens (todos os itens, sem corte).
+    nomes_sem = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+    lista = ["<div class='rpcal-list'>"]
+    for dia in sorted(eventos_por_dia):
+        evs = eventos_por_dia[dia]
+        if not evs: continue
+        dt = date(ano, mes, dia)
+        lista.append(f"<div class='rpcal-li{' rpcal-today' if dt == hoje_cal else ''}'><div class='rpcal-lid'><b>{dia:02d}</b><span>{nomes_sem[dt.weekday()]}</span></div><div class='rpcal-lie'>")
+        for texto, dica, cor in evs:
+            lista.append(f"<div class='rpcal-ev' style='--c:{_cor_valida(cor)}' title='{html.escape(dica, quote=True)}'>{html.escape(texto)}</div>")
+        lista.append("</div></div>")
+    if len(lista) == 1:
+        lista.append("<div class='rpcal-vazio'>Nada agendado neste mês.</div>")
+    lista.append("</div>")
+    return "".join(partes) + "".join(lista)
+
+
 def gerar_calendario_html(aulas_lista, ano, mes):
-    modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
-    if modo == "Escuro":
-        pass
-    bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "var(--rp-surface)", "var(--rp-line2)", "var(--rp-surface2)", "var(--rp-surface)", "var(--rp-muted)", "var(--rp-text)", "var(--rp-muted)"
-        
-    cal = calendar.monthcalendar(ano, mes)
-    aulas_dict = {}
+    eventos = {}
     for a in aulas_lista:
         d = parse_data(a.get('data_aula'))
-        if d.year == ano and d.month == mes: aulas_dict.setdefault(d.day, []).append(a)
-        
-    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:20px; border:1px solid var(--rp-border);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
-    html_code += "<tr>"
-    for dia_sem in ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]:
-        html_code += f"<th style='text-align:center; padding:8px; color:{tc_th}; background-color: transparent !important; border: none !important; font-size:14px;'>{dia_sem}</th>"
-    html_code += "</tr>"
-    
-    for week in cal:
-        html_code += "<tr>"
-        for day in week:
-            if day == 0: 
-                html_code += f"<td style='border:1px solid {bd_cl}; padding:10px; background-color:{bg_em} !important; border-radius:4px;'></td>"
-            else:
-                if day in aulas_dict:
-                    temas = "".join([f"<div style='background-color:{cor_area(a.get('area'), mapa_aulas)}; color:white !important; padding:4px 6px; border-radius:6px; font-size:11px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow: 0 2px 4px rgba(0,0,0,0.1);' title='{html.escape(limpar_texto(a.get('tema', '')))}'>{html.escape(limpar_texto(a.get('tema', '')))}</div>" for a in aulas_dict[day]])
-                    html_code += f"<td style='border:1px solid {bd_cl}; padding:8px; background-color:{bg_cl} !important; vertical-align:top; height:90px; border-radius:6px; transition:none;'><strong style='color:{tc_st} !important; font-size:14px;'>{day}</strong><div style='margin-top:8px;'>{temas}</div></td>"
-                else: 
-                    html_code += f"<td style='border:1px solid {bd_cl}; padding:8px; background-color:{bg_cl} !important; vertical-align:top; height:90px; border-radius:6px;'><strong style='color:{tc_em} !important; font-size:14px;'>{day}</strong></td>"
-        html_code += "</tr>"
-    html_code += "</table></div>"
-    return html_code
+        if d.year == ano and d.month == mes:
+            tema = limpar_texto(a.get('tema', ''))
+            area = normalizar_area(a.get('area'), mapa_aulas)
+            eventos.setdefault(d.day, []).append((tema, f"{tema} · {area}", cor_area(area)))
+    return _calendario_grade_html(eventos, ano, mes)
+
 
 def gerar_calendario_revisoes_html(revisoes_lista, ano, mes):
-    modo = st.session_state.get("user_settings", {}).get("tema_modo", "Escuro")
-    if modo == "Escuro":
-        pass
-    bg_ct, bd_cl, bg_em, bg_cl, tc_th, tc_st, tc_em = "var(--rp-surface)", "var(--rp-line2)", "var(--rp-surface2)", "var(--rp-surface)", "var(--rp-muted)", "var(--rp-text)", "var(--rp-muted)"
-
-    cal = calendar.monthcalendar(ano, mes)
-    revs_dict = {}
+    eventos = {}
     for r in revisoes_lista:
         d = parse_data(r.get('data_agendada_obj') if 'data_agendada_obj' in r else r.get('data_agendada'))
-        if d and d.year == ano and d.month == mes: revs_dict.setdefault(d.day, []).append(r)
-        
-    html_code = f"<div style='background-color:{bg_ct}; padding:20px; border-radius:12px; margin-bottom:25px; border:1px solid var(--rp-border);'><table style='width:100%; border-collapse: collapse; table-layout: fixed;'>"
-    html_code += "<tr>"
-    for dia_sem in ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]:
-        html_code += f"<th style='text-align:center; padding:8px; color:{tc_th}; background-color: transparent !important; border: none !important; font-size:14px;'>{dia_sem}</th>"
-    html_code += "</tr>"
-    
-    for week in cal:
-        html_code += "<tr>"
-        for day in week:
-            if day == 0: 
-                html_code += f"<td style='border:1px solid {bd_cl}; padding:10px; background-color:{bg_em} !important; border-radius:4px;'></td>"
-            else:
-                if day in revs_dict:
-                    temas_lista = []
-                    for r in revs_dict[day]:
-                        tema_exibicao = limpar_texto(r.get('tema', ''))
-                        cor_evento = r.get('cor_percentual') or CORES_AREAS.get(normalizar_area(r.get('area'), mapa_aulas), '#64748b')
-                        ciclo_evento = str(r.get('ciclo', ''))
-                        # A Revisão Final sempre calcula a cor e o nome pela % de acertos,
-                        # mesmo que o registro antigo não tenha esses campos salvos.
-                        if ciclo_evento == 'Revisão Final' and r.get('percentual') is not None:
-                            try:
-                                pct_evento = float(str(r.get('percentual')).replace('%', '').replace(',', '.'))
-                            except (TypeError, ValueError):
-                                pct_evento = 0.0
-                            if pct_evento > 80:
-                                cor_evento, faixa_evento = tokens()['b_verde'], '🟢 Domínio'
-                            elif pct_evento >= 70:
-                                cor_evento, faixa_evento = tokens()['b_amarelo'], '🟡 Consolidação'
-                            elif pct_evento >= 60:
-                                cor_evento, faixa_evento = tokens()['b_azul'], '🔵 Atenção'
-                            else:
-                                cor_evento, faixa_evento = tokens()['b_vermelho'], '🔴 Recuperação'
-                            tema_exibicao = f"{faixa_evento}: {tema_exibicao} · {pct_evento:.1f}%"
-                        tema_html = html.escape(tema_exibicao)
-                        titulo_html = html.escape(f"{tema_exibicao} ({ciclo_evento})")
-                        temas_lista.append(f"<div style='background-color:{cor_evento} !important; color:#ffffff !important; padding:4px 6px; border-radius:6px; font-size:11px; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 2px 4px rgba(0,0,0,0.1);' title='{titulo_html}'>{tema_html}</div>")
-                    temas = ''.join(temas_lista)
-                    html_code += f"<td style='border:1px solid {bd_cl}; padding:8px; background-color:{bg_cl} !important; vertical-align:top; height:90px; border-radius:6px; transition:none;'><strong style='color:{tc_st} !important; font-size:14px;'>{day}</strong><div style='margin-top:8px;'>{temas}</div></td>"
-                else: 
-                    html_code += f"<td style='border:1px solid {bd_cl}; padding:8px; background-color:{bg_cl} !important; vertical-align:top; height:90px; border-radius:6px;'><strong style='color:{tc_em} !important; font-size:14px;'>{day}</strong></td>"
-        html_code += "</tr>"
-    html_code += "</table></div>"
-    return html_code
+        if not (d and d.year == ano and d.month == mes):
+            continue
+        tema_exibicao = limpar_texto(r.get('tema', ''))
+        cor_reserva = cor_area(r.get('area'), mapa_aulas)
+        cor_evento = _cor_valida(r.get('cor_percentual'), cor_reserva)
+        ciclo_evento = str(r.get('ciclo', ''))
+        # A Revisão Final sempre calcula a cor e o nome pela % de acertos,
+        # mesmo que o registro antigo não tenha esses campos salvos.
+        if ciclo_evento == 'Revisão Final' and r.get('percentual') is not None:
+            try:
+                pct_evento = float(str(r.get('percentual')).replace('%', '').replace(',', '.'))
+            except (TypeError, ValueError):
+                pct_evento = 0.0
+            if pct_evento > 80: faixa_evento = 'Domínio'
+            elif pct_evento >= 70: faixa_evento = 'Consolidação'
+            elif pct_evento >= 60: faixa_evento = 'Atenção'
+            else: faixa_evento = 'Recuperação'
+            cor_evento = cor_percentual_acerto(pct_evento)
+            dica = f"{faixa_evento}: {tema_exibicao} · {pct_evento:.1f}%"
+            texto = f"{tema_exibicao} · {pct_evento:.0f}%"
+        else:
+            dica = f"{tema_exibicao} ({ciclo_evento})" if ciclo_evento else tema_exibicao
+            texto = tema_exibicao
+        eventos.setdefault(d.day, []).append((texto, dica, cor_evento))
+    return _calendario_grade_html(eventos, ano, mes)
 
 def render_hiit_note_format_toolbar():
     """Barra de edição exclusiva do Caderno HIIT. Não altera o editor das outras telas."""
@@ -3013,7 +3087,7 @@ else:
                     sem["pct"] = sem["ac"] / sem["tot"] * 100
                     fig_ev = go.Figure()
                     fig_ev.add_scatter(x=sem["semana"], y=sem["pct"], name="% de acerto", mode="lines+markers",
-                                       line=dict(color=T_["ink"], width=2.4, shape="spline", smoothing=0.6),
+                                       line=dict(color=T_["brand"], width=2.6, shape="spline", smoothing=0.6), fill="tozeroy", fillcolor=T_["brand_soft"],
                                        marker=dict(size=10, color=[cor_percentual_acerto(v) for v in sem["pct"]], line=dict(color=T_["surface"], width=2)),
                                        customdata=sem["tot"], hovertemplate="%{y:.1f}% de acerto · %{customdata} questões<extra></extra>", showlegend=False)
                     for y_lim, c_lim in ((60, T_["b_vermelho"]), (70, T_["b_amarelo"]), (80, T_["b_verde"])):
@@ -3025,7 +3099,7 @@ else:
                     rp_plot(fig_ev)
                     st.markdown("<div class='rp7-cardhead' style='margin-top:6px'><b>Volume</b><span>questões por semana</span></div>", unsafe_allow_html=True)
                     fig_vol = go.Figure()
-                    fig_vol.add_bar(x=sem["semana"], y=sem["tot"], marker_color=T_["muted"], opacity=0.45, marker_line_width=0,
+                    fig_vol.add_bar(x=sem["semana"], y=sem["tot"], marker_color=T_["serie"][2], opacity=0.7, marker_line_width=0,
                                     hovertemplate="%{y} questões<extra></extra>", showlegend=False)
                     fig_vol.update_layout(height=140, margin=dict(l=0, r=28, t=4, b=0), bargap=0.45,
                                           yaxis=dict(rangemode="tozero", title=None, nticks=3), xaxis=dict(tickformat="%d/%m", title=None))
@@ -3188,7 +3262,7 @@ else:
                     if datas_dash:
                         df_evol_dash = pd.DataFrame(datas_dash).groupby("Data")[["Questões", "Acertos", "Erros"]].sum().reset_index().sort_values("Data")
                         df_evol_dash["Data"] = df_evol_dash["Data"].dt.strftime("%d/%m")
-                        fig_dash = px.bar(df_evol_dash, x="Data", y=["Acertos", "Erros"], barmode="group")
+                        fig_dash = px.bar(df_evol_dash, x="Data", y=["Acertos", "Erros"], barmode="group", color_discrete_map={"Acertos": tokens()["b_verde"], "Erros": tokens()["b_vermelho"]})
                         fig_dash.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=10,b=10,l=0,r=0), legend_title_text="")
                         st.markdown("### Evolução das questões")
                         rp_plot(fig_dash, use_container_width=True, config={"displayModeBar": False, "displaylogo": False, "responsive": True}, theme=None)
@@ -5571,7 +5645,7 @@ else:
                     p = poly_func(fut_x)
                     
                     fig = go.Figure()
-                    fig.add_trace(go.Scatter(x=dfs['D'], y=dfs['N'], name="Sua nota", mode="lines+markers", line=dict(color=tokens()["ink"], width=2.4), marker=dict(size=8), hovertemplate="%{y:.1f}<extra>Sua nota</extra>"))
+                    fig.add_trace(go.Scatter(x=dfs['D'], y=dfs['N'], name="Sua nota", mode="lines+markers", line=dict(color=tokens()["brand"], width=2.6), marker=dict(size=8), hovertemplate="%{y:.1f}<extra>Sua nota</extra>"))
                     fig.add_trace(go.Scatter(x=[dfs['D'].iloc[-1]] + fut, y=[dfs['N'].iloc[-1]] + list(p), name="Tendência (3 meses)", mode="lines", line=dict(color=tokens()["muted"], dash='dot', width=2), hovertemplate="%{y:.1f}<extra>Tendência</extra>"))
                     if (dfs['C'] > 0).any():
                         fig.add_hline(y=float(dfs.loc[dfs['C'] > 0, 'C'].mean()), line=dict(color=tokens()['b_verde'], width=1.5, dash="dash"), annotation_text="nota de corte média", annotation_position="top left")
@@ -6296,7 +6370,7 @@ else:
                         fig1.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
                         rp_plot(fig1, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     with c2g: 
-                        fig2 = px.bar(df_ag, x="Data", y="Cards")
+                        fig2 = px.bar(df_ag, x="Data", y="Cards", color_discrete_sequence=[tokens()["brand"]])
                         fig2.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color=modo_grafico_font, margin=dict(t=0, b=0, l=0, r=0))
                         rp_plot(fig2, use_container_width=True, config={'displayModeBar': False, 'displaylogo': False, 'responsive': True}, theme=None)
                     
