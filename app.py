@@ -660,14 +660,26 @@ def preservar_posicao_caderno(chave="rp_caderno_scroll"):
         const key = {json.dumps(chave)};
         const anchorSelector = '[data-rp-scroll-anchor="' + key + '"]';
 
-        const getScrollable = () => Array.from(p.document.querySelectorAll('*')).filter(el => {{
-          try {{
-            const st = p.getComputedStyle(el);
-            return (st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 20;
-          }} catch (_) {{ return false; }}
-        }});
+        // Antes: a cada evento de rolagem o código media o estilo de TODOS os elementos da página
+        // (milhares), o que travava a rolagem no Caderno. Agora a lista de áreas roláveis é guardada
+        // e só é refeita de vez em quando, e a gravação da posição acontece no máximo 1x por quadro.
+        let cacheRolaveis = null, cacheEm = 0;
+        const getScrollable = () => {{
+          const agora = Date.now();
+          if (cacheRolaveis && agora - cacheEm < 4000) return cacheRolaveis;
+          const raiz = p.document.querySelector('section.main, [data-testid="stMain"], [data-testid="stAppViewContainer"]') || p.document.body;
+          cacheRolaveis = Array.from(raiz.querySelectorAll('div')).filter(el => {{
+            try {{
+              if (el.scrollHeight <= el.clientHeight + 20) return false;
+              const st = p.getComputedStyle(el);
+              return st.overflowY === 'auto' || st.overflowY === 'scroll';
+            }} catch (_) {{ return false; }}
+          }}).slice(0, 12);
+          cacheEm = agora;
+          return cacheRolaveis;
+        }};
 
-        const capture = () => {{
+        const captureAgora = () => {{
           const anchor = p.document.querySelector(anchorSelector);
           const payload = {{
             windowY: Number(p.scrollY || 0),
@@ -679,17 +691,23 @@ def preservar_posicao_caderno(chave="rp_caderno_scroll"):
           }});
           try {{ p.sessionStorage.setItem(key, JSON.stringify(payload)); }} catch (_) {{}}
         }};
+        let agendado = false;
+        const capture = () => {{
+          if (agendado) return;
+          agendado = true;
+          p.requestAnimationFrame(() => {{ agendado = false; captureAgora(); }});
+        }};
 
-        if (!p.__rpNoteScrollKeeperV4) {{
-          p.__rpNoteScrollKeeperV4 = true;
+        if (!p.__rpNoteScrollKeeperV5) {{
+          p.__rpNoteScrollKeeperV5 = true;
           p.addEventListener('scroll', capture, {{passive:true}});
           p.document.addEventListener('scroll', capture, {{passive:true, capture:true}});
-          p.addEventListener('beforeunload', capture);
-          p.document.addEventListener('mousedown', capture, {{passive:true, capture:true}});
-          p.document.addEventListener('touchstart', capture, {{passive:true, capture:true}});
+          p.addEventListener('beforeunload', captureAgora);
+          p.document.addEventListener('mousedown', captureAgora, {{passive:true, capture:true}});
+          p.document.addEventListener('touchstart', captureAgora, {{passive:true, capture:true}});
           p.document.addEventListener('focusin', (ev) => {{
             const el = ev.target;
-            if (el && (el.tagName === 'IFRAME' || el.closest?.('iframe'))) capture();
+            if (el && (el.tagName === 'IFRAME' || el.closest?.('iframe'))) captureAgora();
           }}, true);
         }}
 
@@ -715,7 +733,7 @@ def preservar_posicao_caderno(chave="rp_caderno_scroll"):
         }};
 
         // Restaura depois que os elementos e as imagens terminarem de ocupar espaço.
-        [0, 25, 80, 160, 300, 600, 1000, 1600].forEach(ms => p.setTimeout(restore, ms));
+        [0, 60, 200, 500, 1100].forEach(ms => p.setTimeout(restore, ms));
       }} catch (_) {{}}
     }})();
     </script>
@@ -949,12 +967,13 @@ def salvar_material_nuvem(mat_id, dados_bytes):
 
 
 def carregar_material_bytes(mat):
-    caminho = str(mat.get("path", "") or "")
-    if caminho and os.path.exists(caminho):
-        with open(caminho, "rb") as f:
-            return f.read()
+    """A cópia na nuvem é a fonte principal; o disco do servidor é só reserva para arquivos antigos."""
     n = safe_int(mat.get("partes"))
+    caminho = str(mat.get("path", "") or "")
     if not n or not mat.get("id"):
+        if caminho and os.path.exists(caminho):
+            with open(caminho, "rb") as f:
+                return f.read()
         return None
     refs = [db.collection("materiais_arquivos").document(f"{mat['id']}_{i:04d}") for i in range(n)]
     pedacos = {}
@@ -982,7 +1001,7 @@ DEGRAUS_REVISAO = [1, 3, 7, 15, 30, 60]  # dias
 
 def nome_faixa(pct):
     pct = safe_float(pct)
-    if pct >= 80: return "Domínio"
+    if pct > 80: return "Domínio"
     if pct >= 70: return "Consolidação"
     if pct >= 60: return "Atenção"
     return "Recuperação"
@@ -1063,6 +1082,95 @@ def agendar_revisao_por_acerto(area, tema, pct, data_base, degrau_atual="auto", 
     return nova
 
 
+LIMITE_PADRAO_DIA = 8
+
+def plano_redistribuicao(pendentes, hoje_ref, limite):
+    """Espalha revisões acumuladas sem perder nenhuma.
+    - Atrasadas (antes de hoje) e o excesso de qualquer dia acima do limite são realocadas.
+    - Cada dia fica com no máximo `limite` revisões; as de menor % de acerto ficam primeiro.
+    - Nada é antecipado: o excesso de um dia futuro só vai para o mesmo dia ou depois.
+    Retorna {id: date} apenas para as revisões que mudam de data."""
+    limite = max(1, safe_int(limite) or LIMITE_PADRAO_DIA)
+    def _pct(r):
+        try: return float(str(r.get("percentual", "")).replace("%", "").replace(",", "."))
+        except Exception: return 101.0  # sem % registrada: depois das que têm % baixa
+    por_dia = {}
+    for r in pendentes:
+        if not r.get("id"): continue
+        por_dia.setdefault(parse_data(r.get("data_agendada")), []).append(r)
+    ocupacao, mover = {}, []
+    for dia, itens in por_dia.items():
+        itens = sorted(itens, key=lambda r: (_pct(r), str(r.get("tema", ""))))
+        if dia <= hoje_ref:
+            # atrasadas e as de hoje disputam juntas os lugares a partir de hoje (menor % primeiro)
+            mover += [(hoje_ref, dia, r) for r in itens]
+        else:
+            ocupacao[dia] = min(len(itens), limite)
+            mover += [(dia, dia, r) for r in itens[limite:]]
+    mover.sort(key=lambda x: (x[0], _pct(x[2]), x[1]))
+    novo = {}
+    for inicio, dia_orig, r in mover:
+        d = inicio
+        for _ in range(3660):
+            if ocupacao.get(d, 0) < limite: break
+            d += timedelta(days=1)
+        ocupacao[d] = ocupacao.get(d, 0) + 1
+        if d != dia_orig:
+            novo[str(r["id"])] = d
+    return novo
+
+
+def painel_redistribuir(colecao, chave_estado, pendentes, hoje_ref, chave_ui):
+    """Mostra o aviso de acúmulo e o botão que espalha as revisões pelos próximos dias."""
+    prefs = st.session_state.get("user_settings") or {}
+    limite_pref = safe_int(prefs.get("limite_revisoes_dia")) or LIMITE_PADRAO_DIA
+    contagem = {}
+    for r in pendentes:
+        d = parse_data(r.get("data_agendada")); contagem[d] = contagem.get(d, 0) + 1
+    atrasadas_n = sum(n for d, n in contagem.items() if d < hoje_ref)
+    dia_cheio = max((n for d, n in contagem.items() if d >= hoje_ref), default=0)
+    if not atrasadas_n and dia_cheio <= limite_pref:
+        return
+    with st.container(border=True):
+        partes = []
+        if atrasadas_n: partes.append(f"{atrasadas_n} atrasada(s)")
+        if dia_cheio > limite_pref: partes.append(f"um dia com {dia_cheio} revisões")
+        st.markdown(f"**Agenda acumulada:** {' e '.join(partes)}.")
+        c1, c2 = st.columns([2, 1])
+        limite_ui = c1.number_input("Máximo de revisões por dia", min_value=1, max_value=100, value=limite_pref, key=f"{chave_ui}_lim")
+        plano = plano_redistribuicao(pendentes, hoje_ref, limite_ui)
+        if plano:
+            datas = sorted(plano.values())
+            c1.caption(f"{len(plano)} revisão(ões) serão espalhadas entre {datas[0].strftime('%d/%m')} e {datas[-1].strftime('%d/%m')}. "
+                       "As de menor % de acerto ficam primeiro. Nenhuma é apagada.")
+            if c2.button("Distribuir pelos próximos dias", type="primary", key=f"{chave_ui}_btn", use_container_width=True):
+                ops = [lambda b, rid=rid, d=d: b.update(db.collection(colecao).document(rid), {"data_agendada": str(d)}) for rid, d in plano.items()]
+                _commit_em_lotes(ops)
+                for r in st.session_state.dados.get(chave_estado, []):
+                    if str(r.get("id")) in plano: r["data_agendada"] = str(plano[str(r["id"])])
+                st.toast(f"{len(plano)} revisões redistribuídas.", icon="✅")
+                st.rerun()
+
+
+def confirmar_acao(chave, rotulo, aviso, alvo=None, ajuda=None):
+    """Ações que apagam dados pedem um segundo clique. Devolve True só depois de confirmar."""
+    alvo = alvo or st
+    k = f"_conf_{chave}"
+    if not st.session_state.get(k):
+        if alvo.button(rotulo, key=f"{chave}_pedir", use_container_width=True, help=ajuda):
+            st.session_state[k] = True
+            st.rerun()
+        return False
+    alvo.warning(aviso)
+    if alvo.button("Sim, confirmar", key=f"{chave}_ok", type="primary", use_container_width=True):
+        st.session_state.pop(k, None)
+        return True
+    if alvo.button("Cancelar", key=f"{chave}_cancelar", use_container_width=True):
+        st.session_state.pop(k, None)
+        st.rerun()
+    return False
+
+
 def _commit_em_lotes(ops):
     """Executa operações de escrita em lotes de até 400 (limite do Firestore é 500)."""
     for i in range(0, len(ops), 400):
@@ -1104,7 +1212,8 @@ def render_imagem_zoom_seguro(img_b64, chave="rpzoom", altura=360):
         raw = str(img_b64)
         if raw.startswith("data:") and "," in raw:
             raw = raw.split(",", 1)[1]
-        src = "data:image/*;base64," + raw
+        mime = "image/png" if raw.startswith("iVBOR") else "image/webp" if raw.startswith("UklGR") else "image/gif" if raw.startswith("R0lG") else "image/jpeg"
+        src = f"data:{mime};base64," + raw
         src_js = json.dumps(src)
         html_zoom = f"""
         <div id="rpz_{chave}" style="width:100%;height:{int(altura)}px;position:relative;overflow:hidden;border:1px solid {tokens()["line"]};border-radius:10px;background:{tokens()["surface2"]};box-sizing:border-box;font-family:'IBM Plex Sans',Arial,sans-serif;">
@@ -1471,6 +1580,8 @@ def salvar_anotacao_com_imagens(colecao, state_key, data):
         batch = db.batch()
         anexos_col = _colecao_anexos_para(colecao)
         for ordem, img in enumerate(imagens):
+            if ordem and ordem % 8 == 0:  # cada imagem tem até ~900 KB; 8 por envio fica abaixo de 10 MB
+                batch.commit(); batch = db.batch()
             ref_img = db.collection(anexos_col).document()
             batch.set(ref_img, {
                 "usuario_id": str(data.get("usuario_id", st.session_state.get("user_id", ""))),
@@ -1571,6 +1682,8 @@ PROMPT_TUTOR = (
 
 def mostrar_erro(contexto, exc):
     """Mensagem clara para o usuário; o detalhe técnico vai só para o log do servidor."""
+    if type(exc).__name__ in ("RerunException", "StopException"):
+        raise exc  # é o próprio Streamlit recarregando a tela, não um erro
     txt = f"{type(exc).__name__}: {exc}"
     print(f"[{contexto}] {txt}")
     baixo = txt.lower()
@@ -1609,6 +1722,7 @@ def chamar_ia(client, *, modelo, **kwargs):
 
     candidatos = MODELOS_VISAO_FALLBACK if modelo == MODELO_VISAO else MODELOS_TEXTO_FALLBACK
     ultimo_erro = None
+    teto_tokens = st.session_state.get("_ia_teto_tokens", 4000)
 
     for modelo_tentativa in candidatos:
         try:
@@ -1626,12 +1740,9 @@ def chamar_ia(client, *, modelo, **kwargs):
                 requested = int(requested) if requested is not None else 800
             except Exception:
                 requested = 800
-            cap = 900 if modelo_tentativa == "qwen/qwen3.8-27b" and any(
-                isinstance(m, dict) and isinstance(m.get("content"), list)
-                and any(isinstance(part, dict) and part.get("type") == "image_url" for part in m.get("content", []))
-                for m in call_kwargs.get("messages", [])
-            ) else 600
-            call_kwargs["max_completion_tokens"] = min(max(128, requested), cap)
+            # Antes o teto era fixo em 600 tokens: respostas do tutor e simulados vinham cortados.
+            # Agora usa o tamanho pedido (até 4000) e só reduz se a conta da Groq recusar por limite.
+            call_kwargs["max_completion_tokens"] = min(max(128, requested), teto_tokens)
 
             if modelo_tentativa == "qwen/qwen3.8-27b":
                 call_kwargs.setdefault("reasoning_effort", "none")
@@ -1639,7 +1750,16 @@ def chamar_ia(client, *, modelo, **kwargs):
             elif modelo_tentativa in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
                 call_kwargs.setdefault("include_reasoning", False)
             call_kwargs.pop("response_format", None)
-            return client.chat.completions.create(model=modelo_tentativa, **call_kwargs)
+            try:
+                return client.chat.completions.create(model=modelo_tentativa, **call_kwargs)
+            except Exception as exc_tokens:
+                erro_t = str(exc_tokens).lower()
+                if call_kwargs["max_completion_tokens"] > 600 and ("requested" in erro_t or "max_tokens" in erro_t or "max_completion_tokens" in erro_t) \
+                        and ("tpm" in erro_t or "tokens per minute" in erro_t or "limit" in erro_t or "too large" in erro_t):
+                    st.session_state["_ia_teto_tokens"] = 600  # conta com limite baixo: lembra para as próximas chamadas
+                    call_kwargs["max_completion_tokens"] = 600
+                    return client.chat.completions.create(model=modelo_tentativa, **call_kwargs)
+                raise
         except Exception as exc:
             ultimo_erro = exc
             erro = str(exc).lower()
@@ -1660,7 +1780,7 @@ def chamar_ia_json_estrito(client, *, modelo, messages, schema_name=None, schema
     payload = dict(
         messages=messages,
         temperature=0.1,
-        max_completion_tokens=min(int(max_completion_tokens or 600), 600),
+        max_completion_tokens=int(max_completion_tokens or 1500),
     )
     # Qwen 3.8 permite desligar o raciocínio para respostas estruturadas simples.
     if modelo == MODELO_VISAO or modelo == MODELO_TEXTO:
@@ -1893,11 +2013,12 @@ def is_super_admin(nome):
     except Exception: pass
     return _nome_chave(nome) in NOMES_ADMIN
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=8192)
 def _parse_data_str_cached(d_str):
-    """Parser de datas puro e cacheado; evita milhares de conversões repetidas em cada rerun."""
+    """Parser de datas puro e cacheado. Devolve None quando não reconhece a data:
+    o "hoje" de reserva é decidido fora do cache (senão ficava congelado no dia em que o servidor subiu)."""
     if not d_str:
-        return get_agora().date()
+        return None
     d_str = str(d_str).strip()[:10]
     if len(d_str) == 10:
         if d_str[4] == '-' and d_str[7] == '-':
@@ -1917,13 +2038,14 @@ def _parse_data_str_cached(d_str):
             return datetime.strptime(d_str, "%d/%m/%Y").date()
     except Exception:
         pass
-    return get_agora().date()
+    return None
 
 def parse_data(d):
     if not d: return get_agora().date()
     if isinstance(d, datetime): return d.date()
     if isinstance(d, date): return d
-    return _parse_data_str_cached(str(d))
+    convertido = _parse_data_str_cached(str(d))
+    return convertido if convertido is not None else get_agora().date()
 
 def formatar_data_br(d):
     if not d: return "-"
@@ -1958,18 +2080,24 @@ def limpar_texto(texto):
 
 def normalizar_area(valor, mapa_aulas=None):
     """Normaliza nomes e códigos antigos de área para os nomes oficiais do app."""
-    mapa_aulas = mapa_aulas or {}
     if valor is None:
         return "Geral"
     raw = str(valor).strip()
     if not raw:
         return "Geral"
     # IDs de aulas antigas: resolve primeiro pelo documento relacionado.
-    if raw in mapa_aulas:
+    if mapa_aulas and raw in mapa_aulas:
         aula = mapa_aulas.get(raw, {})
         candidato = aula.get("area") or aula.get("especialidade") or aula.get("materia")
         if candidato:
-            return normalizar_area(candidato, {})
+            return _normalizar_area_texto(str(candidato).strip())
+    return _normalizar_area_texto(raw)
+
+
+@lru_cache(maxsize=4096)
+def _normalizar_area_texto(raw):
+    if not raw:
+        return "Geral"
     limpo = limpar_texto(raw)
     chave = re.sub(r"[^a-z0-9]+", "", limpo.casefold())
     aliases = {
@@ -2019,8 +2147,12 @@ def remover_aula_do_cronograma(area_aula, tema_aula):
         if not tema_crono:
             continue
         mesma_area = area_crono == area_ref or area_crono == "Geral" or area_ref == "Geral"
-        # Aceita correspondência exata ou quando um tema é uma versão expandida do outro.
-        mesmo_tema = (tema_crono == tema_ref or tema_crono in tema_ref or tema_ref in tema_crono)
+        # Aceita correspondência exata ou quando um tema é versão expandida do outro.
+        # Temas curtos ("IVAS", "Choques") só valem se forem iguais: antes "Choque" apagava
+        # do cronograma também "Choque séptico", "Choques no trauma" etc.
+        menor = min(len(tema_crono), len(tema_ref))
+        contido = (tema_crono in tema_ref or tema_ref in tema_crono) and menor >= 14
+        mesmo_tema = tema_crono == tema_ref or contido
         if mesma_area and mesmo_tema:
             tid = str(item.get("id", "")).strip()
             if tid:
@@ -2759,9 +2891,9 @@ else:
                 st.error(
                     "🚨 Não foi possível carregar todos os seus dados do Firestore. "
                     "Nenhum registro foi apagado por esta tentativa. Verifique a conexão "
-                    "e clique em ‘Sincronizar dados’ para tentar novamente. "
-                    f"Detalhes: {str(e)}"
+                    "e recarregue a página para tentar novamente."
                 )
+                print(f"[carga inicial] {type(e).__name__}: {e}")
                 st.stop()
 
     user_settings = st.session_state.user_settings
@@ -3061,6 +3193,7 @@ else:
         sessoes_tema = {}
         for q in sorted(dados_questoes, key=lambda x: parse_data(x.get('data')), reverse=True):
             tema_q = limpar_texto(q.get('subtema'))
+            if tema_q == "Sem título": continue
             if safe_int(q.get('acertos')) + safe_int(q.get('erros')) > 0 and len(sessoes_tema.setdefault(tema_q, [])) < 3:
                 sessoes_tema[tema_q].append((safe_int(q.get('acertos')), safe_int(q.get('erros'))))
         criticos = []
@@ -3364,7 +3497,8 @@ else:
                             st.markdown(f"### {html.escape(semana_rf)}")
                             st.caption(f"{len(itens_semana_rf)} temas · {feitos_semana_rf} revisados · {pct_semana_rf:.0f}% concluído")
                         with cab_rf_b:
-                            if st.button("Excluir semana", key=f"rf_del_sem_{hash(semana_rf)}", help="Excluir todos os temas desta semana da Revisão Final"):
+                            if confirmar_acao(f"rf_del_sem_{hashlib.md5(semana_rf.encode()).hexdigest()[:10]}", "Excluir semana",
+                                              f"Apagar os {len(itens_semana_rf)} temas desta semana? Não dá para desfazer.", ajuda="Excluir todos os temas desta semana da Revisão Final"):
                                 ids_rf_del = [str(x.get("id")) for x in itens_semana_rf if str(x.get("id"))]
                                 if ids_rf_del:
                                     batch_rf_del = db.batch()
@@ -3645,7 +3779,9 @@ else:
                         novas_rf = novas_rf
 
                         batch_rf = db.batch()
-                        for t in novas_rf:
+                        for i_rf, t in enumerate(novas_rf):
+                            if i_rf and i_rf % 400 == 0:  # Firestore aceita até 500 gravações por envio
+                                batch_rf.commit(); batch_rf = db.batch()
                             ref_rf = db.collection("revisoes_finais").document()
                             item_rf = {
                                 "usuario_id": u_id,
@@ -3692,7 +3828,7 @@ else:
                             registro_id_rf = str(registro_rf.get("id", ""))
                             if not registro_id_rf:
                                 continue
-                            pct_migracao_rf = float(registro_rf.get("percentual", 0) or 0)
+                            pct_migracao_rf = safe_float(registro_rf.get("percentual", 0))
                             if pct_migracao_rf > 80:
                                 nivel_migracao_rf = "🟢 Domínio — desempenho excelente"
                                 intervalos_migracao_rf = [7, 30, 45, 60]
@@ -3767,7 +3903,7 @@ else:
                 # Remove classificações antigas já gravadas no início do tema para evitar duplicidade.
                 tema_ag = re.sub(r"^(?:(?:🔴|🔵|🟡|🟢)\s*)?(?:Recuperação|Atenção|Consolidação|Domínio)\s*:\s*(?:(?:🔴|🔵|🟡|🟢)\s*)?", "", tema_ag, flags=re.IGNORECASE).strip()
                 tema_ag = re.sub(r"^(?:(?:🔴|🔵|🟡|🟢)\s*)?(?:Recuperação|Atenção|Consolidação|Domínio)\s*[-—:]\s*", "", tema_ag, flags=re.IGNORECASE).strip()
-                pct_ag = float(q.get("percentual", 0) or 0)
+                pct_ag = safe_float(q.get("percentual", 0))
                 data_base_ag = parse_data(q.get("data_realizacao")) if q.get("data_realizacao") else None
                 datas_ag = q.get("revisoes", []) or []
                 status_ag = q.get("revisoes_status", {}) or {}
@@ -3819,9 +3955,10 @@ else:
                     faixa_cal_rf = "🔵 Atenção"
                 else:
                     faixa_cal_rf = "🔴 Recuperação"
+                feita_rf = r["status"] in ("concluida", "concluída", "concluido", "concluído")
                 calendario_rf.append({
                     "id": r["id"] + "_" + r["data"].strftime("%Y%m%d"),
-                    "tema": f"{r.get('rotulo_revisao', 'Revisão')} · {faixa_cal_rf}: {r['tema']} · {pct_cal_rf:.1f}%",
+                    "tema": f"{'✓ ' if feita_rf else ''}{r.get('rotulo_revisao', 'Revisão')} · {r['tema']}",
                     "area": "Geral",
                     "cor_percentual": cor_percentual_acerto(pct_cal_rf),
                     "ciclo": "Revisão Final",
@@ -3859,7 +3996,7 @@ else:
             media_mes = sum(r["percentual"] for r in cal_mes_itens) / len(cal_mes_itens) if cal_mes_itens else 0
 
             st.markdown(gerar_calendario_revisoes_html(calendario_rf, st.session_state.rf_cal_ano, st.session_state.rf_cal_mes), unsafe_allow_html=True)
-            st.caption("🔴 <60% (R1) · 🔵 60–69% (R2) · 🟡 70–80% (R3) · 🟢 >80% (R7) — a cor indica a faixa de aproveitamento")
+            st.caption("🔴 <60% · 🔵 60–69% · 🟡 70–80% · 🟢 >80% — a cor indica a faixa de aproveitamento; ✓ = revisão já feita")
 
             # =========================================================
             # CRONOGRAMA DIÁRIO — REVISÃO FINAL
@@ -4107,7 +4244,7 @@ else:
                 st.divider()
                 st.markdown("#### Histórico de desempenho")
                 for qf in sorted(questoes_rf, key=lambda x: str(x.get("criado_em", "")), reverse=True):
-                    pct_hist = float(qf.get("percentual", 0) or 0)
+                    pct_hist = safe_float(qf.get("percentual", 0))
                     cor_hist = cor_percentual_acerto(pct_hist)
                     revs_hist = qf.get("revisoes", [])
                     id_hist = str(qf.get("id", ""))
@@ -4116,7 +4253,7 @@ else:
                         st.markdown(
                             f"<div style='padding:10px 12px;border:1px solid var(--rp-border);border-left:4px solid {cor_hist};border-radius:7px;margin:6px 0'>"
                             f"<strong>{html.escape(str(qf.get('tema','Tema')))}</strong> · <span style='color:{cor_hist};font-weight:800'>{pct_hist:.1f}%</span><br>"
-                            f"<small>{html.escape(str(qf.get('area','Geral')))}" + (f" · {html.escape(str(qf.get('subespecialidade')))}" if qf.get('subespecialidade') else "") + f" · {safe_int(qf.get('questoes'))} questões · {safe_int(qf.get('acertos'))} acertos · {safe_int(qf.get('erros'))} erros · Revisões: {', '.join(revs_hist)}</small></div>",
+                            f"<small>{html.escape(str(qf.get('area','Geral')))}" + (f" · {html.escape(str(qf.get('subespecialidade')))}" if qf.get('subespecialidade') else "") + f" · {safe_int(qf.get('questoes'))} questões · {safe_int(qf.get('acertos'))} acertos · {safe_int(qf.get('erros'))} erros · Revisões: {', '.join(formatar_data_br(x) for x in (revs_hist or []))}</small></div>",
                             unsafe_allow_html=True
                         )
                     with del_col:
@@ -4224,7 +4361,7 @@ else:
                                 st.markdown(f"### {sem}")
                                 st.caption(f"{done} de {len(itens_sem)} metas concluídas · {pct:.0f}%")
                             with cab_sem_b:
-                                if st.button("Excluir", key=f"crono29_del_sem_top_{sem}", help="Excluir todos os temas desta semana"):
+                                if confirmar_acao(f"crono29_del_sem_top_{sem}", "Excluir", f"Apagar as {len(itens_sem)} metas da semana '{sem}'? Não dá para desfazer.", ajuda="Excluir todos os temas desta semana"):
                                     batch_del = db.batch(); ids_del = []
                                     for t_del in [x for x in meu_crono if str(x.get("semana") or "Sem semana") == sem]:
                                         tid_del = str(t_del.get("id", ""))
@@ -4296,7 +4433,7 @@ else:
                                             st.markdown(f"<div style='padding:5px 0'><span style='color:{cor};font-weight:900'>●</span> <span style='color:{cor};font-weight:900'>✅</span> <strong style='text-decoration:line-through'>{tema}</strong><br>{detalhe}</div>", unsafe_allow_html=True)
 
                             with st.expander("⚙️ Gerenciar semana"):
-                                if st.button("Excluir esta semana",key=f"crono29_del_sem_{sem}"):
+                                if confirmar_acao(f"crono29_del_sem_{sem}", "Excluir esta semana", f"Apagar todas as metas da semana '{sem}'? Não dá para desfazer."):
                                     batch=db.batch(); ids=[]
                                     for t in [x for x in meu_crono if str(x.get("semana") or "Sem semana")==sem]:
                                         tid=str(t.get("id",""))
@@ -4409,6 +4546,8 @@ else:
 
                         batch=db.batch()
                         for pos, (dia, p, (_indice_original, t)) in enumerate(tarefas_distribuidas):
+                            if pos and pos % 400 == 0:
+                                batch.commit(); batch=db.batch()
                             ref=db.collection('cronogramas').document()
                             item={
                                 "usuario_id":u_id,
@@ -4507,105 +4646,69 @@ else:
             elif a == "Cirurgia Geral":
                 sub_q = col_sub.selectbox("Subespecialidade", SUB_CG, key="hiit_sub_cg")
 
-            with st.form("hiit_form", clear_on_submit=True):
-                st.info("Registre o desempenho do seu bloco HIIT. As revisões serão agendadas num calendário totalmente isolado do sistema tradicional.")
+            # Campos fora de formulário: assim a prévia de desempenho acompanha o que você digita
+            # (dentro de st.form ela ficava parada em 0% até salvar).
+            if st.session_state.pop("_hiit_limpar_form", False):
+                for _k in ("hiit_tema_reg", "hiit_acc_reg", "hiit_err_reg"):
+                    st.session_state.pop(_k, None)
+            with st.container(border=True):
+                st.caption("Registre o desempenho do seu bloco HIIT. As revisões são agendadas num calendário separado do sistema tradicional.")
                 c1, c2 = st.columns(2)
-                s = c1.text_input("Tema da Revisão HIIT")
-                d = c2.date_input("Data", hoje, format="DD/MM/YYYY")
+                s = c1.text_input("Tema da Revisão HIIT", key="hiit_tema_reg")
+                d = c2.date_input("Data", hoje, format="DD/MM/YYYY", key="hiit_data_reg")
                 ac, er = st.columns(2)
-                acc, err = ac.number_input("Acertos", min_value=0), er.number_input("Erros", min_value=0)
+                acc = ac.number_input("Acertos", min_value=0, step=1, key="hiit_acc_reg")
+                err = er.number_input("Erros", min_value=0, step=1, key="hiit_err_reg")
 
-                # PRÉVIA DE DESEMPENHO — renderizada em iframe isolado para impedir
-                # que o CSS global do Streamlit sobrescreva as cores.
                 total_preview = int(acc) + int(err)
                 taxa_preview_pct = (int(acc) / total_preview * 100) if total_preview > 0 else 0.0
-                cor_preview = cor_percentual_acerto(taxa_preview_pct)
                 if total_preview > 0:
-                    if taxa_preview_pct < 60:
-                        ciclo_preview = "HIIT Alerta"
-                        intervalo_preview = "7 dias"
-                    elif taxa_preview_pct < 80:
-                        ciclo_preview = "HIIT Reforço"
-                        intervalo_preview = "14 dias"
-                    else:
-                        ciclo_preview = "HIIT Domínio"
-                        intervalo_preview = "30 dias"
+                    ciclo_preview, intervalo_preview = (("HIIT Alerta", "7 dias") if taxa_preview_pct < 60 else
+                                                        ("HIIT Reforço", "14 dias") if taxa_preview_pct < 80 else ("HIIT Domínio", "30 dias"))
+                    st.markdown(
+                        f"<div class='rp9-alert' style='--c:{cor_percentual_acerto(taxa_preview_pct)}'><i style='background:var(--c)'></i>"
+                        f"<div><b>{taxa_preview_pct:.1f}% · {ciclo_preview}</b><small>Próxima revisão em {intervalo_preview}.</small></div></div>",
+                        unsafe_allow_html=True)
                 else:
-                    ciclo_preview = "Aguardando questões"
-                    intervalo_preview = "—"
+                    st.caption("Informe acertos e erros para ver a faixa e a próxima revisão.")
 
-                components.html(
-                    f"""
-                    <div style="font-family:'IBM Plex Sans',Arial,sans-serif;margin:8px 0 14px;padding:14px 16px;
-                                border:1px solid {tokens()["line"]};border-radius:10px;background:{tokens()["surface"]};">
-                        <div style="font-size:12px;color:{tokens()["muted"]};font-weight:500;margin-bottom:9px;">
-                            Desempenho que será usado para calcular a revisão
-                        </div>
-                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                            <div style="display:inline-block;min-width:82px;padding:8px 13px;border-radius:999px;
-                                        background:{cor_preview};color:#ffffff;border:2px solid {cor_preview};
-                                        text-align:center;font-size:16px;font-weight:900;box-sizing:border-box;">
-                                {taxa_preview_pct:.1f}%
-                            </div>
-                            <div style="font-size:15px;font-weight:600;color:{tokens()["text"]};">{ciclo_preview}</div>
-                            <div style="font-size:12px;color:{tokens()["muted"]};">Próxima revisão: <b style="color:{tokens()["text"]}">{intervalo_preview}</b></div>
-                        </div>
-                        <div style="margin-top:10px;font-size:11px;color:{tokens()["muted"]};">
-                            <span style="color:var(--rp-b-vermelho);font-weight:800">● &lt;60%</span> &nbsp;
-                            <span style="color:var(--rp-b-azul);font-weight:800">● 60–69%</span> &nbsp;
-                            <span style="color:var(--rp-b-amarelo);font-weight:800">● 70–80%</span> &nbsp;
-                            <span style="color:var(--rp-b-verde);font-weight:800">● &gt;80%</span>
-                        </div>
-                    </div>
-                    """,
-                    height=126,
-                    scrolling=False
-                )
-                
-                if st.form_submit_button("Registrar e Agendar HIIT", use_container_width=True):
-                    s_final = f"{sub_q} - {s}" if sub_q and sub_q != "Geral" else s
-                    db_add("questoes_hiit", "questoes_hiit", {"usuario_id": u_id, "data": str(d), "area": a, "subtema": s_final, "acertos": acc, "erros": err})
-                    
-                    total_q = acc + err
-                    if total_q > 0:
-                        taxa_acerto = acc / total_q
-                        if taxa_acerto < 0.60:
-                            ciclo_nome = "🔴 HIIT Alerta (7d)"
-                            dias_prox = 7
-                        elif taxa_acerto < 0.80:
-                            ciclo_nome = "🟡 HIIT Reforço (14d)"
-                            dias_prox = 14
+                if st.button("Registrar e Agendar HIIT", use_container_width=True, type="primary", key="hiit_reg_btn"):
+                    if not str(s).strip():
+                        st.error("Informe o tema da revisão HIIT.")
+                    else:
+                        s_final = f"{sub_q} - {s.strip()}" if sub_q and sub_q != "Geral" else s.strip()
+                        acc, err = int(acc), int(err)
+                        db_add("questoes_hiit", "questoes_hiit", {"usuario_id": u_id, "data": str(d), "area": a, "subtema": s_final, "acertos": acc, "erros": err})
+                        total_q = acc + err
+                        if total_q > 0:
+                            taxa_acerto = acc / total_q
+                            if taxa_acerto < 0.60:
+                                ciclo_nome, dias_prox = "🔴 HIIT Alerta (7d)", 7
+                            elif taxa_acerto < 0.80:
+                                ciclo_nome, dias_prox = "🟡 HIIT Reforço (14d)", 14
+                            else:
+                                ciclo_nome, dias_prox = "🟢 HIIT Domínio (30d)", 30
+                            nova_data = parse_data(str(d)) + timedelta(days=dias_prox)
+                            batch = db.batch()
+                            ids_del = set()
+                            for r_pend in st.session_state.dados.get("revisoes_hiit", []):
+                                if str(r_pend.get('status')).lower() in ['pendente', 'pendentes'] and str(r_pend.get('tema')) == s_final and r_pend.get('id'):
+                                    batch.delete(db.collection("revisoes_hiit").document(r_pend['id']))
+                                    ids_del.add(r_pend['id'])
+                            doc_rev = db.collection("revisoes_hiit").document()
+                            nova_rev = {"usuario_id": u_id, "area": a, "tema": s_final, "ciclo": ciclo_nome,
+                                        "data_agendada": str(nova_data), "status": "Pendente", "percentual": round(taxa_acerto * 100, 1),
+                                        "cor_percentual": cor_percentual_acerto(taxa_acerto * 100)}
+                            batch.set(doc_rev, nova_rev)
+                            batch.commit()
+                            st.session_state.dados["revisoes_hiit"] = [r for r in st.session_state.dados.get("revisoes_hiit", []) if r.get('id') not in ids_del]
+                            nova_rev['id'] = doc_rev.id
+                            st.session_state.dados["revisoes_hiit"].append(nova_rev)
+                            st.toast(f"Revisão HIIT agendada para {formatar_data_br(nova_data)}!", icon="⚡")
                         else:
-                            ciclo_nome = "🟢 HIIT Domínio (30d)"
-                            dias_prox = 30
-                            
-                        nova_data = parse_data(str(d)) + timedelta(days=dias_prox)
-                        
-                        batch = db.batch()
-                        ids_del = set()
-                        for r_pend in st.session_state.dados.get("revisoes_hiit", []):
-                            if str(r_pend.get('status')).lower() in ['pendente', 'pendentes'] and str(r_pend.get('tema')) == s_final:
-                                batch.delete(db.collection("revisoes_hiit").document(r_pend['id']))
-                                ids_del.add(r_pend['id'])
-                        
-                        doc_rev = db.collection("revisoes_hiit").document()
-                        nova_rev = {
-                            "usuario_id": u_id,
-                            "area": a,
-                            "tema": s_final,
-                            "ciclo": ciclo_nome,
-                            "data_agendada": str(nova_data),
-                            "status": "Pendente"
-                        }
-                        batch.set(doc_rev, nova_rev)
-                        batch.commit()
-                        
-                        st.session_state.dados["revisoes_hiit"] = [r for r in st.session_state.dados.get("revisoes_hiit", []) if r['id'] not in ids_del]
-                        nova_rev['id'] = doc_rev.id
-                        st.session_state.dados["revisoes_hiit"].append(nova_rev)
-                        
-                        st.toast(f"Revisão HIIT agendada para {formatar_data_br(nova_data)}!", icon="⚡")
-                    st.rerun()
+                            st.toast("Sessão HIIT registrada.", icon="⚡")
+                        st.session_state["_hiit_limpar_form"] = True
+                        st.rerun()
 
             if dados_questoes_hiit:
                 st.write("---")
@@ -4628,62 +4731,8 @@ else:
                     })
                 df_h = pd.DataFrame(lista_hiit).sort_values(by="Data_obj", ascending=False).drop(columns=["Data_obj", "ID"], errors='ignore')
                 
-                def colorir_porcentagem_hiit(val):
-                    try:
-                        num = float(str(val).replace('%', ''))
-                        if num > 80: return f'color: {tokens()["b_verde"]} !important; font-weight: bold !important;'
-                        elif num >= 70: return f'color: {tokens()["b_amarelo"]} !important; font-weight: bold !important;'
-                        elif num >= 60: return f'color: {tokens()["b_azul"]} !important; font-weight: bold !important;'
-                        else: return f'color: {tokens()["b_vermelho"]} !important; font-weight: bold !important;'
-                    except: return ''
+                rp_tabela_cor(df_h, "% Acertos")
 
-                # Tabela HIIT: a última coluna recebe a cor diretamente no conteúdo.
-                # Não usamos st.table/st.dataframe para evitar que o CSS global do app sobrescreva a célula.
-                colunas_h = [c for c in df_h.columns if c != "ID"]
-                html_h = [
-                    "<div style=\"width:100%;overflow-x:auto;\">",
-                    "<table style=\"width:100%;border-collapse:separate;border-spacing:0;font-size:13px;\">",
-                    "<thead><tr>"
-                ]
-                for c in colunas_h:
-                    html_h.append(
-                        f"<th style=\"text-align:left;padding:10px 8px;border-bottom:1px solid var(--rp-border);color:var(--rp-muted) !important;font-weight:500;white-space:nowrap;\">{html.escape(str(c))}</th>"
-                    )
-                html_h.append("</tr></thead><tbody>")
-
-                for _, row in df_h.iterrows():
-                    html_h.append("<tr>")
-                    for c in colunas_h:
-                        valor = "" if pd.isna(row[c]) else str(row[c])
-                        if c == "% Acertos":
-                            cor_pct = cor_percentual_acerto(valor)
-                            html_h.append(
-                                f"<td style=\"padding:8px;border-bottom:1px solid var(--rp-line2);white-space:nowrap;\">"
-                                f"<span style=\"display:inline-flex;align-items:center;gap:7px;font-weight:900;color:{cor_pct} !important;-webkit-text-fill-color:{cor_pct} !important;\">"
-                                f"<span style=\"display:inline-block;width:9px;height:9px;border-radius:50%;background:{cor_pct} !important;\"></span>"
-                                f"<span style=\"color:{cor_pct} !important;-webkit-text-fill-color:{cor_pct} !important;\">{html.escape(valor)}</span>"
-                                f"</span></td>"
-                            )
-                        else:
-                            html_h.append(
-                                f"<td style=\"padding:8px;color:var(--rp-text) !important;-webkit-text-fill-color:var(--rp-text) !important;border-bottom:1px solid var(--rp-line2);white-space:nowrap;\">{html.escape(valor)}</td>"
-                            )
-                    html_h.append("</tr>")
-
-                html_h.append("</tbody></table></div>")
-                st.markdown("".join(html_h), unsafe_allow_html=True)
-
-                st.markdown(
-                    "<div style='font-size:11px;margin-top:8px;color:var(--rp-muted);'>"
-                    "<b>Desempenho:</b> "
-                    "<span style='display:inline-block;background:var(--rp-b-vermelho);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &lt;60% </span> · "
-                    "<span style='display:inline-block;background:var(--rp-b-azul);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 60–69% </span> · "
-                    "<span style='display:inline-block;background:var(--rp-b-amarelo);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> 70–80% </span> · "
-                    "<span style='display:inline-block;background:var(--rp-b-verde);color:#fff !important;padding:3px 7px;border-radius:999px;font-weight:800;'> &gt;80% </span>"
-                    "</div>",
-                    unsafe_allow_html=True
-                )
-                    
                 st.write("---")
                 with st.expander("✏️ Editar ou Excluir Histórico HIIT"):
                     opcoes_edicao_h = {}
@@ -4709,7 +4758,7 @@ else:
                                 st.toast("Registro HIIT atualizado com sucesso!", icon="✅")
                                 st.rerun()
                             
-                        if col_btn2h.button("Excluir Registro", use_container_width=True, key=f"dl_h_{qh_id_alvo}"):
+                        if confirmar_acao(f"dl_h_{qh_id_alvo}", "Excluir Registro", "Excluir esta sessão HIIT? Não dá para desfazer.", alvo=col_btn2h):
                             if qh_dados.get('id'):
                                 db_delete("questoes_hiit", "questoes_hiit", qh_id_alvo)
                                 limpar_revisoes_orfas("revisoes_hiit", "revisoes_hiit", "questoes_hiit", qh_dados.get('subtema'))
@@ -4726,9 +4775,11 @@ else:
             with col_h1: st.metric("HIITs Atrasados", len(atrasadas_h))
             with col_h2: st.metric("HIITs Para Hoje", len(hoje_h))
             with col_h3: st.metric("Próximo HIIT", formatar_data_br(futuras_h[0].get('data_agendada')) if futuras_h else "Nenhum")
+            painel_redistribuir("revisoes_hiit", "revisoes_hiit", todas_pendentes_hiit_cru, hoje, "redist_hiit")
 
             if atrasadas_h:
-                if st.button("Limpar HIITs Atrasados (Recomeçar a partir de Hoje)", type="primary", use_container_width=True):
+                if confirmar_acao("hiit_limpar_atrasados", "Apagar HIITs atrasados",
+                                  f"Apagar as {len(atrasadas_h)} revisões HIIT atrasadas? Prefira 'Distribuir pelos próximos dias' acima, que não apaga nada."):
                     with st.spinner("Limpando..."):
                         batch = db.batch()
                         ids_del = set()
@@ -4827,7 +4878,9 @@ else:
                                         "tema": tema_salvar,
                                         "ciclo": ciclo_nome,
                                         "data_agendada": str(nova_data),
-                                        "status": "Pendente"
+                                        "status": "Pendente",
+                                        "percentual": round(taxa * 100, 1),
+                                        "cor_percentual": cor_percentual_acerto(taxa * 100),
                                     }
                                     doc_rev.set(nova_rev)
                                     nova_rev['id'] = doc_rev.id
@@ -4955,12 +5008,20 @@ else:
                         for i, bl in enumerate(blocos_presentes):
                             with abas_b[i]:
                                 st.markdown(f"<div class='rp8-group'>{html.escape(bl)}</div>", unsafe_allow_html=True)
-                                for nh in [x for x in notas_h_exibir if normalizar_area(x.get('area'), mapa_aulas) == bl]:
+                                _notas_bl = [x for x in notas_h_exibir if normalizar_area(x.get('area'), mapa_aulas) == bl]
+                                _k_lim_h = f"lim_notas_h_{bl}"
+                                _lim_h = st.session_state.get(_k_lim_h, 15)
+                                if len(_notas_bl) > _lim_h:
+                                    st.caption(f"Mostrando os {_lim_h} mais recentes de {len(_notas_bl)}. Use a busca para achar um resumo específico.")
+                                    if st.button(f"Mostrar mais {bl} ({len(_notas_bl) - _lim_h})", key=f"mais_{_k_lim_h}"):
+                                        st.session_state[_k_lim_h] = _lim_h + 15
+                                        st.rerun()
+                                for nh in _notas_bl[:_lim_h]:
                                     id_nh = str(nh.get('id', '00'))
                                     with st.expander(f"📝 {limpar_texto(nh.get('subtema'))} - {formatar_data_br(nh.get('data_criacao'))}"):
                                         c_d1, c_d2 = st.columns([0.85, 0.15])
                                         with c_d2:
-                                            if st.button("Excluir", key=f"del_h_{id_nh}", use_container_width=True):
+                                            if confirmar_acao(f"del_h_{id_nh}", "Excluir", "Apagar este resumo e as imagens dele?"):
                                                 db_delete("anotacoes_hiit", "anotacoes_hiit", id_nh)
                                                 st.toast("Anotação excluída!", icon="🗑️")
                                                 st.rerun()
@@ -5010,7 +5071,8 @@ else:
                                                                     messages=[{"role": "user", "content": prompt_fc}],
                                                                     max_completion_tokens=2000
                                                                 )
-                                                                fcs = extrair_json_seguro(r_fc.choices[0].message.content).get("flashcards", [])
+                                                                fcs = [fc for fc in (extrair_json_seguro(r_fc.choices[0].message.content).get("flashcards", []) or [])
+                                                                       if isinstance(fc, dict) and str(fc.get("frente") or "").strip() and str(fc.get("verso") or "").strip()]
                                                                 if fcs:
                                                                     batch = db.batch()
                                                                     for fc in fcs:
@@ -5166,7 +5228,7 @@ else:
                                 b1_h, b2_h, b3_h = st.columns(3)
                                 
                                 def avaliar_hiit(peso, cid=c_data_id_h, c_dict=c_data_h, k_ans=chave_ans): 
-                                    facil, interv = float(c_dict.get('facilidade', 2.5)), safe_int(c_dict.get('intervalo'))
+                                    facil, interv = safe_float(c_dict.get('facilidade'), 2.5) or 2.5, safe_int(c_dict.get('intervalo'))
                                     if peso == 'err': ni, nf = 1, max(1.3, facil - 0.2)
                                     elif peso == 'bom': ni, nf = max(1, int((interv or 1) * facil)), facil
                                     else: ni, nf = max(1, int((interv or 1) * facil * 1.3)), facil + 0.15
@@ -5216,18 +5278,19 @@ else:
                 cc = st.text_input("Conceito Chave (Motivo de algum erro)")
                 
                 if st.form_submit_button("Registrar e Agendar Revisão Inteligente", use_container_width=True):
-                    s_final = f"{sub_q} - {s}" if sub_q and sub_q != "Geral" else s
-                    db_add("questoes_sessoes", "questoes", {"usuario_id": u_id, "data": str(d), "area": a, "subtema": s_final, "acertos": acc, "erros": err, "conceito_chave": cc})
-                    
-                    # Próxima revisão definida SOMENTE pela % de acertos (R1/R2/R3/R7)
-                    if acc + err > 0:
-                        nova_rev = agendar_revisao_por_acerto(a, s_final, acc / (acc + err) * 100, d)
-                        if nova_rev:
-                            st.toast(f"{nova_rev['ciclo']}: revisão em {formatar_data_br(nova_rev['data_agendada'])}", icon="📅")
-                    # -------------------------------------------------------------------
-                    
-                    st.toast("Questões registradas!", icon="✅")
-                    st.rerun()
+                    if not str(s).strip():
+                        st.error("Informe o subtema para registrar as questões.")
+                    else:
+                        s = s.strip()
+                        s_final = f"{sub_q} - {s}" if sub_q and sub_q != "Geral" else s
+                        db_add("questoes_sessoes", "questoes", {"usuario_id": u_id, "data": str(d), "area": a, "subtema": s_final, "acertos": acc, "erros": err, "conceito_chave": cc})
+                        # Próxima revisão definida pela % de acertos (escada de revisão)
+                        if acc + err > 0:
+                            nova_rev = agendar_revisao_por_acerto(a, s_final, acc / (acc + err) * 100, d)
+                            if nova_rev:
+                                st.toast(f"{nova_rev['ciclo']}: revisão em {formatar_data_br(nova_rev['data_agendada'])}", icon="📅")
+                        st.toast("Questões registradas!", icon="✅")
+                        st.rerun()
             
             if dados_questoes: 
                 lista_q = []
@@ -5297,7 +5360,7 @@ else:
                             else:
                                 st.error("Erro: Registro sem ID.")
                             
-                        if col_btn2.button("Excluir Registro", use_container_width=True, key=f"dl_{q_id_alvo}"):
+                        if confirmar_acao(f"dl_{q_id_alvo}", "Excluir Registro", "Excluir esta sessão de questões? Não dá para desfazer.", alvo=col_btn2):
                             if q_dados.get('id'):
                                 db_delete("questoes_sessoes", "questoes", q_id_alvo)
                                 limpar_revisoes_orfas("revisoes", "revisoes", "questoes", q_dados.get('subtema'))
@@ -5417,7 +5480,7 @@ else:
                             st.info(f"**💡 Resposta:** {c_data.get('verso', '')}")
                             b1, b2, b3 = st.columns(3)
                             def avaliar(peso): 
-                                facil, interv = float(c_data.get('facilidade', 2.5)), safe_int(c_data.get('intervalo'))
+                                facil, interv = safe_float(c_data.get('facilidade'), 2.5) or 2.5, safe_int(c_data.get('intervalo'))
                                 if peso == 'err': ni, nf = 1, max(1.3, facil - 0.2)
                                 elif peso == 'bom': ni, nf = max(1, int((interv or 1) * facil)), facil
                                 else: ni, nf = max(1, int((interv or 1) * facil * 1.3)), facil + 0.15
@@ -5442,10 +5505,13 @@ else:
                     f = st.text_input("Frente da Carta")
                     v = st.text_area("Verso da Carta")
                     if st.form_submit_button("Salvar no Banco", use_container_width=True):
-                        t_final = f"{sub_f} - {t}" if sub_f and sub_f != "Geral" else t
-                        db_add("flashcards", "flashcards", {"usuario_id": u_id, "area": a, "tema": t_final or "Sem Tema", "frente": f, "verso": v, "path_imagem": None, "data_prox_revisao": str(get_agora().date()), "intervalo": 0, "facilidade": 2.5})
-                        st.toast("Flashcard salvo!", icon="📚")
-                        st.rerun()
+                        if not (f.strip() and v.strip()):
+                            st.error("Preencha a frente e o verso do cartão.")
+                        else:
+                            t_final = f"{sub_f} - {t}" if sub_f and sub_f != "Geral" else t
+                            db_add("flashcards", "flashcards", {"usuario_id": u_id, "area": a, "tema": t_final or "Sem Tema", "frente": f, "verso": v, "path_imagem": None, "data_prox_revisao": str(get_agora().date()), "intervalo": 0, "facilidade": 2.5})
+                            st.toast("Flashcard salvo!", icon="📚")
+                            st.rerun()
             
             if _sec_fc == "Importar CSV":
                 st.markdown("### Importação em Massa")
@@ -5456,7 +5522,9 @@ else:
                         if all(col in df_anki.columns for col in ['Area', 'Tema', 'Frente', 'Verso']):
                             with st.spinner("Injetando flashcards..."):
                                 batch = db.batch()
-                                for _, row in df_anki.iterrows():
+                                for i_csv, (_, row) in enumerate(df_anki.iterrows()):
+                                    if i_csv and i_csv % 400 == 0:
+                                        batch.commit(); batch = db.batch()
                                     doc_ref = db.collection("flashcards").document()
                                     n_fc = {"usuario_id": u_id, "area": str(row['Area']).strip(), "tema": str(row['Tema']).strip(), "frente": str(row['Frente']).strip(), "verso": str(row['Verso']).strip(), "path_imagem": None, "data_prox_revisao": str(get_agora().date()), "intervalo": 0, "facilidade": 2.5}
                                     batch.set(doc_ref, n_fc)
@@ -5597,7 +5665,8 @@ else:
             else:
                 with st.spinner("Enviando para a nuvem..."):
                     try:
-                        caminho = os.path.join("materiais_estudo", arq.name)
+                        nome_seguro = re.sub(r"[^A-Za-z0-9._-]+", "_", arq.name)[-80:]
+                        caminho = os.path.join("materiais_estudo", f"{u_id}_{uuid.uuid4().hex[:8]}_{nome_seguro}")
                         with open(caminho, "wb") as f: f.write(dados_pdf)
                         ref_mat = db_add("materiais", "materiais", {"usuario_id": u_id, "titulo": arq.name, "path": caminho, "data_upload": str(hoje), "tamanho": len(dados_pdf)})
                         partes = salvar_material_nuvem(ref_mat.id, dados_pdf)
@@ -5634,10 +5703,12 @@ else:
                                 st.rerun()
                     else:
                         col_v.caption("Arquivo perdido")
-                    if col_del.button("Excluir", key=f"del_{mat_id}", help="Excluir material", use_container_width=True):
+                    if confirmar_acao(f"del_{mat_id}", "Excluir", "Apagar este PDF da nuvem?", alvo=col_del, ajuda="Excluir material"):
                         excluir_material_nuvem(mat)
                         db_delete("materiais", "materiais", mat_id)
-                        if local_ok: os.remove(mat['path'])
+                        if local_ok:
+                            try: os.remove(mat['path'])
+                            except OSError: pass
                         st.session_state.pop(chave_dl, None)
                         st.rerun()
         else:
@@ -5654,10 +5725,11 @@ else:
                 cor, notl = co.number_input("Nota de Corte (Alvo)", min_value=0.0), no.number_input("Sua Nota Líquida", min_value=0.0)
                 if st.form_submit_button("Inserir Nota no Gráfico", use_container_width=True):
                     db_add("simulados", "simulados", {"usuario_id": u_id, "instituicao": ins, "ano": an, "data_realizacao": str(dt), "nota_corte": cor, "minha_nota": notl})
+                    st.toast("Nota registrada.", icon="✅")
                     st.rerun()
             if len(dados_simulados) >= 3:
                 dfs = pd.DataFrame([{"D": parse_data(s.get('data_realizacao')), "N": safe_float(s.get('minha_nota', 0)), "C": safe_float(s.get('nota_corte', 0))} for s in dados_simulados]).sort_values("D")
-                dfs['DU'] = pd.to_numeric(pd.to_datetime(dfs['D']))
+                dfs['DU'] = (pd.to_datetime(dfs['D']) - pd.to_datetime(dfs['D']).min()).dt.days.astype(float)
                 if len(dfs['DU'].unique()) > 1:
                     x_vals = dfs['DU'].values
                     y_vals = dfs['N'].values
@@ -5665,7 +5737,7 @@ else:
                     poly_func = np.poly1d(coefs)
                     
                     fut = [dfs['D'].max() + timedelta(days=30*i) for i in range(1, 4)]
-                    fut_x = pd.to_numeric(pd.to_datetime(fut)).values
+                    fut_x = np.array([(pd.Timestamp(f_) - pd.to_datetime(dfs['D']).min()).days for f_ in fut], dtype=float)
                     p = poly_func(fut_x)
                     
                     fig = go.Figure()
@@ -5709,6 +5781,7 @@ else:
                             todas_imagens_b64.append(otimizar_imagem_para_api(buf.getvalue(), max_size=500))
 
                     if todas_imagens_b64:
+                        for _k in [k for k in st.session_state.keys() if str(k).startswith("q_radio_")]: st.session_state.pop(_k, None)
                         st.session_state.prova_ativa = []
                         st.session_state.respostas_usuario = {}
                         st.session_state.pop("prova_finalizada", None); st.session_state.pop("prova_gravada", None)
@@ -5762,7 +5835,7 @@ else:
                         st.balloons()
 
                 if st.button("Limpar prova atual"):
-                    for _k in ("prova_ativa", "respostas_usuario", "prova_finalizada", "prova_gravada"): st.session_state.pop(_k, None)
+                    for _k in ["prova_ativa", "respostas_usuario", "prova_finalizada", "prova_gravada"] + [k for k in st.session_state.keys() if str(k).startswith("q_radio_")]: st.session_state.pop(_k, None)
                     st.rerun()
 
         if _sec_sim == "Simulado de PDF":
@@ -5796,6 +5869,7 @@ else:
                                         resposta = chamar_ia(client_ia, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt}], temperature=0.2, max_tokens=2500)
                                         questoes_pdf = [q for q in extrair_json_seguro(resposta.choices[0].message.content).get("questoes", []) if isinstance(q, dict) and q.get("texto")]
                                         if questoes_pdf:
+                                            for _k in [k for k in st.session_state.keys() if str(k).startswith("q_radio_")]: st.session_state.pop(_k, None)
                                             st.session_state.prova_ativa = questoes_pdf
                                             st.session_state.respostas_usuario = {}
                                             st.session_state.pop("prova_finalizada", None); st.session_state.pop("prova_gravada", None)
@@ -6003,8 +6077,16 @@ else:
                         with abas_areas[i]:
                             st.markdown(f"<div class='rp8-group'>{html.escape(area_tab)}</div>", unsafe_allow_html=True)
                             notas_area = [n for n in notas_exibir if normalizar_area(n.get('area', 'Geral'), mapa_aulas) == area_tab]
+                            # Em páginas: com centenas de resumos a tela inteira era redesenhada a cada clique.
+                            _k_lim_n = f"lim_notas_{area_tab}"
+                            _lim_n = st.session_state.get(_k_lim_n, 15)
+                            if len(notas_area) > _lim_n:
+                                st.caption(f"Mostrando os {_lim_n} mais recentes de {len(notas_area)}. Use a busca para achar um resumo específico.")
+                            if len(notas_area) > _lim_n and st.button(f"Mostrar mais {area_tab} ({len(notas_area) - _lim_n})", key=f"mais_{_k_lim_n}"):
+                                st.session_state[_k_lim_n] = _lim_n + 15
+                                st.rerun()
                             
-                            for nota in notas_area:
+                            for nota in notas_area[:_lim_n]:
                                 nota_id = str(nota.get('id', '0000'))
                                 subtema_str = limpar_texto(nota.get('subtema'))
                                 data_str = formatar_data_br(nota.get('data_criacao'))
@@ -6013,7 +6095,7 @@ else:
                                 with st.expander(f"📝 {subtema_str} - {data_str}"):
                                     c_del1, c_del2 = st.columns([0.85, 0.15])
                                     with c_del2:
-                                        if st.button("Excluir", key=f"del_nota_{nota_id}", use_container_width=True):
+                                        if confirmar_acao(f"del_nota_{nota_id}", "Excluir", "Apagar este resumo e as imagens dele?"):
                                             db_delete("anotacoes", "anotacoes", nota_id)
                                             st.toast("Anotação excluída!", icon="🗑️")
                                             st.rerun()
@@ -6137,7 +6219,7 @@ else:
             dq = parse_data(q.get('data')); d[2] = dq if d[2] is None or dq > d[2] else d[2]
         tot_ac = sum(v[0] for v in por_area.values()); tot_q = sum(v[0] + v[1] for v in por_area.values())
         pct_geral = tot_ac / tot_q * 100 if tot_q else 0
-        notas = [n for n in (_f(s.get('minha_nota')) for s in dados_simulados) if n is not None]
+        notas = [n for n in (_f(s.get('minha_nota')) for s in sorted(dados_simulados, key=lambda x: parse_data(x.get('data_realizacao')))) if n is not None]
         sete = hoje - timedelta(days=7)
         q_semana = sum(safe_int(q.get('acertos')) + safe_int(q.get('erros')) for q in dados_questoes if parse_data(q.get('data')) >= sete)
         min_semana = sum(safe_int(s.get('minutos_foco')) for s in dados_focus if parse_data(s.get('data_sessao')) >= sete)
@@ -6156,7 +6238,7 @@ else:
         c4.metric("Questões (7 dias)", q_semana)
         c5.metric("Revisões atrasadas", len(atrasadas), delta_color="inverse")
         fig_g = go.Figure(go.Indicator(mode="gauge+number", value=prontidao, number={'suffix': "/100"},
-            gauge={'axis': {'range': [0, 100]}, 'bar': {'color': tokens()['ink']}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
+            gauge={'axis': {'range': [0, 100]}, 'bar': {'color': tokens()['brand']}, 'steps': [{'range': [0, 50], 'color': "rgba(239,68,68,.18)"}, {'range': [50, 75], 'color': "rgba(234,179,8,.18)"}, {'range': [75, 100], 'color': "rgba(34,197,94,.18)"}],
                    'threshold': {'line': {'color': tokens()['b_verde'], 'width': 3}, 'value': 80}}))
         fig_g.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=10), paper_bgcolor="rgba(0,0,0,0)", font_color="#9aa3aa")
         g1, g2 = st.columns([1, 2])
@@ -6210,6 +6292,7 @@ else:
         m_a.metric("Para hoje", qtd_hoje)
         m_b.metric("Atrasadas", len(atrasadas_ag))
         m_c.metric("Próxima", prox_data_str)
+        painel_redistribuir("revisoes", "revisoes", todas_pendentes_cru, hoje, "redist_ag")
 
         # --- Reorganização: a agenda passa a seguir só a % de acertos ---
         antigas_pend = [r for r in todas_pendentes_cru if r.get("origem") != "acertos"]
@@ -6217,7 +6300,7 @@ else:
         if antigas_pend:
             with st.container(border=True):
                 st.markdown(f"**{len(antigas_pend)} revisões pendentes seguem o sistema antigo** (criadas por aulas assistidas ou por intervalos anteriores).")
-                st.caption("Reorganizar arquiva essas revisões (nada é apagado) e cria, para cada tema com questões registradas, uma única revisão pela sua última % de acertos: abaixo de 60% em 1 dia, 60–69% em 3, 70–79% em 7 e 80% ou mais em 15. Datas que já passaram ficam para hoje. Você pode desfazer depois.")
+                st.caption("Reorganizar arquiva essas revisões (nada é apagado) e cria, para cada tema com questões registradas, uma única revisão pela sua última % de acertos: abaixo de 60% em 1 dia, 60–69% em 3, 70–79% em 7 e 80% ou mais em 15. Datas que já passaram são espalhadas a partir de hoje, respeitando o limite diário (nada fica acumulado num dia só). Você pode desfazer depois.")
                 if st.button("Reorganizar agenda pela % de acertos", type="primary", key="reorg_agenda"):
                     with st.spinner("Reorganizando sua agenda..."):
                         agora_txt = get_agora().strftime("%Y-%m-%d %H:%M:%S")
@@ -6233,12 +6316,22 @@ else:
                             ac_, er_ = safe_int(qs.get("acertos")), safe_int(qs.get("erros"))
                             pct_ = ac_ / (ac_ + er_) * 100
                             dias_, ciclo_, deg_ = faixa_revisao(pct_)
-                            data_ = max(parse_data(qs.get("data")) + timedelta(days=dias_), hoje)
+                            data_ = parse_data(qs.get("data")) + timedelta(days=dias_)  # atrasadas são espalhadas logo abaixo
                             nova_ = {"usuario_id": u_id, "area": qs.get("area", "Geral"), "tema": qs.get("subtema"), "ciclo": ciclo_,
                                      "data_agendada": str(data_), "status": "Pendente", "percentual": round(pct_, 1),
                                      "cor_percentual": cor_percentual_acerto(pct_), "origem": "acertos", "degrau": deg_, "intervalo": dias_, "criada_na_reorganizacao": True}
-                            ref_ = db.collection("revisoes").document(); nova_["id"] = ref_.id; novas.append(nova_)
-                            ops.append(lambda b, rf=ref_, d=dict(nova_): b.set(rf, {k: v for k, v in d.items() if k != "id"}))
+                            ref_ = db.collection("revisoes").document(); nova_["id"] = ref_.id; nova_["_ref"] = ref_; novas.append(nova_)
+                        # Antes todas as atrasadas iam para HOJE (um dia com dezenas de revisões).
+                        # Agora respeitam o limite diário, junto com as pendentes que já existem.
+                        mantidas_ = [r for r in todas_pendentes_cru if r.get("origem") == "acertos"]
+                        plano_ = plano_redistribuicao(mantidas_ + novas, hoje, safe_int(user_settings.get("limite_revisoes_dia")) or LIMITE_PADRAO_DIA)
+                        for nova_ in novas:
+                            if nova_["id"] in plano_: nova_["data_agendada"] = str(plano_[nova_["id"]])
+                            ops.append(lambda b, rf=nova_.pop("_ref"), d=dict(nova_): b.set(rf, {k: v for k, v in d.items() if k != "id"}))
+                        ops += [lambda b, rid=rid, d=d: b.update(db.collection("revisoes").document(rid), {"data_agendada": str(d)})
+                                for rid, d in plano_.items() if rid not in {n_["id"] for n_ in novas}]
+                        for r in st.session_state.dados["revisoes"]:
+                            if str(r.get("id")) in plano_ and str(r.get("id")) not in {n_["id"] for n_ in novas}: r["data_agendada"] = str(plano_[str(r["id"])])
                         _commit_em_lotes(ops)
                         ids_ant = {str(r["id"]) for r in antigas_pend}
                         for r in st.session_state.dados["revisoes"]:
@@ -6264,7 +6357,7 @@ else:
         
         if _sec_agenda == "Pendentes":
             c_v, c_o = st.columns(2)
-            visao = c_v.radio("Filtro Rápido:", ["📆 Para Hoje", "🗓️ Próximos 7 Dias", "♾️ Todas Futuras", "🔎 Data Específica"], horizontal=True)
+            visao = c_v.radio("Filtro Rápido:", ["📆 Hoje e atrasadas", "⚠️ Só atrasadas", "🗓️ Próximos 7 Dias", "♾️ Todas Futuras", "🔎 Data Específica"], horizontal=True, key="ag_visao")
             ordem = c_o.radio("Ordem:", ["🚨 Urgência", "🆕 Mais Atuais", "🕰️ Mais Antigas"], horizontal=True)
             
             data_filtro_exata = None
@@ -6307,8 +6400,10 @@ else:
 
             if visao == "🔎 Data Específica" and data_filtro_exata:
                 lista_pendentes = [r for r in todas_pendentes if r['data_agendada_obj'] == data_filtro_exata]
-            elif visao == "📆 Para Hoje":
-                lista_pendentes = [r for r in todas_pendentes if r['data_agendada_obj'] == hoje]
+            elif visao == "📆 Hoje e atrasadas":  # antes as atrasadas não apareciam em nenhum filtro
+                lista_pendentes = [r for r in todas_pendentes if r['data_agendada_obj'] <= hoje]
+            elif visao == "⚠️ Só atrasadas":
+                lista_pendentes = [r for r in todas_pendentes if r['data_agendada_obj'] < hoje]
             elif visao == "🗓️ Próximos 7 Dias":
                 lista_pendentes = [r for r in todas_pendentes if hoje <= r['data_agendada_obj'] <= (hoje + timedelta(days=7))]
             else:
@@ -6319,8 +6414,12 @@ else:
             else: lista_pendentes.sort(key=lambda x: (x['data_agendada_obj'], safe_float(x.get('percentual'), 100.0)))
 
             if not lista_pendentes: st.success("🎉 Tudo em dia para os filtros selecionados!")
+            # Mostra em páginas: dezenas de cartões com formulário deixavam a tela lenta.
+            _lim_ag = st.session_state.get("ag_lim", 20)
+            if len(lista_pendentes) > _lim_ag:
+                st.caption(f"Mostrando {_lim_ag} de {len(lista_pendentes)} revisões.")
             
-            for r in lista_pendentes:
+            for r in lista_pendentes[:_lim_ag]:
                 tema_card = limpar_texto(r['tema'])
                 pct_str = "--"
                 cor_pct = "#94a3b8"
@@ -6367,6 +6466,11 @@ else:
                                         st.toast("Revisão concluída. Informe as questões feitas para planejar a próxima.", icon="✅")
                                     st.rerun()
 
+            if len(lista_pendentes) > _lim_ag:
+                if st.button(f"Mostrar mais ({len(lista_pendentes) - _lim_ag} restantes)", key="ag_mais", use_container_width=True):
+                    st.session_state["ag_lim"] = _lim_ag + 20
+                    st.rerun()
+
         if _sec_agenda == "Histórico":
             conc_docs = [d for d in dados_revisoes if str(d.get('status', '')).lower() in ["concluída", "concluida"]]
             if conc_docs:
@@ -6411,7 +6515,16 @@ else:
                         if opcoes_desfazer:
                             rev_selecionada = st.selectbox("Selecione a revisão para desfazer:", list(opcoes_desfazer.keys()))
                             if st.button("Desfazer Conclusão e Voltar para Pendente", use_container_width=True):
-                                db_update("revisoes", "revisoes", opcoes_desfazer[rev_selecionada], {"status": "Pendente", "questoes_feitas": 0, "erros": 0, "acertos": 0, "flashcards_feitas": 0, "data_conclusao": None})
+                                id_desf = opcoes_desfazer[rev_selecionada]
+                                alvo_desf = next((x for x in dados_revisoes if str(x.get("id")) == str(id_desf)), {})
+                                # A conclusão tinha criado a PRÓXIMA revisão do tema; sem apagar, o tema ficava duplicado na agenda.
+                                tema_desf = limpar_texto(alvo_desf.get("tema")).casefold()
+                                proximas_desf = [x for x in dados_revisoes if str(x.get("id")) != str(id_desf) and x.get("id")
+                                                 and str(x.get("status", "")).lower() in ("pendente", "pendentes")
+                                                 and limpar_texto(x.get("tema")).casefold() == tema_desf]
+                                for x in proximas_desf:
+                                    db_delete("revisoes", "revisoes", str(x["id"]))
+                                db_update("revisoes", "revisoes", id_desf, {"status": "Pendente", "questoes_feitas": 0, "erros": 0, "acertos": 0, "flashcards_feitas": 0, "data_conclusao": None})
                                 st.toast("Revisão desfeita!", icon="⏪")
                                 st.rerun()
 
@@ -6510,7 +6623,11 @@ else:
             with c1:
                 edit_u = st.selectbox("Alterar Nome:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 nn = st.text_input("Novo Nome")
-                if st.button("Mudar Nome", use_container_width=True) and nn.strip(): db.collection("usuarios").document(edit_u.split(" | ")[0]).update({"nome": nn.strip()}); invalidar_cache(); st.rerun()
+                if st.button("Mudar Nome", use_container_width=True) and nn.strip():
+                    if any(_nome_chave(u.to_dict().get("nome")) == _nome_chave(nn) and u.id != edit_u.split(" | ")[0] for u in usuarios_todos):
+                        st.error("Já existe uma conta com esse nome.")
+                    else:
+                        db.collection("usuarios").document(edit_u.split(" | ")[0]).update({"nome": nn.strip()}); invalidar_cache(); st.rerun()
             with c2:
                 res_u = st.selectbox("Reset de Senha:", [f"{u.id} | {u.to_dict().get('nome')}" for u in usuarios_todos])
                 ns = st.text_input("Nova Senha")
