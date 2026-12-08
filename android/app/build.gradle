@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Endereço do app Streamlit e versão: vêm do GitHub Actions (-PappUrl / -PversionCode) ou do gradle.properties.
+def appUrl = (project.findProperty("appUrl") ?: "").toString().trim()
+def codigoVersao = (project.findProperty("versionCode") ?: "1").toString().trim().toInteger()
+
+// Chave de assinatura fixa: permite instalar as próximas versões por cima, sem desinstalar.
+def chaveProps = new Properties()
+def arquivoChave = rootProject.file("keystore.properties")
+if (arquivoChave.exists()) {
+    arquivoChave.withInputStream { chaveProps.load(it) }
+}
+
+android {
+    namespace 'br.com.residenciapro.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "br.com.residenciapro.app"
+        minSdk 26
+        targetSdk 34
+        versionCode codigoVersao
+        versionName "1.0.${codigoVersao}"
+        buildConfigField "String", "APP_URL", "\"${appUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (arquivoChave.exists()) {
+                storeFile rootProject.file(chaveProps['storeFile'])
+                storePassword chaveProps['storePassword']
+                keyAlias chaveProps['keyAlias']
+                keyPassword chaveProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig arquivoChave.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

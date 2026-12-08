@@ -1,0 +1,7 @@
+# A chave de assinatura nunca vai para o repositório (ele é público).
+*.keystore
+*.jks
+keystore.properties
+.gradle/
+build/
+local.properties
