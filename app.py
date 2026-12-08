@@ -793,6 +793,70 @@ h1,h2,h3,h4 {{ letter-spacing:-.02em !important; }}
 /* Barra inferior do celular na cor da superfície */
 @media (max-width:768px) {{ .st-key-rp5_tabbar {{ background:color-mix(in srgb, var(--rp-surface) 90%, transparent) !important; border-color:var(--rp-line2) !important; }} }}
 
+/* ================= Resolução de questões — padrão app premium ================= */
+.simh-t b {{ display:block; font:700 1.38rem/1.2 'Inter','Geist',sans-serif; letter-spacing:-.02em; color:var(--rp-text); }}
+.simh-t span {{ font-size:.78rem; color:var(--rp-muted); }}
+.simh-prog {{ height:4px; border-radius:99px; background:var(--rp-line2); margin:8px 0 12px; overflow:hidden; }}
+.simh-prog i {{ display:block; height:100%; background:var(--rp-btn); border-radius:99px; transition:width .35s ease; }}
+:is(.st-key-sim_mapa_btn,.st-key-sim_prev,.st-key-sim_next) button [data-testid="stMarkdownContainer"] {{ display:none !important; }}
+:is(.st-key-sim_mapa_btn,.st-key-sim_prev,.st-key-sim_next) button [data-testid="stIconMaterial"] {{ font-size:1.5rem !important; margin:0 !important; }}
+.st-key-sim_mapa_btn button {{ height:42px !important; min-height:42px !important; border-radius:12px !important; }}
+.st-key-rprow_simhead [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; align-items:center !important; }}
+.st-key-simtools, .st-key-simtools > [data-testid="stVerticalBlock"] {{ display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; gap:4px !important; align-items:center !important; }}
+.st-key-simtools {{ padding:2px 0 10px !important; margin-bottom:10px !important; border-bottom:1px solid var(--rp-line2); }}
+.st-key-simtools :is([data-testid="stElementContainer"],.element-container,.stButton) {{ width:auto !important; flex:0 0 auto !important; margin:0 !important; }}
+.st-key-simtools button {{ height:40px !important; min-height:40px !important; padding:0 12px !important; border:0 !important; background:transparent !important; border-radius:10px !important; box-shadow:none !important; color:var(--rp-brand) !important; }}
+.st-key-simtools button p {{ font-weight:700 !important; font-size:.92rem !important; color:var(--rp-brand) !important; }}
+.st-key-simtools button [data-testid="stIconMaterial"] {{ color:var(--rp-brand) !important; font-size:1.35rem !important; }}
+.st-key-simtools button:hover {{ background:var(--rp-brand-soft) !important; }}
+.st-key-simtools button[kind*="rimary"] {{ background:var(--rp-brand-soft) !important; filter:none !important; }}
+.st-key-simq [data-testid="stMarkdownContainer"] :is(p,li) {{ font-size:calc(1.03rem * var(--simf, 1)) !important; line-height:1.68 !important; }}
+.st-key-simq > [data-testid="stElementContainer"] [data-testid="stMarkdownContainer"] p {{ text-align:justify; hyphens:auto; -webkit-hyphens:auto; }}
+.st-key-simq .sim-meta {{ margin-bottom:4px; }}
+.sim-riscar-aviso {{ font-size:.8rem; color:var(--rp-brand); background:var(--rp-brand-soft); border-radius:10px; padding:6px 10px; margin:6px 0 2px; }}
+[class*="st-key-simalts_"] {{ gap:6px !important; margin-top:18px !important; }}
+[class*="st-key-simalts_"] .stButton button {{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:10px 8px !important; min-height:66px !important; border-radius:16px !important; }}
+[class*="st-key-simalts_"] .stButton button:hover:not(:disabled) {{ background:var(--rp-hover) !important; }}
+[class*="st-key-simalts_"] .stButton button p {{ display:flex !important; align-items:center !important; gap:20px !important; text-align:left !important;
+  font-size:calc(1rem * var(--simf, 1)) !important; line-height:1.45 !important; font-weight:400 !important; color:var(--rp-text) !important; }}
+[class*="st-key-simalts_"] .stButton button p strong {{ flex:none; display:grid; place-items:center; width:50px; height:50px; border:1.5px solid color-mix(in srgb, var(--rp-text) 28%, transparent);
+  border-radius:13px; font-weight:500; font-size:1.12rem; color:var(--rp-text); background:transparent; transition:background .15s ease, border-color .15s ease, color .15s ease; }}
+[class*="st-key-simalts_"] .stButton button:hover:not(:disabled) p strong {{ border-color:var(--rp-brand); }}
+[class*="st-key-simalts_"] .stButton button:disabled {{ color:var(--rp-text) !important; }}
+.st-key-simbar {{ position:sticky; bottom:10px; z-index:60; background:color-mix(in srgb, var(--rp-surface) 92%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid var(--rp-line2); border-radius:20px; padding:10px 14px 12px !important; margin-top:18px !important; gap:6px !important; box-shadow:0 -10px 30px -18px rgba(0,0,0,.6); }}
+.simbar-cont {{ text-align:center; font-size:.92rem; font-weight:600; color:var(--rp-text); font-variant-numeric:tabular-nums; }}
+.st-key-rprow_simbarbtn [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; align-items:center !important; gap:12px !important; }}
+.st-key-rprow_simbarbtn :is([data-testid="stColumn"],[data-testid="column"]):nth-child(1),
+.st-key-rprow_simbarbtn :is([data-testid="stColumn"],[data-testid="column"]):nth-child(3) {{ flex:0 0 58px !important; min-width:58px !important; width:58px !important; }}
+.st-key-rprow_simbarbtn :is([data-testid="stColumn"],[data-testid="column"]):nth-child(2) {{ flex:1 1 auto !important; min-width:0 !important; }}
+:is(.st-key-sim_prev,.st-key-sim_next) button {{ width:56px !important; height:56px !important; min-height:56px !important; border-radius:50% !important; padding:0 !important;
+  border:1.5px solid color-mix(in srgb, var(--rp-text) 45%, transparent) !important; background:transparent !important; }}
+.st-key-sim_responder .stButton button, .st-key-sim_responder button[kind] {{ height:56px !important; min-height:56px !important; border-radius:999px !important; }}
+.st-key-simbar [data-testid="stMarkdownContainer"] {{ margin-bottom:0 !important; }}
+.st-key-simbar .simbar-cont {{ padding:2px 0 6px; line-height:1.3; }}
+.st-key-sim_pausar button {{ border-radius:999px !important; }}
+.st-key-sim_responder button p {{ font-size:1.05rem !important; font-weight:700 !important; }}
+@media (max-width:768px) {{
+  .st-key-rprow_simhead :is([data-testid="stColumn"],[data-testid="column"]):nth-child(2) {{ flex:0 0 46px !important; }}
+  .st-key-rprow_simhead :is([data-testid="stColumn"],[data-testid="column"]):nth-child(3) {{ flex:0 0 96px !important; }}
+  :is(.st-key-sim_riscar,.st-key-sim_mark,.st-key-sim_img_btn) button [data-testid="stMarkdownContainer"] {{ display:none !important; }}
+  .st-key-simtools {{ justify-content:space-between !important; }}
+  .st-key-simtools > [data-testid="stVerticalBlock"] {{ justify-content:space-between !important; width:100%; }}
+  [class*="st-key-simalts_"] .stButton button p {{ gap:16px !important; }}
+  [class*="st-key-simalts_"] .stButton button p strong {{ width:46px; height:46px; }}
+  .st-key-simbar {{ position:fixed !important; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); margin:0 !important; width:auto !important; }}
+  body:has(.st-key-simbar) .st-key-rp5_tabbar {{ display:none !important; }}
+  body:has(.st-key-simbar) .rp12-head {{ display:none !important; }}
+  .st-key-rprow_simtopo :is([data-testid="stColumn"],[data-testid="column"]):first-child {{ display:none !important; }}
+  .st-key-sim_pausar button {{ height:36px !important; min-height:36px !important; width:auto !important; padding:0 14px !important; }}
+  .st-key-rprow_simtopo [data-testid="stHorizontalBlock"] {{ justify-content:flex-start !important; }}
+  .st-key-rprow_simtopo :is([data-testid="stColumn"],[data-testid="column"]):nth-child(2) {{ flex:0 0 auto !important; width:auto !important; }}
+  body:has(.st-key-simbar) :is([data-testid="stMainBlockContainer"],.main .block-container) {{ padding-bottom:170px !important; }}
+}}
+/* Dicas (tooltip) legíveis em qualquer tema */
+:is([data-testid="stTooltipContent"],[data-baseweb="tooltip"] > div) {{ background:var(--rp-surface2) !important; border:1px solid var(--rp-border) !important; border-radius:10px !important; }}
+:is([data-testid="stTooltipContent"],[data-baseweb="tooltip"] > div) :is(*,p) {{ color:var(--rp-text) !important; font-size:.82rem !important; }}
 /* Coluna lateral do painel */
 .rp12-card {{ background:var(--rp-surface); border:1px solid var(--rp-line2); border-radius:16px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--rp-shadow); animation:rpfade .22s ease-out both; }}
 .rp12-ch {{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }}
@@ -2348,7 +2412,7 @@ def sim_url_banco(chave):
     return f"{_WIKI_FP}{item.get('arquivo', '')}?width=1000" if item else ""
 
 
-def sim_normalizar_questao(q, embaralhar=False):
+def sim_normalizar_questao(q, embaralhar=False, manter_letras=False):
     """Valida e padroniza uma questão vinda da IA. Devolve None se não for utilizável."""
     if not isinstance(q, dict):
         return None
@@ -2386,16 +2450,28 @@ def sim_normalizar_questao(q, embaralhar=False):
         idx_c = ordem.index(idx_c)
     tema = str(q.get("tema") or "").strip()
     chave_img = str(q.get("imagem") or "").strip()
-    return {
+    if manter_letras and not embaralhar:
+        alternativas_n, correta_n = dict(limpos), correta  # letras da prova original (batem com o gabarito)
+    else:
+        alternativas_n, correta_n = {_LETRAS_SIM[i]: textos[i] for i in range(len(textos))}, _LETRAS_SIM[idx_c]
+    saida_n = {
         "enunciado": enun,
-        "alternativas": {_LETRAS_SIM[i]: textos[i] for i in range(len(textos))},
-        "correta": _LETRAS_SIM[idx_c],
+        "alternativas": alternativas_n,
+        "correta": correta_n,
         "comentario": str(q.get("comentario") or q.get("explicacao") or "").strip(),
         "area": normalizar_area(q.get("area")) if q.get("area") else "Geral",
         "tema": limpar_texto(tema) if tema else "",
         "imagem": chave_img if chave_img in BANCO_IMAGENS_SIM else "",
         "img_inline": bool(q.get("usa_imagem", True)),
     }
+    if safe_int(q.get("num")):
+        saida_n["num"] = safe_int(q.get("num"))
+    return saida_n
+
+
+def sim_acertou(q, resposta):
+    """Questão anulada conta como acerto para todos, como nas provas."""
+    return bool(q.get("anulada")) or (resposta is not None and resposta == q.get("correta"))
 
 
 def _sim_lote_maximo():
@@ -2468,9 +2544,10 @@ def sim_gerar_de_imagem(client, img_b64_api, n, area, dificuldade, contexto=""):
 def sim_extrair_de_pagina(client, img_b64_api):
     prompt = ("Esta é uma página de prova de Residência Médica. Extraia TODAS as questões objetivas visíveis, sem resumir o enunciado. "
               "Se o gabarito não estiver na página, indique a resposta correta pelo conhecimento médico atual e explique no comentário. "
-              "Marque \"usa_imagem\": true quando a questão depender de uma figura, exame ou foto da página. "
+              "Marque \"usa_imagem\": true quando a questão depender de uma figura, exame, tabela ou foto da página. "
+              "Copie o enunciado e as alternativas INTEIROS, com todos os valores e dados de tabela, e informe o número da questão em \"num\". "
               "Responda SOMENTE com JSON válido: "
-              '{"questoes":[{"area":"...","tema":"...","enunciado":"...","alternativas":{"A":"...","B":"...","C":"...","D":"...","E":"..."},'
+              '{"questoes":[{"num":1,"area":"...","tema":"...","enunciado":"...","alternativas":{"A":"...","B":"...","C":"...","D":"...","E":"..."},'
               '"correta":"B","comentario":"...","usa_imagem":false}]}')
     msg = [{"role": "user", "content": [{"type": "text", "text": prompt},
                                         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64_api}"}}]}]
@@ -2478,12 +2555,320 @@ def sim_extrair_de_pagina(client, img_b64_api):
     dados = extrair_json_seguro(r.choices[0].message.content or "")
     saida = []
     for bruta in (dados.get("questoes") or [] if isinstance(dados, dict) else []):
-        q = sim_normalizar_questao(bruta, embaralhar=False)
+        q = sim_normalizar_questao(bruta, embaralhar=False, manter_letras=True)
         if q:
             # Só mostra a página inteira dentro da questão quando ela depende de uma figura.
             q["img_inline"] = str(bruta.get("usa_imagem", "")).strip().lower() in ("true", "1", "sim", "yes")
             saida.append(q)
     return saida
+
+
+# ==========================================
+# IMPORTAÇÃO DE PROVA EM PDF — nada se perde
+# 1) O texto nativo do PDF é a fonte do enunciado e das alternativas (a IA só organiza).
+# 2) Cada questão ganha um recorte em alta resolução da prova original, com figuras,
+#    tabelas, gráficos e ECGs exatamente como impressos (inclusive quando a questão
+#    continua na outra coluna ou na página seguinte).
+# 3) O gabarito oficial é lido do próprio PDF (ou de um arquivo/texto enviado à parte)
+#    e é ele que corrige o simulado. Sem gabarito oficial, a IA indica a resposta e isso fica sinalizado.
+# ==========================================
+_RE_MARCA_Q = re.compile(r"^\s*(?:QUEST[ÃA]O|Quest[ãa]o|Q\.?)?\s*0*(\d{1,3})\s*(?:[\.\)\-–—:º°]|\s*$|\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ]))")
+_RE_ALT_LINHA = re.compile(r"^\s*\(?([A-Ea-e])\s*[\)\.\-–:]\s*(.*)$")
+_RE_FIGURA = re.compile(r"figura|imagem|tabela|gr[aá]fico|quadro|abaixo|a seguir|radiografia|tomografia|eletrocardiograma|\becg\b|resson[aâ]ncia|foto|exame a seguir|curva|esquema", re.I)
+_PALAVRAS_ANULADA = ("ANULADA", "ANULADO", "NULA", "*", "X", "#")
+
+
+def _sim_marca_anulada(v):
+    return str(v or "").strip().upper() in _PALAVRAS_ANULADA
+
+
+def gabarito_de_texto(texto, exigir_titulo=True):
+    """Lê pares número → letra. Aceita '1-B 2-C', '1) B', '01 B', 'Questão 1: B' e tabela em duas linhas
+    (uma linha de números e, logo abaixo, uma de letras). Devolve {num: 'A'..'E' ou 'ANULADA'}."""
+    t = str(texto or "")
+    if exigir_titulo:
+        pos = t.upper().find("GABARITO")
+        if pos < 0:
+            return {}
+        t = t[pos:]
+    gab = {}
+    # 1º formato em tabela: uma linha de números e, logo abaixo, a linha de letras.
+    linhas = [l.split() for l in t.splitlines() if l.strip()]
+    for a, b in zip(linhas, linhas[1:]):
+        if len(a) >= 3 and len(a) == len(b) and all(x.isdigit() for x in a) and all(re.fullmatch(r"[A-Ea-e]|\*|X|#|ANULADA|Anulada|anulada|NULA", x) for x in b):
+            for n, v in zip(a, b):
+                gab.setdefault(int(n), "ANULADA" if _sim_marca_anulada(v) else v.upper())
+    # 2º pares na mesma linha: 1-B, 2) C, 03 D, Questão 4: anulada
+    for n, v in re.findall(r"(?<![\d,.])(\d{1,3})[ \t]*(?:[\-–—\.:\)=]|[ \t])[ \t]*\(?([A-Ea-e]|ANULADA|Anulada|anulada|NULA|\*|#)\)?(?![A-Za-zÀ-ú])", t):
+        n = int(n)
+        if 0 < n <= 300 and n not in gab:
+            gab[n] = "ANULADA" if _sim_marca_anulada(v) else v.upper()
+    return gab if len(gab) >= 3 or not exigir_titulo else {}
+
+
+def gabarito_por_imagem(client, img_b64_api):
+    prompt = ("Esta imagem contém o GABARITO de uma prova (número da questão e letra correta; questões anuladas podem aparecer como "
+              "'anulada', '*' ou 'X'). Transcreva TODOS os pares exatamente como estão, sem deduzir nada. "
+              'Responda SOMENTE com JSON: {"gabarito": {"1": "B", "2": "ANULADA"}}. Se não houver gabarito, responda {"gabarito": {}}.')
+    msg = [{"role": "user", "content": [{"type": "text", "text": prompt},
+                                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_b64_api}"}}]}]
+    r = chamar_ia(client, modelo=MODELO_VISAO, messages=msg, temperature=0.0, max_tokens=2000)
+    dados = extrair_json_seguro(r.choices[0].message.content or "")
+    gab = {}
+    for k, v in ((dados or {}).get("gabarito") or {}).items() if isinstance(dados, dict) else []:
+        n = safe_int(re.sub(r"\D", "", str(k)))
+        if n > 0:
+            gab[n] = "ANULADA" if _sim_marca_anulada(v) else (_sim_letra(v) or "")
+    return {k: v for k, v in gab.items() if v}
+
+
+def _parse_questao_local(texto):
+    """Separa enunciado e alternativas direto do texto do PDF (reserva quando a IA falha ou corta texto)."""
+    linhas = str(texto or "").splitlines()
+    enun, alts, atual = [], {}, None
+    for ln in linhas:
+        m = _RE_ALT_LINHA.match(ln)
+        if m and (atual is None and m.group(1).upper() == "A" or atual and ord(m.group(1).upper()) == ord(atual) + 1):
+            atual = m.group(1).upper()
+            alts[atual] = m.group(2).strip()
+        elif atual:
+            alts[atual] = (alts[atual] + " " + ln.strip()).strip()
+        else:
+            enun.append(ln)
+    corpo = re.sub(r"[ \t]+", " ", "\n".join(enun)).strip()
+    corpo = _RE_MARCA_Q.sub("", corpo, count=1).strip()
+    return corpo, alts
+
+
+def pdf_mapear_prova(pdf_bytes, max_pg=120):
+    """Lê o PDF e devolve (questoes_brutas, texto_completo, paginas_sem_texto, total_paginas).
+    Cada questão bruta: num, texto nativo, recorte PNG da prova original, se tem figura."""
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    total = len(doc)
+    textos, paginas_sem_texto, slots, marcas = [], [], [], []
+    esperado = None
+    for n_pg in range(min(total, max_pg)):
+        pg = doc.load_page(n_pg)
+        W, H = pg.rect.width, pg.rect.height
+        texto_pg = pg.get_text("text") or ""
+        textos.append(texto_pg)
+        if len(texto_pg.strip()) < 40:
+            paginas_sem_texto.append(n_pg)
+            continue
+        if "GABARITO" in texto_pg.upper() and len(gabarito_de_texto(texto_pg)) >= 5 and not re.search(r"(?m)^\s*\(?[Bb]\s*[\)\.]\s+\S", texto_pg):
+            continue  # página só de gabarito
+        blocos = [b for b in pg.get_text("blocks") if len(b) >= 5 and str(b[4]).strip() and b[6] == 0] if pg.get_text("blocks") else []
+        uteis = [b for b in blocos if b[1] > H * 0.045 and b[3] < H * 0.955] or blocos
+        direita = [b for b in uteis if b[0] > W * 0.47 and (b[2] - b[0]) < W * 0.56]
+        esquerda = [b for b in uteis if b[2] < W * 0.53]
+        # Duas colunas quando há texto à esquerda e à direita na mesma altura.
+        duas_col = any(l[1] < r[3] and r[1] < l[3] for l in esquerda for r in direita)
+        colunas = [(0, W / 2), (W / 2, W)] if duas_col else [(0, W)]
+        for c_i, (x_a, x_b) in enumerate(colunas):
+            bl_c = [b for b in uteis if (x_a - 2) <= b[0] < x_b - 10] if duas_col else uteis
+            if not bl_c:
+                continue
+            topo, base = min(b[1] for b in bl_c), max(b[3] for b in bl_c)
+            slot = {"pg": n_pg, "x0": x_a, "x1": x_b, "top": topo, "bottom": base, "blocos": sorted(bl_c, key=lambda b: (b[1], b[0]))}
+            slots.append(slot)
+            for b in slot["blocos"]:
+                m = _RE_MARCA_Q.match(str(b[4]))
+                if not m:
+                    continue
+                num = int(m.group(1))
+                if esperado is None:
+                    ok = 1 <= num <= 200
+                else:
+                    ok = esperado <= num <= esperado + 3
+                if ok:
+                    marcas.append({"slot": len(slots) - 1, "y": b[1], "num": num})
+                    esperado = num + 1
+    # Regiões de cada questão: do seu número até o próximo número (atravessando colunas e páginas).
+    questoes = []
+    for i_m, mc in enumerate(marcas):
+        prox = marcas[i_m + 1] if i_m + 1 < len(marcas) else None
+        regioes = []
+        s_i = mc["slot"]
+        y_ini = mc["y"]
+        while s_i < len(slots) and len(regioes) < 3:
+            sl = slots[s_i]
+            y_fim = prox["y"] - 1 if (prox and prox["slot"] == s_i) else sl["bottom"]
+            if y_fim - y_ini > 6:
+                regioes.append((sl, y_ini, y_fim))
+            if prox and prox["slot"] == s_i:
+                break
+            if not prox and s_i > mc["slot"]:
+                break  # última questão: no máximo a coluna/página seguinte
+            s_i += 1
+            if s_i < len(slots):
+                y_ini = slots[s_i]["top"]
+        texto_q, tem_figura, partes_png = [], False, []
+        for sl, y0, y1 in regioes:
+            pg = doc.load_page(sl["pg"])
+            bl_reg = [b for b in sl["blocos"] if b[1] >= y0 - 1 and b[3] <= y1 + 2]
+            x_dir = max([sl["x1"]] + [b[2] for b in bl_reg])  # trechos de largura total não são cortados
+            ret = fitz.Rect(max(0, sl["x0"] - 2), max(0, y0 - 4), min(pg.rect.width, x_dir + 4), min(pg.rect.height, y1 + 4))
+            texto_q.append("\n".join(str(b[4]).strip() for b in bl_reg))
+            try:
+                if any(fitz.Rect(info["bbox"]).intersects(ret) for info in pg.get_image_info()):
+                    tem_figura = True
+                elif sum(1 for d in pg.get_drawings() if fitz.Rect(d["rect"]).intersects(ret) and d["rect"].width * d["rect"].height > 400) >= 3:
+                    tem_figura = True
+            except Exception:
+                pass
+            partes_png.append(pg.get_pixmap(matrix=fitz.Matrix(2.2, 2.2), clip=ret, alpha=False).tobytes("png"))
+        if not partes_png:  # garantia: a questão nunca fica sem a imagem original
+            sl = slots[mc["slot"]]
+            pg = doc.load_page(sl["pg"])
+            ret = fitz.Rect(max(0, sl["x0"] - 2), max(0, mc["y"] - 4), min(pg.rect.width, sl["x1"] + 2), min(pg.rect.height, sl["bottom"] + 4))
+            partes_png.append(pg.get_pixmap(matrix=fitz.Matrix(2.2, 2.2), clip=ret, alpha=False).tobytes("png"))
+            texto_q.append("\n".join(str(b[4]).strip() for b in sl["blocos"] if b[1] >= mc["y"] - 1))
+        texto_final = "\n".join(t for t in texto_q if t).strip()
+        if _RE_FIGURA.search(texto_final):
+            tem_figura = True
+        png = partes_png[0] if len(partes_png) == 1 else _empilhar_png(partes_png)
+        questoes.append({"num": mc["num"], "texto": texto_final, "png": png, "tem_figura": tem_figura})
+    doc.close()
+    return questoes, "\n".join(textos), paginas_sem_texto, total
+
+
+def _empilhar_png(partes):
+    imgs = [Image.open(io.BytesIO(p)).convert("RGB") for p in partes]
+    larg = max(i.width for i in imgs)
+    alt = sum(i.height for i in imgs) + 12 * (len(imgs) - 1)
+    tela = Image.new("RGB", (larg, alt), "white")
+    y = 0
+    for im in imgs:
+        tela.paste(im, (0, y))
+        y += im.height + 12
+    buf = io.BytesIO()
+    tela.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def sim_estruturar_textos(client, itens):
+    """Organiza (num, texto nativo) em questões, copiando o texto fielmente. Devolve {num: dict bruto}."""
+    blocos = "\n\n".join(f"### QUESTÃO {it['num']}\n{it['texto'][:4500]}" for it in itens)
+    prompt = ("Abaixo estão questões extraídas do texto de um PDF de prova de Residência Médica (pode haver quebras de linha erradas, "
+              "hifenização e restos de cabeçalho). Para CADA questão, devolva o enunciado COMPLETO e as alternativas COMPLETAS, copiando o texto "
+              "fielmente: só corrija quebras de linha e hifenização. NÃO resuma, NÃO omita valores, unidades, exames, idades ou dados de tabela. "
+              "Se houver tabela, mantenha os dados em tabela Markdown dentro do enunciado. Mantenha as letras originais das alternativas. "
+              "Em 'correta', indique a resposta pelo seu conhecimento médico atual (será conferida com o gabarito oficial) e em 'comentario' explique em até 3 frases. "
+              "Informe 'area' (Clínica Médica, Cirurgia Geral, Pediatria, Ginecologia e Obstetrícia ou Medicina Preventiva) e 'tema' curto.\n"
+              'Responda SOMENTE com JSON: {"questoes":[{"num":1,"area":"...","tema":"...","enunciado":"...","alternativas":{"A":"...","B":"...","C":"...","D":"...","E":"..."},"correta":"B","comentario":"..."}]}\n\n'
+              + blocos)
+    r = chamar_ia(client, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt}], temperature=0.1,
+                  max_tokens=min(4000, 950 * len(itens) + 300))
+    dados = extrair_json_seguro(r.choices[0].message.content or "")
+    saida = {}
+    for q in (dados.get("questoes") or [] if isinstance(dados, dict) else []):
+        if isinstance(q, dict) and safe_int(q.get("num")):
+            saida[safe_int(q.get("num"))] = q
+    return saida
+
+
+def sim_montar_questao_importada(num, bruta_ia, texto_nativo, gab_oficial):
+    """Junta IA + texto nativo + gabarito oficial numa questão que nunca é descartada."""
+    enun_loc, alts_loc = _parse_questao_local(texto_nativo)
+    base = dict(bruta_ia or {})
+    alts_ia = base.get("alternativas") if isinstance(base.get("alternativas"), dict) else {}
+    # Proteção contra corte: se a IA devolveu bem menos texto que o PDF, usa o texto do PDF.
+    if not str(base.get("enunciado") or "").strip() or (enun_loc and len(str(base.get("enunciado"))) < 0.6 * len(enun_loc)):
+        base["enunciado"] = enun_loc or texto_nativo
+    if len([v for v in alts_ia.values() if str(v).strip()]) < 4 and len(alts_loc) >= 4:
+        base["alternativas"] = alts_loc
+    elif alts_loc:
+        base["alternativas"] = {L: (alts_ia.get(L) if alts_ia.get(L) and len(str(alts_ia.get(L))) >= 0.6 * len(alts_loc.get(L, "")) else alts_loc.get(L, alts_ia.get(L)))
+                                for L in sorted(set(alts_ia) | set(alts_loc))}
+    if len([v for v in (base.get("alternativas") or {}).values() if str(v).strip()]) < 4:
+        # Último recurso: o aluno lê a questão no recorte original e marca a letra.
+        base["alternativas"] = {L: f"Alternativa {L} (veja na questão original)" for L in _LETRAS_SIM}
+        base["so_original"] = True
+    correta_ia = _sim_letra(base.get("correta"))
+    oficial = gab_oficial.get(num)
+    anulada = oficial == "ANULADA"
+    letras_ok = [L for L in _LETRAS_SIM if str((base.get("alternativas") or {}).get(L) or "").strip()]
+    base["correta"] = oficial if (oficial and not anulada) else (correta_ia or (letras_ok[0] if letras_ok else "A"))
+    if base["correta"] not in letras_ok:
+        base["alternativas"] = dict(base.get("alternativas") or {})
+        base["alternativas"][base["correta"]] = base["alternativas"].get(base["correta"]) or f"Alternativa {base['correta']} (veja na questão original)"
+    q = sim_normalizar_questao(base, embaralhar=False, manter_letras=True)
+    if not q:
+        return None
+    q.update({"num": num, "correta_ia": correta_ia, "anulada": anulada,
+              "fonte_gabarito": "oficial" if (oficial and not anulada) else ("anulada" if anulada else "ia")})
+    if base.get("so_original"):
+        q["so_original"] = True
+    return q
+
+
+def sim_resumo_gabarito(prova):
+    qs = prova.get("questoes") or []
+    of = sum(1 for q in qs if q.get("fonte_gabarito") == "oficial")
+    an = sum(1 for q in qs if q.get("anulada"))
+    ia = sum(1 for q in qs if q.get("fonte_gabarito") == "ia")
+    man = sum(1 for q in qs if q.get("fonte_gabarito") == "manual")
+    div = [q.get("num") for q in qs if q.get("fonte_gabarito") in ("oficial", "manual") and q.get("correta_ia") and q.get("correta_ia") != q.get("correta")]
+    return {"total": len(qs), "oficial": of, "anuladas": an, "ia": ia, "manual": man, "divergencias": div}
+
+
+def sim_aplicar_gabarito(prova, gab):
+    """Aplica um gabarito {num: letra|'ANULADA'} às questões do simulado e salva."""
+    novas = []
+    for q in prova.get("questoes") or []:
+        q2 = dict(q)
+        n = safe_int(q2.get("num"))
+        v = gab.get(n)
+        if v == "ANULADA":
+            q2["anulada"], q2["fonte_gabarito"] = True, "anulada"
+        elif v in _LETRAS_SIM:
+            mudou = v != q.get("correta") or bool(q.get("anulada"))
+            q2["anulada"] = False
+            q2["correta"] = v
+            if mudou:
+                q2["fonte_gabarito"] = "manual"
+            elif q.get("fonte_gabarito") == "anulada":
+                q2["fonte_gabarito"] = "oficial"
+            q2.setdefault("alternativas", {})
+            if v not in q2["alternativas"]:
+                q2["alternativas"][v] = f"Alternativa {v} (veja na questão original)"
+        novas.append(q2)
+    db_update("simulados_provas", "simulados_provas", str(prova["id"]), {"questoes": novas})
+    prova["questoes"] = novas
+    return prova
+
+
+def sim_painel_gabarito(prova, chave):
+    """Resumo da importação + gabarito editável (sem mostrar as respostas até o aluno pedir)."""
+    r = sim_resumo_gabarito(prova)
+    st.markdown(f"<div class='rp7-cardhead'><b>Gabarito</b><span>{r['total']} questões</span></div>", unsafe_allow_html=True)
+    linhas = []
+    if r["oficial"]:
+        linhas.append(f"<div class='rp9-alert boa'><i></i><div><b>Gabarito oficial em {r['oficial']} de {r['total']} questões</b><small>É ele que corrige o simulado.</small></div></div>")
+    if r["anuladas"]:
+        linhas.append(f"<div class='rp9-alert media'><i></i><div><b>{r['anuladas']} questão(ões) anulada(s)</b><small>Contam como acerto para todos, como na prova.</small></div></div>")
+    if r["ia"]:
+        linhas.append(f"<div class='rp9-alert media'><i></i><div><b>{r['ia']} questão(ões) sem gabarito oficial</b><small>A resposta foi indicada pela IA. Confira ou envie o gabarito abaixo.</small></div></div>")
+    if r["divergencias"]:
+        linhas.append(f"<div class='rp9-alert alta'><i></i><div><b>A IA discordou do gabarito em {len(r['divergencias'])} questão(ões)</b>"
+                      f"<small>Nº {', '.join(str(x) for x in r['divergencias'][:15])}{'…' if len(r['divergencias']) > 15 else ''}. Vale conferir: podem ser questões polêmicas ou recurso.</small></div></div>")
+    st.markdown("<div class='rp9-alerts'>" + "".join(linhas) + "</div>", unsafe_allow_html=True)
+    with st.expander("Ver ou corrigir o gabarito (mostra as respostas)"):
+        st.caption("Cole o gabarito oficial no formato 1-B, 2-C, 3-anulada… ou edite só as questões que quiser. As outras ficam como estão.")
+        atual = " ".join(f"{q.get('num')}-{'anulada' if q.get('anulada') else q.get('correta')}" for q in prova.get("questoes") or [] if q.get("num"))
+        txt = st.text_area("Gabarito", value=atual, height=110, key=f"{chave}_gab_txt")
+        if st.button("Salvar gabarito", key=f"{chave}_gab_salvar", type="primary"):
+            novo = gabarito_de_texto(txt, exigir_titulo=False)
+            if not novo:
+                st.error("Não reconheci nenhum par número-letra. Use, por exemplo: 1-B 2-C 3-anulada")
+            else:
+                sim_aplicar_gabarito(prova, novo)
+                st.toast(f"Gabarito salvo ({len(novo)} questões).", icon="✅")
+                st.rerun()
+        tabela = [{"Nº": q.get("num") or i + 1, "Gabarito": "Anulada" if q.get("anulada") else q.get("correta"),
+                   "Fonte": {"oficial": "Oficial", "manual": "Você", "anulada": "Oficial (anulada)"}.get(q.get("fonte_gabarito"), "IA"),
+                   "IA indicou": q.get("correta_ia") or "—"} for i, q in enumerate(prova.get("questoes") or [])]
+        rp_tabela(pd.DataFrame(tabela), max_altura=360)
 
 
 def sim_salvar_prova(titulo, origem, questoes, imagens_temp=None):
@@ -2506,7 +2891,7 @@ def sim_salvar_prova(titulo, origem, questoes, imagens_temp=None):
         if n:
             batch.commit()
     limpas = []
-    for q in questoes[:80]:
+    for q in questoes[:200]:
         q2 = {k: v for k, v in q.items() if not str(k).startswith("_")}
         if q.get("_img_tmp") is not None:
             q2["img_doc"] = mapa_doc.get(q["_img_tmp"], "")
@@ -2559,17 +2944,22 @@ def sim_mostrar_imagem(q, chave, altura=380):
         legenda = f"{BANCO_IMAGENS_SIM[q['imagem']]['tipo']} · imagem de licença livre (Wikimedia Commons)"
     elif q.get("img_doc"):
         src = sim_imagem_b64(q["img_doc"])
-        legenda = "Imagem anexada ao simulado"
+        legenda = "Questão original da prova (toque para ampliar)" if q.get("tem_original") else "Imagem anexada ao simulado"
         if not src:
             st.caption("A imagem desta questão não foi encontrada.")
             return
+        try:
+            with Image.open(io.BytesIO(base64.b64decode(src))) as im_dim:
+                altura = int(min(820, max(300, 760 * im_dim.height / max(1, im_dim.width))))
+        except Exception:
+            pass
     if not src:
         return
     if q.get("img_inline", True):
         render_imagem_zoom_seguro(src, chave=f"sim_{chave}", altura=altura)
         st.caption(legenda)
     else:
-        with st.expander("Ver a página original da prova"):
+        with st.expander("Ver a questão como está na prova"):
             render_imagem_zoom_seguro(src, chave=f"simpg_{chave}", altura=altura)
 
 
@@ -2608,15 +2998,75 @@ def _sim_ir(j):
 
 
 def _sim_responder(i, letra):
+    """Toque numa alternativa. Com 'Riscar' ligado, risca/desrisca; senão, seleciona.
+    Modo Prova: a seleção já vale como resposta. Modo Estudo: a seleção só conta ao tocar em Responder."""
     run = st.session_state.get("sim_run")
     if not run or run.get("finalizado"):
         return
-    if run.get("modo") == "Estudo" and i in run["respostas"]:
-        return  # no modo estudo a primeira resposta vale
-    if run["respostas"].get(i) == letra and run.get("modo") != "Estudo":
+    if run.get("riscar"):
+        risc = run.setdefault("riscadas", {}).setdefault(str(i), [])
+        if letra in risc:
+            risc.remove(letra)
+        else:
+            risc.append(letra)
+            if run["respostas"].get(i) == letra and run.get("modo") != "Estudo":
+                run["respostas"].pop(i, None)
+            if run.setdefault("selecao", {}).get(i) == letra:
+                run["selecao"].pop(i, None)
+        return
+    if letra in (run.get("riscadas", {}).get(str(i)) or []):
+        run["riscadas"][str(i)].remove(letra)  # tocar numa riscada a devolve
+    if run.get("modo") == "Estudo":
+        if i in run["respostas"]:
+            return  # já respondida: a primeira resposta vale
+        sel = run.setdefault("selecao", {})
+        if sel.get(i) == letra:
+            sel.pop(i, None)
+        else:
+            sel[i] = letra
+        return
+    if run["respostas"].get(i) == letra:
         run["respostas"].pop(i, None)  # tocar de novo desmarca
     else:
         run["respostas"][i] = letra
+
+
+def _sim_confirmar(i):
+    """Botão Responder. Estudo: confirma e revela o gabarito; depois avança. Prova: avança (ou pede para finalizar na última)."""
+    run = st.session_state.get("sim_run")
+    if not run:
+        return
+    n = len(run["questoes"])
+    if run.get("modo") == "Estudo" and i not in run["respostas"]:
+        sel = (run.get("selecao") or {}).get(i)
+        if not sel:
+            st.toast("Escolha uma alternativa antes de responder.", icon="👆")
+            return
+        run["respostas"][i] = sel
+        return
+    if run.get("modo") != "Estudo" and i not in run["respostas"]:
+        st.toast("Escolha uma alternativa antes de responder.", icon="👆")
+        return
+    if i < n - 1:
+        run["atual"] = i + 1
+    else:
+        faltam = n - len(run["respostas"])
+        if faltam or run.get("marcadas"):
+            st.session_state["sim_conf_fim"] = True
+        else:
+            _sim_finalizar()
+
+
+def _sim_fonte(delta):
+    run = st.session_state.get("sim_run")
+    if run:
+        run["fonte"] = round(max(0.85, min(1.4, float(run.get("fonte", 1.0)) + delta)), 2)
+
+
+def _sim_alternar(chave):
+    run = st.session_state.get("sim_run")
+    if run:
+        run[chave] = not run.get(chave, chave == "ver_img")  # a imagem começa visível
 
 
 def _sim_marcar(i):
@@ -2638,7 +3088,9 @@ def _sim_finalizar():
 
 
 def sim_tela_execucao():
-    """Resolução do simulado. Roda como fragmento: tocar numa alternativa redesenha só esta área."""
+    """Resolução do simulado, no padrão dos apps de questões: cabeçalho 'Questão N', barra de ferramentas,
+    letra em quadrado ao lado do texto e barra inferior com '1 de 30', setas e Responder.
+    Roda como fragmento: cada toque redesenha só esta área."""
     run = st.session_state.get("sim_run")
     if not run:
         return
@@ -2662,76 +3114,113 @@ def sim_tela_execucao():
     resp = run["respostas"]
     marcadas = run.get("marcadas", [])
     estudo = run.get("modo") == "Estudo"
-
-    cab_a, cab_b = st.columns([3, 1])
-    cab_a.markdown(f"<div class='sim-top'><b>{html.escape(run['titulo'])}</b><span>{len(resp)} de {n} respondidas · modo {html.escape(run['modo'].lower())}"
-                   f"{' · ' + str(len(marcadas)) + ' marcada(s)' if marcadas else ''}</span></div>", unsafe_allow_html=True)
-    with cab_b:
-        if fim_ms:
-            _sim_timer(fim_ms)
-    st.progress(len(resp) / n if n else 0)
-
-    # Mapa de questões: número colorido por situação.
+    riscadas = run.get("riscadas", {}).get(str(i)) or []
+    selecionada = resp.get(i) if (not estudo or i in resp) else (run.get("selecao") or {}).get(i)
+    revelar = estudo and i in resp
     T = tokens()
-    css = []
-    with _caixa("simnav"):
-        for j in range(n):
-            st.button(str(j + 1), key=f"simnav_{j}", on_click=_sim_ir, args=(j,), type="primary" if j == i else "secondary")
-            if j == i:
-                continue
-            if j in resp:
-                if estudo:
-                    cor = T["b_verde"] if resp[j] == qs[j]["correta"] else T["b_vermelho"]
-                    css.append(f".st-key-simnav_{j} button{{background:color-mix(in srgb,{cor} 18%,var(--rp-surface))!important;border-color:{cor}!important}}")
-                else:
-                    css.append(f".st-key-simnav_{j} button{{background:var(--rp-brand-soft)!important;border-color:var(--rp-brand)!important}}")
-            if j in marcadas:
-                css.append(f".st-key-simnav_{j} button{{box-shadow:inset 0 -3px 0 {T['b_amarelo']}!important}}")
+    css = [f".st-key-simq {{ --simf:{float(run.get('fonte', 1.0))}; }}"]
 
-    with st.container(border=True):
-        meta = " · ".join(x for x in [q.get("area"), q.get("tema")] if x and x != "Geral")
-        st.markdown(f"<div class='sim-meta'><span>Questão {i + 1} de {n}</span>{'<em>' + html.escape(meta) + '</em>' if meta else ''}"
-                    f"{'<b>Marcada para revisar</b>' if i in marcadas else ''}</div>", unsafe_allow_html=True)
-        st.markdown(str(q.get("enunciado", "")).replace("$", "\\$"))
-        sim_mostrar_imagem(q, chave=f"{run.get('prova_id') or 'x'}_{run['idx_orig'][i] if i < len(run.get('idx_orig', [])) else i}")
-        revelar = estudo and i in resp
-        with _caixa(f"simalts_{i}"):
-            for L, txt in q["alternativas"].items():
-                st.button(f"**{L})**  {_md_esc(txt)}", key=f"simopt_{i}_{L}", on_click=_sim_responder, args=(i, L),
-                          use_container_width=True, disabled=revelar,
-                          type="primary" if (resp.get(i) == L and not revelar) else "secondary")
-        if revelar:
-            ok = resp[i] == q["correta"]
-            css.append(f".st-key-simopt_{i}_{q['correta']} button{{background:color-mix(in srgb,{T['b_verde']} 16%,var(--rp-surface))!important;border:1.5px solid {T['b_verde']}!important}}")
-            if not ok:
-                css.append(f".st-key-simopt_{i}_{resp[i]} button{{background:color-mix(in srgb,{T['b_vermelho']} 14%,var(--rp-surface))!important;border:1.5px solid {T['b_vermelho']}!important}}")
-            st.markdown(f"<div class='rp9-alert {'boa' if ok else 'alta'}'><i></i><div><b>{'Você acertou' if ok else 'Resposta: ' + q['correta']}</b>"
-                        f"<small>{html.escape(q.get('comentario') or 'Sem comentário para esta questão.')}</small></div></div>", unsafe_allow_html=True)
-    if css:
-        st.markdown("<style>" + "".join(css) + "</style>", unsafe_allow_html=True)
-
-    with _caixa("rprow_simnavbar"):
-        c1, c2, c3 = st.columns(3)
-        c1.button("← Anterior", key="sim_prev", on_click=_sim_ir, args=(i - 1,), disabled=i == 0, use_container_width=True)
-        c2.button("Desmarcar" if i in marcadas else "Marcar", key="sim_mark", on_click=_sim_marcar, args=(i,), use_container_width=True,
-                  help="Marque para voltar a esta questão antes de finalizar")
-        c3.button("Próxima →", key="sim_next", on_click=_sim_ir, args=(i + 1,), disabled=i == n - 1, type="primary", use_container_width=True)
-
-    em_branco = n - len(resp)
-
-    def _pedir_fim():
-        if em_branco or marcadas:
-            st.session_state["sim_conf_fim"] = True
-        else:
-            _sim_finalizar()
+    # ---------- Cabeçalho: Questão N · mapa · finalizar ----------
+    with _caixa("rprow_simhead"):
+        h1, h2, h3 = st.columns([3.2, 0.8, 1.3])
+        h1.markdown(f"<div class='simh-t'><b>Questão {i + 1}</b><span>{html.escape(run['titulo'])} · {len(resp)} de {n} respondidas</span></div>",
+                    unsafe_allow_html=True)
+        h2.button("Mapa", key="sim_mapa_btn", icon=":material/format_list_numbered:", on_click=_sim_alternar, args=("mapa",),
+                  help="Mapa das questões", use_container_width=True, type="primary" if run.get("mapa") else "secondary")
+        h3.button("Finalizar", key="sim_fim", use_container_width=True,
+                  on_click=lambda: st.session_state.update(sim_conf_fim=True) if (n - len(resp) or marcadas) else _sim_finalizar())
+    if fim_ms:
+        _sim_timer(fim_ms)
+    st.markdown(f"<div class='simh-prog'><i style='width:{len(resp) / n * 100 if n else 0:.1f}%'></i></div>", unsafe_allow_html=True)
 
     if st.session_state.get("sim_conf_fim"):
-        st.warning(f"Ainda há {em_branco} questão(ões) em branco" + (f" e {len(marcadas)} marcada(s)" if marcadas else "") + ". Finalizar mesmo assim?")
-        f1, f2 = st.columns(2)
-        f1.button("Sim, finalizar", key="sim_fim_ok", type="primary", on_click=_sim_finalizar, use_container_width=True)
-        f2.button("Continuar resolvendo", key="sim_fim_cancel", on_click=lambda: st.session_state.pop("sim_conf_fim", None), use_container_width=True)
+        em_branco = n - len(resp)
+        with st.container(border=True):
+            st.markdown(f"<div class='rp9-alert media'><i></i><div><b>Finalizar o simulado?</b><small>{em_branco} em branco"
+                        f"{f' · {len(marcadas)} marcada(s) para revisar' if marcadas else ''}. Questões em branco contam como erro.</small></div></div>",
+                        unsafe_allow_html=True)
+            with _caixa("rprow_simconf"):
+                f1, f2 = st.columns(2)
+                f1.button("Sim, finalizar", key="sim_fim_ok", type="primary", on_click=_sim_finalizar, use_container_width=True)
+                f2.button("Continuar resolvendo", key="sim_fim_cancel", on_click=lambda: st.session_state.pop("sim_conf_fim", None), use_container_width=True)
+
+    # ---------- Mapa das questões (abre pelo ícone de lista) ----------
+    if run.get("mapa"):
+        with _caixa("simnav"):
+            for j in range(n):
+                st.button(str(j + 1), key=f"simnav_{j}", on_click=_sim_ir, args=(j,), type="primary" if j == i else "secondary")
+                if j == i:
+                    continue
+                if j in resp:
+                    if estudo:
+                        cor = T["b_verde"] if sim_acertou(qs[j], resp[j]) else T["b_vermelho"]
+                        css.append(f".st-key-simnav_{j} button{{background:color-mix(in srgb,{cor} 18%,var(--rp-surface))!important;border-color:{cor}!important}}")
+                    else:
+                        css.append(f".st-key-simnav_{j} button{{background:var(--rp-brand-soft)!important;border-color:var(--rp-brand)!important}}")
+                if j in marcadas:
+                    css.append(f".st-key-simnav_{j} button{{box-shadow:inset 0 -3px 0 {T['b_amarelo']}!important}}")
+        st.markdown("<div class='ext-leg'><span><i style='background:var(--rp-brand)'></i>respondida</span>"
+                    "<span><i style='background:var(--rp-b-amarelo)'></i>marcada para revisar</span></div>", unsafe_allow_html=True)
+
+    # ---------- Ferramentas ----------
+    with _caixa("simtools"):
+        st.button("A−", key="sim_fmenos", on_click=_sim_fonte, args=(-0.08,), help="Diminuir letra")
+        st.button("A+", key="sim_fmais", on_click=_sim_fonte, args=(0.08,), help="Aumentar letra")
+        st.button("Riscar", key="sim_riscar", icon=":material/strikethrough_s:", on_click=_sim_alternar, args=("riscar",),
+                  type="primary" if run.get("riscar") else "secondary", help="Ligado: tocar numa alternativa risca ou devolve")
+        st.button("Marcada" if i in marcadas else "Marcar", key="sim_mark", icon=":material/bookmark:", on_click=_sim_marcar, args=(i,),
+                  type="primary" if i in marcadas else "secondary", help="Marcar para revisar antes de finalizar")
+        if q.get("img_doc") or q.get("imagem"):
+            st.button("Imagem", key="sim_img_btn", icon=":material/image:", on_click=_sim_alternar, args=("ver_img",),
+                      type="primary" if run.get("ver_img", True) else "secondary", help="Mostrar ou esconder a imagem / questão original")
+
+    # ---------- Enunciado e alternativas ----------
+    with _caixa("simq"):
+        meta = " · ".join(x for x in [f"nº {q['num']} da prova" if q.get("num") else "", q.get("area"), q.get("tema")] if x and x != "Geral")
+        if meta or i in marcadas:
+            st.markdown(f"<div class='sim-meta'>{'<em>' + html.escape(meta) + '</em>' if meta else ''}{'<b>Marcada para revisar</b>' if i in marcadas else ''}</div>",
+                        unsafe_allow_html=True)
+        st.markdown(str(q.get("enunciado", "")).replace("$", "\\$"))
+        if run.get("ver_img", True):
+            sim_mostrar_imagem(q, chave=f"{run.get('prova_id') or 'x'}_{run['idx_orig'][i] if i < len(run.get('idx_orig', [])) else i}")
+        if run.get("riscar"):
+            st.markdown("<div class='sim-riscar-aviso'>Modo riscar ligado: toque nas alternativas que quer eliminar.</div>", unsafe_allow_html=True)
+        with _caixa(f"simalts_{i}"):
+            for L, txt in q["alternativas"].items():
+                st.button(f"**{L}**{_md_esc(txt)}", key=f"simopt_{i}_{L}", on_click=_sim_responder, args=(i, L),
+                          use_container_width=True, disabled=revelar)
+                k_ = f".st-key-simopt_{i}_{L}"
+                if revelar and L == q["correta"] and not q.get("anulada"):
+                    css.append(f"{k_} button p strong{{background:{T['b_verde']}!important;border-color:{T['b_verde']}!important;color:#fff!important}}"
+                               f"{k_} button{{background:color-mix(in srgb,{T['b_verde']} 10%,transparent)!important}}")
+                elif revelar and L == resp.get(i):
+                    css.append(f"{k_} button p strong{{background:{T['b_vermelho']}!important;border-color:{T['b_vermelho']}!important;color:#fff!important}}"
+                               f"{k_} button{{background:color-mix(in srgb,{T['b_vermelho']} 9%,transparent)!important}}")
+                elif L == selecionada:
+                    css.append(f"{k_} button p strong{{background:var(--rp-btn)!important;border-color:var(--rp-btn)!important;color:var(--rp-on-btn)!important}}"
+                               f"{k_} button{{background:var(--rp-brand-soft)!important}}")
+                if L in riscadas:
+                    css.append(f"{k_} button p{{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.42}}")
+        if revelar:
+            ok = sim_acertou(q, resp[i])
+            fonte_txt = {"oficial": "gabarito oficial", "manual": "seu gabarito", "anulada": "gabarito oficial"}.get(q.get("fonte_gabarito"), "indicada pela IA" if q.get("fonte_gabarito") == "ia" else "")
+            titulo_fb = ("Questão anulada: conta como acerto" if q.get("anulada") else ("Você acertou" if ok else "Resposta: " + q["correta"])) + (f" · {fonte_txt}" if fonte_txt else "")
+            st.markdown(f"<div class='rp9-alert {'boa' if ok else 'alta'}'><i></i><div><b>{titulo_fb}</b>"
+                        f"<small>{html.escape(q.get('comentario') or 'Sem comentário para esta questão.')}</small></div></div>", unsafe_allow_html=True)
+    st.markdown("<style>" + "".join(css) + "</style>", unsafe_allow_html=True)
+
+    # ---------- Barra inferior: 1 de 30 · ‹ · Responder · › ----------
+    if estudo:
+        rot_resp = ("Ver resultado" if i == n - 1 else "Próxima") if revelar else "Responder"
     else:
-        st.button("Finalizar simulado", key="sim_fim", on_click=_pedir_fim, use_container_width=True)
+        rot_resp = "Responder" if i < n - 1 else "Responder e finalizar"
+    with _caixa("simbar"):
+        st.markdown(f"<div class='simbar-cont'>{i + 1} de {n}</div>", unsafe_allow_html=True)
+        with _caixa("rprow_simbarbtn"):
+            b1, b2, b3 = st.columns([1, 3.2, 1])
+            b1.button("Anterior", key="sim_prev", icon=":material/chevron_left:", on_click=_sim_ir, args=(i - 1,), disabled=i == 0, use_container_width=True)
+            b2.button(rot_resp, key="sim_responder", type="primary", on_click=_sim_confirmar, args=(i,), use_container_width=True)
+            b3.button("Próxima", key="sim_next", icon=":material/chevron_right:", on_click=_sim_ir, args=(i + 1,), disabled=i == n - 1, use_container_width=True)
 
 
 def _sim_lancar_desempenho(run, destino):
@@ -2741,7 +3230,7 @@ def _sim_lancar_desempenho(run, destino):
     for i, q in enumerate(qs):
         tema = q.get("tema") or f"Simulado · {run['titulo'][:40]}"
         g = grupos.setdefault((q.get("area") or "Geral", tema), [0, 0])
-        if resp.get(i) == q["correta"]:
+        if sim_acertou(q, resp.get(i)):
             g[0] += 1
         else:
             g[1] += 1
@@ -2762,11 +3251,11 @@ def _sim_lancar_desempenho(run, destino):
 def sim_tela_resultado(run):
     qs, resp = run["questoes"], run["respostas"]
     n = len(qs)
-    acertos = sum(1 for i, q in enumerate(qs) if resp.get(i) == q["correta"])
-    brancos = sum(1 for i in range(n) if i not in resp)
+    acertos = sum(1 for i, q in enumerate(qs) if sim_acertou(q, resp.get(i)))
+    brancos = sum(1 for i, q in enumerate(qs) if i not in resp and not q.get("anulada"))
     erros = n - acertos - brancos
     pct = acertos / n * 100 if n else 0
-    erradas_orig = [run["idx_orig"][i] for i, q in enumerate(qs) if resp.get(i) != q["correta"] and i < len(run.get("idx_orig", []))]
+    erradas_orig = [run["idx_orig"][i] for i, q in enumerate(qs) if not sim_acertou(q, resp.get(i)) and i < len(run.get("idx_orig", []))]
 
     if not run.get("salvo"):
         run["salvo"] = True
@@ -2801,7 +3290,7 @@ def sim_tela_resultado(run):
     por_area = {}
     for i, q in enumerate(qs):
         a = por_area.setdefault(q.get("area") or "Geral", [0, 0])
-        a[0 if resp.get(i) == q["correta"] else 1] += 1
+        a[0 if sim_acertou(q, resp.get(i)) else 1] += 1
     if len(por_area) > 1:
         st.markdown("<div class='rp-dash-section'>Por área</div>", unsafe_allow_html=True)
         rp_tabela_cor(pd.DataFrame([{"Área": a, "Questões": v[0] + v[1], "Acertos": v[0], "% Acertos": f"{v[0] / (v[0] + v[1]) * 100:.0f}%"}
@@ -2823,15 +3312,36 @@ def sim_tela_resultado(run):
                     mostrar_erro("Não foi possível lançar o resultado", exc)
             l2.button("Lançar resultado", key="sim_lancar", type="primary", use_container_width=True, on_click=_cb_lancar, args=(destino,))
 
+    st.markdown("<div class='rp-dash-section'>Gabarito</div>", unsafe_allow_html=True)
+    rs_g = sim_resumo_gabarito({"questoes": qs})
+    partes_g = []
+    if rs_g["oficial"]: partes_g.append(f"{rs_g['oficial']} pelo gabarito oficial")
+    if rs_g["manual"]: partes_g.append(f"{rs_g['manual']} pelo gabarito que você informou")
+    if rs_g["anuladas"]: partes_g.append(f"{rs_g['anuladas']} anulada(s), contadas como acerto")
+    if rs_g["ia"]: partes_g.append(f"{rs_g['ia']} com resposta indicada pela IA")
+    if partes_g:
+        st.caption("Correção: " + "; ".join(partes_g) + ".")
+    with st.expander("Gabarito completo e suas respostas", expanded=True):
+        linhas_g = []
+        for i, q in enumerate(qs):
+            r_g = resp.get(i)
+            linhas_g.append({"Nº": q.get("num") or i + 1, "Sua resposta": r_g or "—",
+                             "Gabarito": "Anulada" if q.get("anulada") else q.get("correta"),
+                             "% Acertos": "100%" if sim_acertou(q, r_g) else "0%",
+                             "Fonte": {"oficial": "Oficial", "manual": "Você", "anulada": "Oficial"}.get(q.get("fonte_gabarito"), "IA" if q.get("fonte_gabarito") == "ia" else "Simulado")})
+        df_g = pd.DataFrame(linhas_g)
+        df_g["Resultado"] = ["Anulada" if q.get("anulada") else ("Certa" if sim_acertou(q, resp.get(i)) else ("Em branco" if resp.get(i) is None else "Errada")) for i, q in enumerate(qs)]
+        rp_tabela_cor(df_g[["Nº", "Sua resposta", "Gabarito", "Resultado", "% Acertos", "Fonte"]], coluna="% Acertos", max_altura=420)
+
     st.markdown("<div class='rp-dash-section'>Correção</div>", unsafe_allow_html=True)
     filtro = st.radio("Mostrar", ["Erradas e em branco", "Todas", "Certas"], horizontal=True, key="sim_res_filtro", label_visibility="collapsed")
     for i, q in enumerate(qs):
         r_i = resp.get(i)
-        certo = r_i == q["correta"]
+        certo = sim_acertou(q, r_i)
         if (filtro == "Certas" and not certo) or (filtro == "Erradas e em branco" and certo):
             continue
-        rot = "✓" if certo else ("—" if r_i is None else "✗")
-        with st.expander(f"{rot}  Questão {i + 1}" + (f" · {q.get('tema')}" if q.get("tema") else "")):
+        rot = "⊘" if q.get("anulada") else ("✓" if certo else ("—" if r_i is None else "✗"))
+        with st.expander(f"{rot}  Questão {i + 1}" + (f" (nº {q['num']})" if q.get("num") else "") + (f" · {q.get('tema')}" if q.get("tema") else "") + (" · anulada" if q.get("anulada") else "")):
             st.markdown(str(q.get("enunciado", "")).replace("$", "\\$"))
             sim_mostrar_imagem(q, chave=f"res_{run.get('prova_id') or 'x'}_{i}", altura=320)
             linhas = []
@@ -2855,7 +3365,7 @@ def sim_tela_resultado(run):
             novo["idx_orig"] = [mapa_orig[k] if k < len(mapa_orig) else k for k in novo["idx_orig"]]
 
     b1.button("Refazer tudo", key="sim_refazer", use_container_width=True, on_click=_refazer, args=(None, run.get("modo", "Prova"), run.get("dur_min", 0)))
-    erradas_local = [i for i, q in enumerate(qs) if resp.get(i) != q["correta"]]
+    erradas_local = [i for i, q in enumerate(qs) if not sim_acertou(q, resp.get(i))]
     b2.button(f"Refazer só as erradas ({len(erradas_local)})", key="sim_refazer_err", use_container_width=True,
               disabled=not erradas_local, on_click=_refazer, args=(erradas_local, "Estudo", 0))
     if b3.button("Fechar", key="sim_fechar", type="primary", use_container_width=True):
@@ -7188,7 +7698,7 @@ else:
             with _rp_box("rprow_simtopo"):
                 t1, t2 = st.columns([3, 1])
                 t1.caption("Seu progresso fica salvo enquanto você estiver logado. Pode pausar e voltar depois.")
-                if not run_sim.get("finalizado") and t2.button("Pausar", key="sim_pausar", use_container_width=True):
+                if not run_sim.get("finalizado") and _rp_btn(t2, "Pausar", ":material/arrow_back:", key="sim_pausar", use_container_width=True):
                     ss["sim_pausado"] = True
                     st.rerun()
             if hasattr(st, "fragment"):
@@ -7255,6 +7765,11 @@ else:
                                         f"{formatar_data_br(str(p_s.get('criado_em', ''))[:10])}"
                                         f"{' · feito ' + str(safe_int(p_s.get('tentativas'))) + 'x' if safe_int(p_s.get('tentativas')) else ''}</small></div>{nota_html}</div>",
                                         unsafe_allow_html=True)
+                            if p_s.get("origem") == "prova":
+                                rs_p = sim_resumo_gabarito(p_s)
+                                st.caption(f"Gabarito: {rs_p['oficial'] + rs_p['manual']} oficial/informado · {rs_p['anuladas']} anulada(s) · {rs_p['ia']} pela IA")
+                                if st.toggle("Ver e corrigir gabarito", key=f"simgab_{pid}"):
+                                    sim_painel_gabarito(p_s, f"simgab_{pid}")
                             with _rp_box(f"rprow_simbtn_{pid}"):
                                 b1, b2, b3 = st.columns([1.3, 1.5, 1])
                                 if b1.button("Fazer", key=f"sim_go_{pid}", type="primary", use_container_width=True):
@@ -7483,8 +7998,8 @@ else:
 
             # ---------------------------- IMPORTAR PROVA ----------------------------
             if _sec_sim == "Importar prova":
-                st.caption("Envie a prova em PDF ou prints das páginas. A IA transcreve as questões e indica o gabarito quando ele não estiver na página. "
-                           "Questões com figura mostram a página original junto, com zoom.")
+                st.caption("Envie a prova em PDF (ou prints das páginas). O texto é copiado do próprio PDF, cada questão guarda um recorte da prova original "
+                           "com figuras, tabelas e exames, e o gabarito oficial é lido do PDF ou do arquivo que você enviar. É ele que corrige o simulado.")
                 fila_p = ss.setdefault("simp_fila", [])
                 with st.container(border=True):
                     p1, p2 = st.columns(2)
@@ -7499,54 +8014,175 @@ else:
                                 fila_p.append({"hash": h_p, "bytes": buf_p.getvalue()})
                     if fila_p:
                         st.caption(f"{len(fila_p)} print(s) colado(s).")
+                    st.markdown("**Gabarito** <span style='color:var(--rp-muted);font-size:.85rem'>· opcional se ele já estiver no fim do PDF</span>", unsafe_allow_html=True)
+                    gq1, gq2 = st.columns(2)
+                    gab_arq = gq1.file_uploader("Arquivo do gabarito (PDF ou imagem)", type=["pdf", "png", "jpg", "jpeg", "webp"], key="simp_gab_arq")
+                    gab_txt = gq2.text_area("Ou cole o gabarito", key="simp_gab_txt", height=96, placeholder="1-B 2-C 3-A 4-anulada …")
                     pg1, pg2 = st.columns(2)
                     titulo_p = pg1.text_input("Nome da prova", key="simp_titulo", placeholder="Ex.: USP-SP 2024 · R1")
-                    max_pg = int(pg2.number_input("Ler até quantas páginas do PDF", 1, 60, 20, key="simp_maxpg"))
+                    max_pg = int(pg2.number_input("Ler até quantas páginas do PDF", 1, 200, 80, key="simp_maxpg"))
                 modo_p, crono_p, minq_p = _opcoes_resolucao("simimp")
-                if (pdf_p or imgs_p or fila_p) and st.button("Importar e começar", type="primary", use_container_width=True, key="simp_go"):
+
+                if (pdf_p or imgs_p or fila_p) and st.button("Importar prova", type="primary", use_container_width=True, key="simp_go"):
                     client_p = get_ia_client()
                     if not client_p:
                         st.error("IA não conectada. Configure a GROQ_KEY nos Secrets.")
                     else:
-                        paginas = []  # bytes de imagem de cada página
-                        if pdf_p:
+                        prog_p = st.progress(0.0, text="Lendo o gabarito…")
+                        avisos_imp = []
+                        # 1) Gabarito enviado à parte (tem prioridade sobre o do PDF)
+                        gab_sep = gabarito_de_texto(gab_txt, exigir_titulo=False) if gab_txt.strip() else {}
+                        if gab_arq is not None:
                             try:
-                                if fitz is not None:
-                                    doc_pp = fitz.open(stream=pdf_p.getvalue(), filetype="pdf")
-                                    for n_pg in range(min(len(doc_pp), max_pg)):
-                                        paginas.append(doc_pp.load_page(n_pg).get_pixmap(matrix=fitz.Matrix(1.7, 1.7), alpha=False).tobytes("png"))
-                                    doc_pp.close()
+                                if gab_arq.name.lower().endswith(".pdf") and fitz is not None:
+                                    dgab = fitz.open(stream=gab_arq.getvalue(), filetype="pdf")
+                                    txt_gab = "\n".join((pg.get_text("text") or "") for pg in dgab)
+                                    achado = gabarito_de_texto(txt_gab, exigir_titulo=False)
+                                    if len(achado) < 3:
+                                        for pg in list(dgab)[:4]:
+                                            achado.update(gabarito_por_imagem(client_p, otimizar_imagem_para_api(pg.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).tobytes("png"), max_size=1600)))
+                                    dgab.close()
                                 else:
-                                    from pdf2image import convert_from_bytes
-                                    for img_pg in convert_from_bytes(pdf_p.getvalue(), dpi=130)[:max_pg]:
-                                        b_pg = io.BytesIO(); img_pg.save(b_pg, format="PNG"); paginas.append(b_pg.getvalue())
-                            except Exception as e_pdf:
-                                mostrar_erro("Leitura do PDF", e_pdf)
-                        paginas += [u.getvalue() for u in (imgs_p or [])] + [x["bytes"] for x in fila_p]
+                                    achado = gabarito_por_imagem(client_p, otimizar_imagem_para_api(gab_arq.getvalue(), max_size=1600))
+                                gab_sep = {**achado, **gab_sep}
+                            except Exception as e_g:
+                                mostrar_erro("Leitura do gabarito", e_g)
+                        # 2) PDF: mapa das questões com texto nativo e recortes
+                        brutas, texto_pdf, pags_scan, paginas_img = [], "", [], []
+                        if pdf_p:
+                            prog_p.progress(0.05, text="Lendo o PDF e recortando as questões…")
+                            if fitz is None:
+                                st.error("O leitor de PDF (PyMuPDF) não está instalado no servidor. Adicione 'pymupdf' ao requirements.txt.")
+                            else:
+                                try:
+                                    brutas, texto_pdf, pags_scan, total_pg = pdf_mapear_prova(pdf_p.getvalue(), max_pg)
+                                    if total_pg > max_pg:
+                                        avisos_imp.append(f"O PDF tem {total_pg} páginas e foram lidas {max_pg}. Aumente o limite para ler tudo.")
+                                    if pags_scan:
+                                        dsc = fitz.open(stream=pdf_p.getvalue(), filetype="pdf")
+                                        for n_pg in pags_scan:
+                                            paginas_img.append(dsc.load_page(n_pg).get_pixmap(matrix=fitz.Matrix(1.8, 1.8), alpha=False).tobytes("png"))
+                                        dsc.close()
+                                except Exception as e_pdf:
+                                    mostrar_erro("Leitura do PDF", e_pdf)
+                        gab_pdf = gabarito_de_texto(texto_pdf) if texto_pdf else {}
+                        gab = {**gab_pdf, **gab_sep}
+                        paginas_img += [u.getvalue() for u in (imgs_p or [])] + [x["bytes"] for x in fila_p]
+
+                        # 3) Questões com texto: a IA organiza, o texto do PDF garante que nada falte
                         imagens_p, questoes_p = [], []
-                        prog_p = st.progress(0.0, text="Lendo as páginas…")
-                        for n_pg, raw_pg in enumerate(paginas):
+                        lote = 4 if _sim_lote_maximo() > 1 else 1
+                        estruturadas = {}
+                        lotes = [brutas[i:i + lote] for i in range(0, len(brutas), lote)]
+                        for i_l, lt in enumerate(lotes):
+                            for tentativa in range(3):
+                                try:
+                                    estruturadas.update(sim_estruturar_textos(client_p, lt))
+                                    break
+                                except Exception as e_l:
+                                    if ("429" in str(e_l) or "rate" in str(e_l).lower()) and tentativa < 2:
+                                        prog_p.progress(min(.9, .1 + .7 * i_l / max(1, len(lotes))), text="Limite da IA por minuto: aguardando para continuar…")
+                                        time.sleep(20)
+                                        continue
+                                    print(f"[importar] lote {i_l}: {type(e_l).__name__}: {e_l}")
+                                    break
+                            prog_p.progress(min(.9, .1 + .7 * (i_l + 1) / max(1, len(lotes))), text=f"Organizando questões… {min(len(brutas), (i_l + 1) * lote)} de {len(brutas)}")
+                        for qb in brutas:
+                            q_i = sim_montar_questao_importada(qb["num"], estruturadas.get(qb["num"]), qb["texto"], gab)
+                            if not q_i:
+                                continue
+                            imagens_p.append(armazenar_imagem_nota_alta_qualidade(qb["png"]))
+                            q_i["_img_tmp"] = len(imagens_p) - 1
+                            q_i["img_inline"] = bool(qb["tem_figura"] or q_i.get("so_original"))
+                            q_i["tem_original"] = True
+                            questoes_p.append(q_i)
+
+                        # 4) Páginas escaneadas ou prints: leitura por imagem
+                        sem_questao = []
+                        for n_pg, raw_pg in enumerate(paginas_img):
                             api_pg = otimizar_imagem_para_api(raw_pg, max_size=1400)
-                            try:
-                                novas_p = sim_extrair_de_pagina(client_p, api_pg) if api_pg else []
-                            except Exception as e_p:
-                                mostrar_erro(f"Página {n_pg + 1}", e_p)
-                                novas_p = []
-                                if "429" in str(e_p):
+                            novas_p = []
+                            for tentativa in range(3):
+                                try:
+                                    novas_p = sim_extrair_de_pagina(client_p, api_pg) if api_pg else []
+                                    break
+                                except Exception as e_p:
+                                    if "429" in str(e_p) and tentativa < 2:
+                                        time.sleep(20); continue
+                                    mostrar_erro(f"Página {n_pg + 1}", e_p)
                                     break
                             if novas_p:
                                 imagens_p.append(armazenar_imagem_nota_alta_qualidade(raw_pg))
                                 for q_p in novas_p:
                                     q_p["_img_tmp"] = len(imagens_p) - 1
+                                    q_p["tem_original"] = True
                                     questoes_p.append(q_p)
-                            prog_p.progress((n_pg + 1) / max(1, len(paginas)), text=f"Página {n_pg + 1} de {len(paginas)} · {len(questoes_p)} questões")
+                            else:
+                                sem_questao.append(api_pg)
+                            prog_p.progress(min(.97, .8 + .17 * (n_pg + 1) / max(1, len(paginas_img))), text=f"Lendo imagens… página {n_pg + 1} de {len(paginas_img)}")
+                        if not gab and sem_questao:  # páginas sem questão podem ser o gabarito
+                            for api_pg in sem_questao[-3:]:
+                                try:
+                                    gab.update(gabarito_por_imagem(client_p, api_pg))
+                                except Exception:
+                                    pass
+                        # Gabarito oficial também nas questões lidas por imagem
+                        for q_p in questoes_p:
+                            if q_p.get("fonte_gabarito"):
+                                continue
+                            q_p.setdefault("correta_ia", q_p.get("correta"))
+                            ofi = gab.get(safe_int(q_p.get("num")))
+                            if ofi == "ANULADA":
+                                q_p["anulada"], q_p["fonte_gabarito"] = True, "anulada"
+                            elif ofi in _LETRAS_SIM:
+                                q_p["correta"], q_p["fonte_gabarito"] = ofi, "oficial"
+                                q_p["alternativas"].setdefault(ofi, f"Alternativa {ofi} (veja na questão original)")
+                            else:
+                                q_p["fonte_gabarito"] = "ia"
+                        # Uma questão por número, em ordem
+                        vistos_n, finais = set(), []
+                        for q_f in sorted(questoes_p, key=lambda q: (safe_int(q.get("num")) or 9999)):
+                            n_f = safe_int(q_f.get("num"))
+                            if n_f and n_f in vistos_n:
+                                continue
+                            vistos_n.add(n_f)
+                            finais.append(q_f)
                         prog_p.empty()
-                        if not questoes_p:
-                            st.warning("Nenhuma questão encontrada. Confira se as páginas estão legíveis.")
+                        if not finais:
+                            st.warning("Nenhuma questão encontrada. Confira se o PDF ou as páginas estão legíveis.")
                         else:
-                            prova_p = sim_salvar_prova(titulo_p.strip() or f"Prova importada · {hoje.strftime('%d/%m')}", "prova", questoes_p, imagens_p)
+                            nums = sorted(n for n in vistos_n if n)
+                            faltando = sorted(set(range(nums[0], nums[-1] + 1)) - set(nums)) if nums else []
+                            if faltando:
+                                avisos_imp.append(f"Não localizei as questões nº {', '.join(map(str, faltando[:20]))}{'…' if len(faltando) > 20 else ''}. "
+                                                  "Confira se essas páginas estão no arquivo.")
+                            sem_gab = [safe_int(q.get("num")) for q in finais if q.get("fonte_gabarito") == "ia"]
+                            if gab and sem_gab:
+                                avisos_imp.append(f"O gabarito não trouxe as questões nº {', '.join(map(str, sem_gab[:20]))}: a IA indicou a resposta delas.")
+                            prova_p = sim_salvar_prova(titulo_p.strip() or f"Prova importada · {hoje.strftime('%d/%m')}", "prova", finais, imagens_p)
+                            prova_p["avisos_importacao"] = avisos_imp
+                            db_update("simulados_provas", "simulados_provas", str(prova_p["id"]), {"avisos_importacao": avisos_imp})
                             ss["simp_fila"] = []
-                            _comecar(prova_p, modo_p, crono_p, minq_p)
+                            ss["simp_resumo"] = prova_p["id"]
+                            st.rerun()
+
+                prova_res = next((p for p in (dados_simulados_provas or []) if str(p.get("id")) == str(ss.get("simp_resumo"))), None)
+                if prova_res:
+                    with st.container(border=True):
+                        qs_r = prova_res.get("questoes") or []
+                        n_fig = sum(1 for q in qs_r if q.get("img_inline"))
+                        st.markdown(f"<div class='rp7-cardhead'><b>Prova importada: {html.escape(str(prova_res.get('titulo', '')))}</b>"
+                                    f"<span>{len(qs_r)} questões · {n_fig} com figura, tabela ou exame · todas com a questão original anexada</span></div>", unsafe_allow_html=True)
+                        for av in prova_res.get("avisos_importacao") or []:
+                            st.warning(av)
+                        sim_painel_gabarito(prova_res, "simpres")
+                        ri1, ri2 = st.columns(2)
+                        if ri1.button("Começar simulado", type="primary", use_container_width=True, key="simp_comecar"):
+                            ss.pop("simp_resumo", None)
+                            _comecar(prova_res, modo_p, crono_p, minq_p)
+                        if ri2.button("Fechar", use_container_width=True, key="simp_fechar_res"):
+                            ss.pop("simp_resumo", None)
+                            st.rerun()
 
             # ---------------------------- DESEMPENHO ----------------------------
             if _sec_sim == "Desempenho":
