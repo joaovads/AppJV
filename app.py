@@ -333,11 +333,11 @@ textarea {{ line-height:1.6 !important; }}
 /* ---------- Feedback ---------- */
 [data-testid="stAlert"] {{ border-radius:var(--rp-r-box) !important; }}
 [data-testid="stAlert"] > div {{ border-radius:var(--rp-r-box) !important; }}
-div[role="alert"]:has([data-testid="stAlertContentInfo"]) {{ background:color-mix(in srgb, var(--rp-b-azul) 9%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-azul) 30%, var(--rp-border)) !important; color:var(--rp-text) !important; }}
-div[role="alert"]:has([data-testid="stAlertContentSuccess"]) {{ background:color-mix(in srgb, var(--rp-b-verde) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-verde) 32%, var(--rp-border)) !important; }}
-div[role="alert"]:has([data-testid="stAlertContentWarning"]) {{ background:color-mix(in srgb, var(--rp-b-amarelo) 11%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-amarelo) 35%, var(--rp-border)) !important; }}
-div[role="alert"]:has([data-testid="stAlertContentError"]) {{ background:color-mix(in srgb, var(--rp-b-vermelho) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-vermelho) 32%, var(--rp-border)) !important; }}
-div[role="alert"] :is(p,li,span) {{ color:var(--rp-text) !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {{ background:color-mix(in srgb, var(--rp-b-azul) 9%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-azul) 30%, var(--rp-border)) !important; color:var(--rp-text) !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {{ background:color-mix(in srgb, var(--rp-b-verde) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-verde) 32%, var(--rp-border)) !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {{ background:color-mix(in srgb, var(--rp-b-amarelo) 11%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-amarelo) 35%, var(--rp-border)) !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {{ background:color-mix(in srgb, var(--rp-b-vermelho) 10%, var(--rp-surface)) !important; border:1px solid color-mix(in srgb, var(--rp-b-vermelho) 32%, var(--rp-border)) !important; }}
+[data-testid="stAlertContainer"] :is(p,li,span) {{ color:var(--rp-text) !important; }}
 [data-testid="stAlertContentInfo"] p {{ color:var(--rp-text) !important; }}
 [data-testid="stProgress"] [role="progressbar"] > div {{ background:var(--rp-line2) !important; height:6px !important; border-radius:99px !important; }}
 [data-testid="stProgress"] [role="progressbar"] > div > div > div {{ background:linear-gradient(90deg, var(--rp-brand), var(--rp-s3)) !important; border-radius:99px !important; }}
@@ -674,6 +674,7 @@ button,a,[role="tab"],[role="option"] {{ touch-action:manipulation; -webkit-tap-
   [class*="st-key-rprow"] [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:8px !important; }}
   [class*="st-key-rprow"] :is([data-testid="stColumn"],[data-testid="column"]) {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
   [class*="st-key-rprow_"][class*="chk"] :is([data-testid="stColumn"],[data-testid="column"]):first-child {{ flex:0 0 44px !important; }}
+  [class*="st-key-rprow_chk_rf"] :is([data-testid="stColumn"],[data-testid="column"]):nth-child(3) {{ flex:0 0 64px !important; }}
   .st-key-rpquick [data-testid="stHorizontalBlock"], [class*="st-key-rpmenu_"] [data-testid="stHorizontalBlock"], .st-key-extano [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap !important; gap:8px !important; }}
   .st-key-rpquick :is([data-testid="stColumn"],[data-testid="column"]), [class*="st-key-rpmenu_"] :is([data-testid="stColumn"],[data-testid="column"]),
   .st-key-extano :is([data-testid="stColumn"],[data-testid="column"]) {{ flex:1 1 calc(50% - 8px) !important; min-width:calc(50% - 8px) !important; width:auto !important; }}
@@ -916,6 +917,60 @@ h1,h2,h3,h4 {{ letter-spacing:-.02em !important; }}
   [data-testid="stMainBlockContainer"],.main .block-container {{ padding:.8rem .7rem 108px !important; }}
   .st-key-rp5_tabbar button p {{ font-size:.62rem !important; }}
 }}
+
+/* ---------- 13.0 correções de celular: alertas, tabelas, calendários e navegação ---------- */
+[data-testid="stAlertContainer"] {{ border-radius:12px !important; }}
+.rp-tabela :is(th,td) {{ border-left:0 !important; border-right:0 !important; border-top:0 !important; }}
+.rp-tabela table {{ border:0 !important; }}
+.rp-tabela .rp-vz {{ color:var(--rp-muted); }}
+[data-testid="stMarkdownContainer"] table {{ display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; }}
+[data-testid="stMarkdownContainer"] table :is(th,td) {{ border:0 !important; border-bottom:1px solid var(--rp-line2) !important; padding:6px 10px !important; }}
+[class*="st-key-rprow_nav"] [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; align-items:center !important; gap:10px !important; margin:2px 0 8px; }}
+[class*="st-key-rprow_nav"] :is([data-testid="stColumn"],[data-testid="column"]):nth-child(1),
+[class*="st-key-rprow_nav"] :is([data-testid="stColumn"],[data-testid="column"]):nth-child(3) {{ flex:0 0 46px !important; width:46px !important; min-width:46px !important; }}
+[class*="st-key-rprow_nav"] :is([data-testid="stColumn"],[data-testid="column"]):nth-child(2) {{ flex:1 1 auto !important; min-width:0 !important; width:auto !important; }}
+[class*="st-key-rprow_nav"] button {{ min-height:42px !important; padding:0 !important; border-radius:12px !important; }}
+[class*="st-key-rprow_nav"] .rp8-month {{ margin:0 !important; padding:0 !important; text-align:center; }}
+.rp-navtit {{ text-align:center; line-height:1.25; }}
+.rp-navtit b {{ display:block; font-size:1rem; font-weight:650; color:var(--rp-text); }}
+.rp-navtit small {{ color:var(--rp-muted); font-size:.76rem; }}
+.st-key-rprow_rfatalhos [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:8px !important; }}
+.st-key-rprow_rfatalhos :is([data-testid="stColumn"],[data-testid="column"]) {{ min-width:0 !important; flex:1 1 0 !important; width:auto !important; }}
+@media (max-width:640px) {{
+  /* calendário: grade compacta (pontos coloridos) + lista completa logo abaixo */
+  .rpcal-wrap {{ display:block !important; overflow:visible; padding:8px; margin:2px 0 10px; }}
+  .rpcal {{ min-width:0 !important; gap:3px; }}
+  .rpcal-wd {{ font-size:.62rem; letter-spacing:.02em; padding:0 0 3px; }}
+  .rpcal-d {{ min-height:46px; padding:4px 3px; border-radius:8px; flex-flow:row wrap; align-content:flex-start; justify-content:center; gap:2px; }}
+  .rpcal-n {{ flex-basis:100%; justify-content:center; margin:0; }}
+  .rpcal-n b {{ font-size:.78rem; }}
+  .rpcal-today .rpcal-n b {{ min-width:20px; height:20px; font-size:.74rem; }}
+  .rpcal-c {{ display:none; }}
+  .rpcal-wrap .rpcal-ev {{ font-size:0 !important; line-height:0; width:7px; height:7px; padding:0 !important; border:0 !important; border-radius:50%; background:var(--c) !important; flex:none; }}
+  .rpcal-wrap .rpcal-more {{ font-size:0; padding:0; gap:2px; }}
+  .rpcal-wrap .rpcal-more span {{ font-size:.58rem; margin:0; }}
+  .rpcal-wrap .rpcal-more i {{ display:none; }}
+  .rpcal-d.rpcal-out {{ min-height:0; }}
+  .rpcal-li {{ padding:8px 10px; }}
+  .rpcal-lie {{ display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }}
+  .rpcal-li .rpcal-ev {{ white-space:normal; }}
+  [class*="st-key-rprow_simopt"] [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap !important; row-gap:4px !important; }}
+  [class*="st-key-rprow_simopt"] :is([data-testid="stColumn"],[data-testid="column"]):first-child {{ flex:1 1 100% !important; }}
+  [class*="st-key-rprow_simopt"] :is([data-testid="stColumn"],[data-testid="column"]):not(:first-child) {{ flex:1 1 0 !important; }}
+  [class*="st-key-rprow_simopt"] [data-testid="stRadio"] > div {{ flex-direction:row !important; }}
+  /* tabelas viram cartões: cada linha um bloco "rótulo · valor" */
+  .rp-tab-cards {{ border:0 !important; background:transparent !important; max-height:none !important; overflow:visible !important; }}
+  .rp-tab-cards table, .rp-tab-cards tbody {{ display:block; width:100%; }}
+  .rp-tab-cards thead {{ display:none; }}
+  .rp-tab-cards tr {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(92px, 1fr)); gap:6px 12px; padding:10px 12px; margin:0 0 8px; background:var(--rp-surface);
+    border:1px solid var(--rp-border); border-radius:12px; }}
+  .rp-tab-cards tbody tr:nth-child(even) td, .rp-tab-cards tbody tr:hover td {{ background:transparent !important; }}
+  [data-testid="stMarkdownContainer"] .rp-tabela.rp-tab-cards td, .rp-tabela.rp-tab-cards td {{ border:0 !important; }}
+  .rp-tab-cards td {{ display:flex; flex-direction:column; gap:1px; padding:0 !important; border:0 !important; min-width:0; font-size:.86rem; overflow-wrap:anywhere; }}
+  .rp-tab-cards td::before {{ content:attr(data-l); font-size:.66rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--rp-muted); }}
+  .rp-tab-cards td:first-child {{ grid-column:1 / -1; font-weight:600; font-size:.92rem; }}
+  .rp-tab-cards td.rp-pct span {{ align-self:flex-start; }}
+}}
 </style>"""
     st.markdown(css, unsafe_allow_html=True)
     try:  # gráficos seguem o mesmo sistema
@@ -960,27 +1015,32 @@ def rp_secoes(opcoes, chave):
 
 def rp_tabela(df, max_altura=440):
     """Tabela no padrão do app (o st.dataframe é desenhado em canvas e não segue o tema)."""
-    try:
-        corpo = df.to_html(index=False, escape=True, border=0, na_rep="")
-    except Exception:
-        st.table(df); return
-    st.markdown(f"<div class='rp-tabela' style='max-height:{int(max_altura)}px'>{corpo}</div>", unsafe_allow_html=True)
+    rp_tabela_cor(df, coluna=None, max_altura=max_altura)
 
 
 def rp_tabela_cor(df, coluna="% Acertos", max_altura=440):
     """Tabela do app com a coluna de % pintada pela faixa de desempenho."""
-    cab = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+    """No celular cada linha vira um cartão (rótulo: valor), sem rolagem lateral nem colunas cortadas."""
+    if df is None or len(df.columns) == 0:
+        return
+    cols = [str(c) for c in df.columns]
+    cab = "".join(f"<th>{html.escape(c)}</th>" for c in cols)
     linhas = []
     for _, row in df.iterrows():
         tds = []
-        for c in df.columns:
-            v = "" if pd.isna(row[c]) else str(row[c])
-            if c == coluna and v:
-                tds.append(f"<td class='rp-pct'><span style='--c:{cor_percentual_acerto(v)}'>{html.escape(v)}</span></td>")
+        for c, c_str in zip(df.columns, cols):
+            try:
+                v = "" if pd.isna(row[c]) else str(row[c])
+            except (TypeError, ValueError):
+                v = str(row[c])
+            rot = html.escape(c_str, quote=True)
+            if coluna is not None and c == coluna and v:
+                tds.append(f"<td class='rp-pct' data-l='{rot}'><span style='--c:{cor_percentual_acerto(v)}'>{html.escape(v)}</span></td>")
             else:
-                tds.append(f"<td>{html.escape(v)}</td>")
+                tds.append(f"<td data-l='{rot}'>{html.escape(v) if v else '<span class=rp-vz>—</span>'}</td>")
         linhas.append("<tr>" + "".join(tds) + "</tr>")
-    st.markdown(f"<div class='rp-tabela' style='max-height:{int(max_altura)}px'><table><thead><tr>{cab}</tr></thead><tbody>{''.join(linhas)}</tbody></table></div>", unsafe_allow_html=True)
+    classe = "rp-tabela rp-tab-cards" if len(cols) >= 3 else "rp-tabela"
+    st.markdown(f"<div class='{classe}' style='max-height:{int(max_altura)}px'><table><thead><tr>{cab}</tr></thead><tbody>{''.join(linhas)}</tbody></table></div>", unsafe_allow_html=True)
 
 
 def rp_plot(fig, **kw):
@@ -2572,9 +2632,13 @@ def sim_extrair_de_pagina(client, img_b64_api):
 # 3) O gabarito oficial é lido do próprio PDF (ou de um arquivo/texto enviado à parte)
 #    e é ele que corrige o simulado. Sem gabarito oficial, a IA indica a resposta e isso fica sinalizado.
 # ==========================================
-_RE_MARCA_Q = re.compile(r"^\s*(?:QUEST[ÃA]O|Quest[ãa]o|Q\.?)?\s*0*(\d{1,3})\s*(?:[\.\)\-–—:º°]|\s*$|\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ]))")
+_RE_Q_FORTE = re.compile(r"^\s*(?:QUEST[ÃA]O|Quest[ãa]o|QUEST[ÕO]ES)\s*(?:N\s*[ºo°.]?\s*)?0*(\d{1,3})\b")
+_RE_Q_NUM = re.compile(r"^\s*0*(\d{1,3})\s*(?:[\.\)\-–—:º°]\s*|\s{1,3})(?=[\"“'(A-ZÁÉÍÓÚÂÊÔÃÕÇa-záéíóúâêôãõç0-9])")
+_RE_Q_SO_NUM = re.compile(r"^\s*0*(\d{1,3})\s*[\.\)\-–—:º°]?\s*$")
+_RE_PAR_GAB = re.compile(r"^\s*0*\d{1,3}\s*[\.\)\-–—:]?\s*\(?[A-Ea-e]\)?\s*$")
 _RE_ALT_LINHA = re.compile(r"^\s*\(?([A-Ea-e])\s*[\)\.\-–:]\s*(.*)$")
-_RE_FIGURA = re.compile(r"figura|imagem|tabela|gr[aá]fico|quadro|abaixo|a seguir|radiografia|tomografia|eletrocardiograma|\becg\b|resson[aâ]ncia|foto|exame a seguir|curva|esquema", re.I)
+_RE_FIGURA = re.compile(r"\bfigura\b|\bimagem\b|\btabela\b|gr[aá]fico|radiografia|tomografia|eletrocardiograma|\becg\b|resson[aâ]ncia|\bfotografia\b|"
+                        r"(?:observe|analise|veja)\s+(?:a|o|as|os)\b|exames?\s+(?:a seguir|abaixo)|imagem\s+(?:a seguir|abaixo)|tra[çc]ado", re.I)
 _PALAVRAS_ANULADA = ("ANULADA", "ANULADO", "NULA", "*", "X", "#")
 
 
@@ -2622,128 +2686,258 @@ def gabarito_por_imagem(client, img_b64_api):
     return {k: v for k, v in gab.items() if v}
 
 
+def _md_texto(t):
+    """Texto vindo do PDF exibido como texto (sem virar negrito, lista, título ou fórmula por acidente)."""
+    t = re.sub(r"([\\`*_\[\]<>#~$|+])", r"\\\1", str(t or ""))
+    t = re.sub(r"(?m)^(\s*)(\d+)\.(\s)", r"\1\2\\.\3", t)
+    t = re.sub(r"(?m)^(\s*)-", r"\1\\-", t)
+    return t.replace("\n", "  \n")
+
+
+def sim_md_enunciado(q):
+    enun = str(q.get("enunciado", ""))
+    return _md_texto(enun) if q.get("texto_puro") else enun.replace("$", "\\$")
+
+
+def _refluir(linhas):
+    """Junta as linhas do PDF em parágrafos: desfaz hifenização e quebras no meio da frase."""
+    txt = "\n".join(l.rstrip() for l in linhas)
+    txt = re.sub(r"(\w)-\n(?=[a-zà-ú])", r"\1", txt)
+    txt = re.sub(r"(?<![.:;?!])\n(?!\n)(?=[a-zà-ú0-9(,])", " ", txt)
+    return re.sub(r"[ \t]+", " ", txt).strip()
+
+
 def _parse_questao_local(texto):
-    """Separa enunciado e alternativas direto do texto do PDF (reserva quando a IA falha ou corta texto)."""
+    """Separa enunciado e alternativas direto do texto do PDF (rápido e fiel)."""
     linhas = str(texto or "").splitlines()
     enun, alts, atual = [], {}, None
     for ln in linhas:
         m = _RE_ALT_LINHA.match(ln)
-        if m and (atual is None and m.group(1).upper() == "A" or atual and ord(m.group(1).upper()) == ord(atual) + 1):
+        if m and ((atual is None and m.group(1).upper() == "A") or (atual and ord(m.group(1).upper()) == ord(atual) + 1)):
             atual = m.group(1).upper()
-            alts[atual] = m.group(2).strip()
+            alts[atual] = [m.group(2).strip()]
         elif atual:
-            alts[atual] = (alts[atual] + " " + ln.strip()).strip()
+            alts[atual].append(ln.strip())
         else:
             enun.append(ln)
-    corpo = re.sub(r"[ \t]+", " ", "\n".join(enun)).strip()
-    corpo = _RE_MARCA_Q.sub("", corpo, count=1).strip()
+    if enun:
+        primeira = _RE_Q_FORTE.sub("", enun[0], count=1)
+        primeira = _RE_Q_NUM.sub("", primeira, count=1) if primeira == enun[0] else primeira
+        primeira = _RE_Q_SO_NUM.sub("", primeira, count=1)
+        enun[0] = primeira
+    corpo = _refluir([l for l in enun if l.strip() or True]).strip()
+    alts = {L: re.sub(r"\s+", " ", " ".join(v)).strip() for L, v in alts.items()}
     return corpo, alts
 
 
+def _jpeg_b64(dados, qualidade=82, lado_max=1700):
+    """Imagem leve para o banco (JPEG), mantendo nitidez de texto e tabelas."""
+    try:
+        im = Image.open(io.BytesIO(dados)).convert("RGB")
+        if max(im.size) > lado_max:
+            im.thumbnail((lado_max, lado_max), Image.Resampling.LANCZOS)
+        for q in (qualidade, 74, 66):
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=q, optimize=True, progressive=True)
+            if buf.tell() <= 650_000:
+                return base64.b64encode(buf.getvalue()).decode("utf-8")
+            im.thumbnail((int(im.width * 0.8), int(im.height * 0.8)), Image.Resampling.LANCZOS)
+        return base64.b64encode(buf.getvalue()).decode("utf-8")
+    except Exception:
+        return ""
+
+
+def _empilhar_jpeg(partes):
+    imgs = [Image.open(io.BytesIO(p)).convert("RGB") for p in partes]
+    larg = max(i.width for i in imgs)
+    tela = Image.new("RGB", (larg, sum(i.height for i in imgs) + 14 * (len(imgs) - 1)), "white")
+    y = 0
+    for im in imgs:
+        tela.paste(im, (0, y))
+        y += im.height + 14
+    buf = io.BytesIO()
+    tela.save(buf, format="JPEG", quality=85)
+    return buf.getvalue()
+
+
+def _pix_jpeg(pg, ret, escala=1.7):
+    pix = pg.get_pixmap(matrix=fitz.Matrix(escala, escala), clip=ret, alpha=False)
+    try:
+        return pix.tobytes("jpeg", jpg_quality=85)
+    except TypeError:
+        return pix.tobytes("jpeg")
+
+
 def pdf_mapear_prova(pdf_bytes, max_pg=120):
-    """Lê o PDF e devolve (questoes_brutas, texto_completo, paginas_sem_texto, total_paginas).
-    Cada questão bruta: num, texto nativo, recorte PNG da prova original, se tem figura."""
+    """Lê o PDF linha a linha e devolve um dicionário:
+       questoes: [{num, texto, img (jpeg), tem_figura, pagina}], texto, paginas_imagem (sem texto),
+       paginas_sem_questao (com texto, mas nenhuma questão reconhecida), total, pagina_de (num → página)."""
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     total = len(doc)
-    textos, paginas_sem_texto, slots, marcas = [], [], [], []
-    esperado = None
+    textos, paginas_imagem, paginas_sem_questao, slots, marcas = [], [], [], [], []
+    figuras_pg = {}
+    esperado, alts_desde = None, 0
     for n_pg in range(min(total, max_pg)):
         pg = doc.load_page(n_pg)
         W, H = pg.rect.width, pg.rect.height
         texto_pg = pg.get_text("text") or ""
         textos.append(texto_pg)
         if len(texto_pg.strip()) < 40:
-            paginas_sem_texto.append(n_pg)
+            paginas_imagem.append(n_pg)
             continue
-        if "GABARITO" in texto_pg.upper() and len(gabarito_de_texto(texto_pg)) >= 5 and not re.search(r"(?m)^\s*\(?[Bb]\s*[\)\.]\s+\S", texto_pg):
-            continue  # página só de gabarito
-        blocos = [b for b in pg.get_text("blocks") if len(b) >= 5 and str(b[4]).strip() and b[6] == 0] if pg.get_text("blocks") else []
-        uteis = [b for b in blocos if b[1] > H * 0.045 and b[3] < H * 0.955] or blocos
-        direita = [b for b in uteis if b[0] > W * 0.47 and (b[2] - b[0]) < W * 0.56]
-        esquerda = [b for b in uteis if b[2] < W * 0.53]
-        # Duas colunas quando há texto à esquerda e à direita na mesma altura.
-        duas_col = any(l[1] < r[3] and r[1] < l[3] for l in esquerda for r in direita)
-        colunas = [(0, W / 2), (W / 2, W)] if duas_col else [(0, W)]
-        for c_i, (x_a, x_b) in enumerate(colunas):
-            bl_c = [b for b in uteis if (x_a - 2) <= b[0] < x_b - 10] if duas_col else uteis
-            if not bl_c:
+        linhas = []
+        for bl in pg.get_text("dict").get("blocks", []):
+            if bl.get("type") != 0:
                 continue
-            topo, base = min(b[1] for b in bl_c), max(b[3] for b in bl_c)
-            slot = {"pg": n_pg, "x0": x_a, "x1": x_b, "top": topo, "bottom": base, "blocos": sorted(bl_c, key=lambda b: (b[1], b[0]))}
+            for ln in bl.get("lines", []):
+                t = "".join(sp.get("text", "") for sp in ln.get("spans", [])).strip()
+                if t:
+                    x0, y0, x1, y1 = ln["bbox"]
+                    if y0 > H * 0.035 and y1 < H * 0.965:
+                        linhas.append((x0, y0, x1, y1, t))
+        if not linhas:
+            paginas_sem_questao.append(n_pg)
+            continue
+        e_gabarito = "GABARITO" in texto_pg.upper() and sum(1 for l in linhas if _RE_PAR_GAB.match(l[4]) or len(re.findall(r"\d{1,3}\s*[-–.:)]\s*[A-E]\b", l[4])) >= 3) >= 3
+        if e_gabarito and not any(_RE_ALT_LINHA.match(l[4]) and len(l[4]) > 12 for l in linhas):
+            continue  # página só de gabarito
+        esq = [l for l in linhas if l[2] < W * 0.54]
+        dir_ = [l for l in linhas if l[0] > W * 0.46]
+        duas_col = len(dir_) >= 4 and sum(1 for r in dir_[:80] if any(l[1] < r[3] and r[1] < l[3] for l in esq)) >= 3
+        colunas = [(0, W / 2), (W / 2, W)] if duas_col else [(0, W)]
+        try:
+            figs = [fitz.Rect(i["bbox"]) for i in pg.get_image_info()]
+        except Exception:
+            figs = []
+        try:
+            desenhos = pg.get_drawings()
+            figs += [fitz.Rect(d["rect"]) for d in desenhos[:4000] if d["rect"].width > 30 and d["rect"].height > 8]
+        except Exception:
+            pass
+        figuras_pg[n_pg] = figs
+        achou = False
+        for x_a, x_b in colunas:
+            ln_c = [l for l in linhas if (l[0] < x_b - 8 and l[0] >= x_a - 2)] if duas_col else linhas
+            if not ln_c:
+                continue
+            ln_c.sort(key=lambda l: (round(l[1], 1), l[0]))
+            margem = sorted(l[0] for l in ln_c)[max(0, len(ln_c) // 10)]
+            slot = {"pg": n_pg, "x0": x_a, "x1": x_b, "top": ln_c[0][1], "bottom": max(l[3] for l in ln_c), "linhas": ln_c}
             slots.append(slot)
-            for b in slot["blocos"]:
-                m = _RE_MARCA_Q.match(str(b[4]))
-                if not m:
+            for l in ln_c:
+                t = l[4]
+                if _RE_PAR_GAB.match(t):
                     continue
+                if _RE_ALT_LINHA.match(t):
+                    alts_desde += 1
+                m = _RE_Q_FORTE.match(t)
+                forte = bool(m)
+                if not m:
+                    m = _RE_Q_NUM.match(t) or _RE_Q_SO_NUM.match(t)
+                    if not m or l[0] > margem + 22:
+                        continue
+                    # número fraco ("12." ou "12" sozinho) só vale depois que a questão anterior já teve alternativas,
+                    # e "12 texto" (sem pontuação) só se for exatamente o próximo número: evita confundir "15 mg" com a questão 15
+                    if esperado is not None and alts_desde < 2:
+                        continue
+                    if not re.match(r"^\s*0*\d{1,3}\s*[\.\)\-–—:º°]", t) and not _RE_Q_SO_NUM.match(t) and esperado is not None and int(m.group(1)) != esperado:
+                        continue
                 num = int(m.group(1))
+                if not (1 <= num <= 300):
+                    continue
                 if esperado is None:
-                    ok = 1 <= num <= 200
+                    ok = forte or num <= 3
+                elif num == esperado:
+                    ok = True
                 else:
-                    ok = esperado <= num <= esperado + 3
+                    ok = esperado < num <= esperado + (25 if forte else 6)
                 if ok:
-                    marcas.append({"slot": len(slots) - 1, "y": b[1], "num": num})
+                    marcas.append({"slot": len(slots) - 1, "y": l[1], "num": num})
                     esperado = num + 1
-    # Regiões de cada questão: do seu número até o próximo número (atravessando colunas e páginas).
-    questoes = []
+                    alts_desde = 0
+                    achou = True
+        if not achou:
+            area_img = sum(f.width * f.height for f in figs[:50] if f.width > 80 and f.height > 60)
+            n_alts = sum(1 for l in linhas if _RE_ALT_LINHA.match(l[4]))
+            if n_alts >= 4 or area_img > 0.15 * W * H:
+                paginas_sem_questao.append(n_pg)  # alternativas ou imagem grande sem numeração reconhecida: lê por imagem
+    questoes, pagina_de = [], {}
     for i_m, mc in enumerate(marcas):
         prox = marcas[i_m + 1] if i_m + 1 < len(marcas) else None
-        regioes = []
-        s_i = mc["slot"]
-        y_ini = mc["y"]
+        regioes, s_i, y_ini = [], mc["slot"], mc["y"]
         while s_i < len(slots) and len(regioes) < 3:
             sl = slots[s_i]
-            y_fim = prox["y"] - 1 if (prox and prox["slot"] == s_i) else sl["bottom"]
-            if y_fim - y_ini > 6:
+            fim_aqui = prox is not None and prox["slot"] == s_i
+            y_fim = prox["y"] - 1 if fim_aqui else sl["bottom"]
+            if y_fim - y_ini > 4:
                 regioes.append((sl, y_ini, y_fim))
-            if prox and prox["slot"] == s_i:
+            if fim_aqui or (prox is None and s_i > mc["slot"]):
                 break
-            if not prox and s_i > mc["slot"]:
-                break  # última questão: no máximo a coluna/página seguinte
             s_i += 1
             if s_i < len(slots):
                 y_ini = slots[s_i]["top"]
-        texto_q, tem_figura, partes_png = [], False, []
+        if not regioes:
+            sl = slots[mc["slot"]]
+            regioes = [(sl, mc["y"], sl["bottom"])]
+        linhas_q, partes, tem_figura = [], [], False
         for sl, y0, y1 in regioes:
             pg = doc.load_page(sl["pg"])
-            bl_reg = [b for b in sl["blocos"] if b[1] >= y0 - 1 and b[3] <= y1 + 2]
-            x_dir = max([sl["x1"]] + [b[2] for b in bl_reg])  # trechos de largura total não são cortados
+            ln_r = [l for l in sl["linhas"] if l[1] >= y0 - 1 and l[3] <= y1 + 2]
+            linhas_q += [l[4] for l in ln_r]
+            x_dir = max([sl["x1"]] + [l[2] for l in ln_r])
             ret = fitz.Rect(max(0, sl["x0"] - 2), max(0, y0 - 4), min(pg.rect.width, x_dir + 4), min(pg.rect.height, y1 + 4))
-            texto_q.append("\n".join(str(b[4]).strip() for b in bl_reg))
+            faixa = fitz.Rect(ret.x0, ret.y0 + 6, ret.x1, ret.y1)
+            if any(f.intersects(faixa) for f in figuras_pg.get(sl["pg"], [])):
+                tem_figura = True
+            partes.append(_pix_jpeg(pg, ret))
+        texto_final = "\n".join(linhas_q).strip()
+        curtas_com_numero = sum(1 for t in linhas_q if len(t) < 28 and re.search(r"\d", t) and not _RE_ALT_LINHA.match(t))
+        if _RE_FIGURA.search(texto_final) or curtas_com_numero >= 4:
+            tem_figura = True  # figura citada no texto ou tabela de exames sem linhas desenhadas
+        questoes.append({"num": mc["num"], "texto": texto_final, "img": partes[0] if len(partes) == 1 else _empilhar_jpeg(partes),
+                         "tem_figura": tem_figura, "pagina": regioes[0][0]["pg"]})
+        pagina_de[mc["num"]] = regioes[0][0]["pg"]
+    doc.close()
+    return {"questoes": questoes, "texto": "\n".join(textos), "paginas_imagem": paginas_imagem,
+            "paginas_sem_questao": sorted(set(paginas_sem_questao)), "total": total, "pagina_de": pagina_de}
+
+
+def pdf_paginas_jpeg(pdf_bytes, paginas, escala=1.6):
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    saida = {}
+    for n_pg in paginas:
+        if 0 <= n_pg < len(doc):
+            saida[n_pg] = _pix_jpeg(doc.load_page(n_pg), None, escala)
+    doc.close()
+    return saida
+
+
+def rodar_em_paralelo(funcao, itens, workers=3):
+    """Executa chamadas de IA em paralelo, mantendo o contexto do Streamlit nas threads.
+    Devolve [(item, resultado ou Exception)] na ordem original."""
+    try:
+        from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
+        ctx = get_script_run_ctx()
+    except Exception:
+        add_script_run_ctx, ctx = None, None
+    import threading
+
+    def _executar(item):
+        if add_script_run_ctx and ctx:
             try:
-                if any(fitz.Rect(info["bbox"]).intersects(ret) for info in pg.get_image_info()):
-                    tem_figura = True
-                elif sum(1 for d in pg.get_drawings() if fitz.Rect(d["rect"]).intersects(ret) and d["rect"].width * d["rect"].height > 400) >= 3:
-                    tem_figura = True
+                add_script_run_ctx(threading.current_thread(), ctx)
             except Exception:
                 pass
-            partes_png.append(pg.get_pixmap(matrix=fitz.Matrix(2.2, 2.2), clip=ret, alpha=False).tobytes("png"))
-        if not partes_png:  # garantia: a questão nunca fica sem a imagem original
-            sl = slots[mc["slot"]]
-            pg = doc.load_page(sl["pg"])
-            ret = fitz.Rect(max(0, sl["x0"] - 2), max(0, mc["y"] - 4), min(pg.rect.width, sl["x1"] + 2), min(pg.rect.height, sl["bottom"] + 4))
-            partes_png.append(pg.get_pixmap(matrix=fitz.Matrix(2.2, 2.2), clip=ret, alpha=False).tobytes("png"))
-            texto_q.append("\n".join(str(b[4]).strip() for b in sl["blocos"] if b[1] >= mc["y"] - 1))
-        texto_final = "\n".join(t for t in texto_q if t).strip()
-        if _RE_FIGURA.search(texto_final):
-            tem_figura = True
-        png = partes_png[0] if len(partes_png) == 1 else _empilhar_png(partes_png)
-        questoes.append({"num": mc["num"], "texto": texto_final, "png": png, "tem_figura": tem_figura})
-    doc.close()
-    return questoes, "\n".join(textos), paginas_sem_texto, total
-
-
-def _empilhar_png(partes):
-    imgs = [Image.open(io.BytesIO(p)).convert("RGB") for p in partes]
-    larg = max(i.width for i in imgs)
-    alt = sum(i.height for i in imgs) + 12 * (len(imgs) - 1)
-    tela = Image.new("RGB", (larg, alt), "white")
-    y = 0
-    for im in imgs:
-        tela.paste(im, (0, y))
-        y += im.height + 12
-    buf = io.BytesIO()
-    tela.save(buf, format="PNG")
-    return buf.getvalue()
+        for tentativa in range(3):
+            try:
+                return funcao(item)
+            except Exception as exc:
+                if ("429" in str(exc) or "rate" in str(exc).lower()) and tentativa < 2:
+                    time.sleep(12 * (tentativa + 1))
+                    continue
+                return exc
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        return list(zip(itens, ex.map(_executar, itens)))
 
 
 def sim_estruturar_textos(client, itens):
@@ -2767,19 +2961,22 @@ def sim_estruturar_textos(client, itens):
     return saida
 
 
+
 def sim_montar_questao_importada(num, bruta_ia, texto_nativo, gab_oficial):
-    """Junta IA + texto nativo + gabarito oficial numa questão que nunca é descartada."""
+    """Junta texto do PDF (fonte principal) + IA (só quando precisou) + gabarito oficial. Nunca descarta a questão."""
     enun_loc, alts_loc = _parse_questao_local(texto_nativo)
     base = dict(bruta_ia or {})
     alts_ia = base.get("alternativas") if isinstance(base.get("alternativas"), dict) else {}
-    # Proteção contra corte: se a IA devolveu bem menos texto que o PDF, usa o texto do PDF.
-    if not str(base.get("enunciado") or "").strip() or (enun_loc and len(str(base.get("enunciado"))) < 0.6 * len(enun_loc)):
-        base["enunciado"] = enun_loc or texto_nativo
-    if len([v for v in alts_ia.values() if str(v).strip()]) < 4 and len(alts_loc) >= 4:
-        base["alternativas"] = alts_loc
-    elif alts_loc:
-        base["alternativas"] = {L: (alts_ia.get(L) if alts_ia.get(L) and len(str(alts_ia.get(L))) >= 0.6 * len(alts_loc.get(L, "")) else alts_loc.get(L, alts_ia.get(L)))
-                                for L in sorted(set(alts_ia) | set(alts_loc))}
+    usar_local = len(alts_loc) >= 4 and bool(enun_loc)
+    if usar_local:
+        base["enunciado"] = enun_loc
+        base["alternativas"] = dict(alts_loc)
+    else:
+        if not str(base.get("enunciado") or "").strip() or (enun_loc and len(str(base.get("enunciado"))) < 0.6 * len(enun_loc)):
+            base["enunciado"] = enun_loc or _refluir(str(texto_nativo or "").splitlines())
+            base["texto_puro"] = True
+        if len([v for v in alts_ia.values() if str(v).strip()]) < 4 and alts_loc:
+            base["alternativas"] = dict(alts_loc)
     if len([v for v in (base.get("alternativas") or {}).values() if str(v).strip()]) < 4:
         # Último recurso: o aluno lê a questão no recorte original e marca a letra.
         base["alternativas"] = {L: f"Alternativa {L} (veja na questão original)" for L in _LETRAS_SIM}
@@ -2788,74 +2985,88 @@ def sim_montar_questao_importada(num, bruta_ia, texto_nativo, gab_oficial):
     oficial = gab_oficial.get(num)
     anulada = oficial == "ANULADA"
     letras_ok = [L for L in _LETRAS_SIM if str((base.get("alternativas") or {}).get(L) or "").strip()]
-    base["correta"] = oficial if (oficial and not anulada) else (correta_ia or (letras_ok[0] if letras_ok else "A"))
+    if oficial and not anulada:
+        fonte = "oficial"
+    elif anulada:
+        fonte = "anulada"
+    elif correta_ia:
+        fonte = "ia"
+    else:
+        fonte = "pendente"
+    base["correta"] = oficial if fonte == "oficial" else (correta_ia or (letras_ok[0] if letras_ok else "A"))
     if base["correta"] not in letras_ok:
         base["alternativas"] = dict(base.get("alternativas") or {})
         base["alternativas"][base["correta"]] = base["alternativas"].get(base["correta"]) or f"Alternativa {base['correta']} (veja na questão original)"
+    base.setdefault("tema", "Prova importada")
     q = sim_normalizar_questao(base, embaralhar=False, manter_letras=True)
     if not q:
         return None
-    q.update({"num": num, "correta_ia": correta_ia, "anulada": anulada,
-              "fonte_gabarito": "oficial" if (oficial and not anulada) else ("anulada" if anulada else "ia")})
+    q.update({"num": num, "correta_ia": correta_ia, "anulada": anulada, "fonte_gabarito": fonte})
+    if usar_local or base.get("texto_puro"):
+        q["texto_puro"] = True
     if base.get("so_original"):
         q["so_original"] = True
     return q
 
 
 def sim_resumo_gabarito(prova):
-    qs = prova.get("questoes") or []
+    qs = sim_questoes(prova) if isinstance(prova, dict) and not isinstance(prova.get("questoes"), list) else (prova.get("questoes") or [])
     of = sum(1 for q in qs if q.get("fonte_gabarito") == "oficial")
     an = sum(1 for q in qs if q.get("anulada"))
     ia = sum(1 for q in qs if q.get("fonte_gabarito") == "ia")
+    pend = sum(1 for q in qs if q.get("fonte_gabarito") == "pendente")
     man = sum(1 for q in qs if q.get("fonte_gabarito") == "manual")
     div = [q.get("num") for q in qs if q.get("fonte_gabarito") in ("oficial", "manual") and q.get("correta_ia") and q.get("correta_ia") != q.get("correta")]
-    return {"total": len(qs), "oficial": of, "anuladas": an, "ia": ia, "manual": man, "divergencias": div}
+    return {"total": len(qs), "oficial": of, "anuladas": an, "ia": ia, "pendentes": pend, "manual": man, "divergencias": div}
 
 
 def sim_aplicar_gabarito(prova, gab):
     """Aplica um gabarito {num: letra|'ANULADA'} às questões do simulado e salva."""
     novas = []
-    for q in prova.get("questoes") or []:
+    for q in sim_questoes(prova):
         q2 = dict(q)
         n = safe_int(q2.get("num"))
         v = gab.get(n)
         if v == "ANULADA":
             q2["anulada"], q2["fonte_gabarito"] = True, "anulada"
         elif v in _LETRAS_SIM:
-            mudou = v != q.get("correta") or bool(q.get("anulada"))
+            mudou = v != q.get("correta") or bool(q.get("anulada")) or q.get("fonte_gabarito") == "pendente"
             q2["anulada"] = False
             q2["correta"] = v
             if mudou:
                 q2["fonte_gabarito"] = "manual"
             elif q.get("fonte_gabarito") == "anulada":
                 q2["fonte_gabarito"] = "oficial"
-            q2.setdefault("alternativas", {})
+            q2["alternativas"] = dict(q2.get("alternativas") or {})
             if v not in q2["alternativas"]:
                 q2["alternativas"][v] = f"Alternativa {v} (veja na questão original)"
         novas.append(q2)
-    db_update("simulados_provas", "simulados_provas", str(prova["id"]), {"questoes": novas})
-    prova["questoes"] = novas
-    return prova
+    return sim_atualizar_questoes(prova, novas)
 
 
 def sim_painel_gabarito(prova, chave):
     """Resumo da importação + gabarito editável (sem mostrar as respostas até o aluno pedir)."""
-    r = sim_resumo_gabarito(prova)
+    qs = sim_questoes(prova)
+    r = sim_resumo_gabarito({"questoes": qs})
     st.markdown(f"<div class='rp7-cardhead'><b>Gabarito</b><span>{r['total']} questões</span></div>", unsafe_allow_html=True)
     linhas = []
-    if r["oficial"]:
-        linhas.append(f"<div class='rp9-alert boa'><i></i><div><b>Gabarito oficial em {r['oficial']} de {r['total']} questões</b><small>É ele que corrige o simulado.</small></div></div>")
+    if r["oficial"] or r["manual"]:
+        linhas.append(f"<div class='rp9-alert boa'><i></i><div><b>Gabarito oficial em {r['oficial'] + r['manual']} de {r['total']} questões</b><small>É ele que corrige o simulado.</small></div></div>")
     if r["anuladas"]:
         linhas.append(f"<div class='rp9-alert media'><i></i><div><b>{r['anuladas']} questão(ões) anulada(s)</b><small>Contam como acerto para todos, como na prova.</small></div></div>")
     if r["ia"]:
-        linhas.append(f"<div class='rp9-alert media'><i></i><div><b>{r['ia']} questão(ões) sem gabarito oficial</b><small>A resposta foi indicada pela IA. Confira ou envie o gabarito abaixo.</small></div></div>")
+        linhas.append(f"<div class='rp9-alert media'><i></i><div><b>{r['ia']} questão(ões) sem gabarito oficial</b><small>A resposta foi indicada pela IA. Confira ou cole o gabarito abaixo.</small></div></div>")
+    if r["pendentes"]:
+        linhas.append(f"<div class='rp9-alert alta'><i></i><div><b>{r['pendentes']} questão(ões) sem gabarito</b><small>Cole o gabarito oficial abaixo para a correção ficar certa.</small></div></div>")
     if r["divergencias"]:
         linhas.append(f"<div class='rp9-alert alta'><i></i><div><b>A IA discordou do gabarito em {len(r['divergencias'])} questão(ões)</b>"
                       f"<small>Nº {', '.join(str(x) for x in r['divergencias'][:15])}{'…' if len(r['divergencias']) > 15 else ''}. Vale conferir: podem ser questões polêmicas ou recurso.</small></div></div>")
-    st.markdown("<div class='rp9-alerts'>" + "".join(linhas) + "</div>", unsafe_allow_html=True)
+    if linhas:
+        st.markdown("<div class='rp9-alerts'>" + "".join(linhas) + "</div>", unsafe_allow_html=True)
     with st.expander("Ver ou corrigir o gabarito (mostra as respostas)"):
         st.caption("Cole o gabarito oficial no formato 1-B, 2-C, 3-anulada… ou edite só as questões que quiser. As outras ficam como estão.")
-        atual = " ".join(f"{q.get('num')}-{'anulada' if q.get('anulada') else q.get('correta')}" for q in prova.get("questoes") or [] if q.get("num"))
+        atual = " ".join(f"{q.get('num')}-{'anulada' if q.get('anulada') else ('?' if q.get('fonte_gabarito') == 'pendente' else q.get('correta'))}"
+                         for q in qs if q.get("num"))
         txt = st.text_area("Gabarito", value=atual, height=110, key=f"{chave}_gab_txt")
         if st.button("Salvar gabarito", key=f"{chave}_gab_salvar", type="primary"):
             novo = gabarito_de_texto(txt, exigir_titulo=False)
@@ -2865,42 +3076,125 @@ def sim_painel_gabarito(prova, chave):
                 sim_aplicar_gabarito(prova, novo)
                 st.toast(f"Gabarito salvo ({len(novo)} questões).", icon="✅")
                 st.rerun()
-        tabela = [{"Nº": q.get("num") or i + 1, "Gabarito": "Anulada" if q.get("anulada") else q.get("correta"),
-                   "Fonte": {"oficial": "Oficial", "manual": "Você", "anulada": "Oficial (anulada)"}.get(q.get("fonte_gabarito"), "IA"),
-                   "IA indicou": q.get("correta_ia") or "—"} for i, q in enumerate(prova.get("questoes") or [])]
+        tabela = [{"Nº": q.get("num") or i + 1,
+                   "Gabarito": "Anulada" if q.get("anulada") else ("—" if q.get("fonte_gabarito") == "pendente" else q.get("correta")),
+                   "Fonte": {"oficial": "Oficial", "manual": "Você", "anulada": "Oficial (anulada)", "pendente": "Falta"}.get(q.get("fonte_gabarito"), "IA"),
+                   "IA indicou": q.get("correta_ia") or "—"} for i, q in enumerate(qs)]
         rp_tabela(pd.DataFrame(tabela), max_altura=360)
 
 
+QUESTOES_POR_PARTE = 20
+
+
+def sim_questoes(prova):
+    """Questões de um simulado. Simulados novos guardam as questões em partes de 20 (evita o limite de 1 MiB
+    por documento e deixa a lista de simulados leve); os antigos ainda têm tudo no próprio documento."""
+    if not isinstance(prova, dict):
+        return []
+    if isinstance(prova.get("questoes"), list):
+        return prova["questoes"]
+    if isinstance(prova.get("_questoes"), list):
+        return prova["_questoes"]
+    pid, k = str(prova.get("id") or ""), safe_int(prova.get("partes"))
+    if not pid or not k:
+        return []
+    refs = [db.collection("simulados_partes").document(f"{pid}_{i:03d}") for i in range(k)]
+    partes = []
+    for snap in db.get_all(refs):
+        if snap.exists:
+            d = snap.to_dict() or {}
+            partes.append((safe_int(d.get("ordem")), d.get("questoes") or []))
+    qs = [q for _, lote in sorted(partes, key=lambda x: x[0]) for q in lote]
+    prova["_questoes"] = qs
+    return qs
+
+
+def _sim_gravar_partes(pid, questoes, partes_antigas=0):
+    uid = str(st.session_state.user_id)
+    lotes = [questoes[i:i + QUESTOES_POR_PARTE] for i in range(0, len(questoes), QUESTOES_POR_PARTE)] or [[]]
+    ops = [lambda b, i=i, lote=lote: b.set(db.collection("simulados_partes").document(f"{pid}_{i:03d}"),
+                                          {"usuario_id": uid, "prova_id": pid, "ordem": i, "questoes": lote})
+           for i, lote in enumerate(lotes)]
+    ops += [lambda b, i=i: b.delete(db.collection("simulados_partes").document(f"{pid}_{i:03d}"))
+            for i in range(len(lotes), safe_int(partes_antigas))]
+    _commit_em_lotes(ops)
+    return len(lotes)
+
+
+def _sim_campos_resumo(questoes):
+    r = sim_resumo_gabarito({"questoes": questoes})
+    return {"n": len(questoes), "com_imagem": sum(1 for q in questoes if q.get("imagem") or q.get("img_doc")),
+            "gab_oficial": r["oficial"] + r["manual"], "gab_anuladas": r["anuladas"], "gab_ia": r["ia"], "gab_pendentes": r["pendentes"]}
+
+
+def sim_atualizar_questoes(prova, novas):
+    """Regrava as questões (em partes) e o resumo do simulado."""
+    pid = str(prova["id"])
+    k = _sim_gravar_partes(pid, novas, prova.get("partes"))
+    campos = {"partes": k, **_sim_campos_resumo(novas)}
+    if "questoes" in prova:
+        campos["questoes"] = firestore.DELETE_FIELD  # simulado antigo passa para o formato em partes
+    db_update("simulados_provas", "simulados_provas", pid, campos)
+    prova.pop("questoes", None)
+    prova.update({k_: v for k_, v in campos.items() if k_ != "questoes"})
+    prova["_questoes"] = novas
+    for p in st.session_state.dados.get("simulados_provas", []):
+        if str(p.get("id")) == pid:
+            p.pop("questoes", None)
+            p["_questoes"] = novas
+    return prova
+
+
+def sim_salvar_questao(prova_id, idx, campos):
+    """Atualiza uma única questão (ex.: comentário gerado pela IA depois)."""
+    prova = next((p for p in st.session_state.dados.get("simulados_provas", []) if str(p.get("id")) == str(prova_id)), None)
+    if not prova:
+        return
+    qs = [dict(q) for q in sim_questoes(prova)]
+    if not (0 <= idx < len(qs)):
+        return
+    qs[idx].update(campos)
+    if "questoes" in prova:
+        sim_atualizar_questoes(prova, qs)
+        return
+    parte = idx // QUESTOES_POR_PARTE
+    db.collection("simulados_partes").document(f"{prova_id}_{parte:03d}").update(
+        {"questoes": qs[parte * QUESTOES_POR_PARTE:(parte + 1) * QUESTOES_POR_PARTE]})
+    prova["_questoes"] = qs
+
+
 def sim_salvar_prova(titulo, origem, questoes, imagens_temp=None):
-    """Grava o simulado. Imagens do aluno ficam em documentos próprios (limite de 1 MiB por documento)."""
+    """Grava o simulado: metadados no documento principal, questões em partes e cada imagem em documento próprio."""
     uid = str(st.session_state.user_id)
     prova_ref = db.collection("simulados_provas").document()
     mapa_doc = {}
     usados = sorted({q.get("_img_tmp") for q in questoes if q.get("_img_tmp") is not None})
     if imagens_temp and usados:
-        batch, n = db.batch(), 0
+        ops = []
         for i in usados:
             if not (0 <= i < len(imagens_temp)) or not imagens_temp[i]:
                 continue
             ref = db.collection("simulados_imagens").document()
-            batch.set(ref, {"usuario_id": uid, "prova_id": prova_ref.id, "imagem_b64": imagens_temp[i]})
+            ops.append(lambda b, ref=ref, img=imagens_temp[i]: b.set(ref, {"usuario_id": uid, "prova_id": prova_ref.id, "imagem_b64": img}))
             mapa_doc[i] = ref.id
-            n += 1
-            if n >= 8:
-                batch.commit(); batch, n = db.batch(), 0
-        if n:
-            batch.commit()
+        for i in range(0, len(ops), 12):  # ~12 imagens leves por envio (bem abaixo dos 10 MiB do Firestore)
+            b = db.batch()
+            for op in ops[i:i + 12]:
+                op(b)
+            b.commit()
     limpas = []
-    for q in questoes[:200]:
+    for q in questoes[:300]:
         q2 = {k: v for k, v in q.items() if not str(k).startswith("_")}
         if q.get("_img_tmp") is not None:
             q2["img_doc"] = mapa_doc.get(q["_img_tmp"], "")
         limpas.append(q2)
-    doc = {"usuario_id": uid, "titulo": str(titulo or "Simulado").strip()[:90], "origem": origem, "questoes": limpas,
-           "n": len(limpas), "com_imagem": sum(1 for q in limpas if q.get("imagem") or q.get("img_doc")),
-           "criado_em": get_agora().strftime("%Y-%m-%d %H:%M:%S"), "tentativas": 0, "ultima_nota": None, "ultimas_erradas": []}
+    k = _sim_gravar_partes(prova_ref.id, limpas)
+    doc = {"usuario_id": uid, "titulo": str(titulo or "Simulado").strip()[:90], "origem": origem, "partes": k,
+           **_sim_campos_resumo(limpas), "criado_em": get_agora().strftime("%Y-%m-%d %H:%M:%S"),
+           "tentativas": 0, "ultima_nota": None, "ultimas_erradas": []}
     prova_ref.set(doc)
     doc["id"] = prova_ref.id
+    doc["_questoes"] = limpas
     st.session_state.setdefault("dados", {}).setdefault("simulados_provas", []).append(doc)
     return doc
 
@@ -2912,11 +3206,25 @@ def sim_excluir_prova(prova):
     try:
         docs = db.collection("simulados_imagens").where(filter=FieldFilter("prova_id", "==", pid)).get()
         ops = [lambda b, r=d.reference: b.delete(r) for d in docs if str((d.to_dict() or {}).get("usuario_id")) == str(st.session_state.user_id)]
+        ops += [lambda b, i=i: b.delete(db.collection("simulados_partes").document(f"{pid}_{i:03d}")) for i in range(safe_int(prova.get("partes")))]
         if ops:
             _commit_em_lotes(ops)
     except Exception:
         pass
     db_delete("simulados_provas", "simulados_provas", pid)
+
+
+def sim_explicar_ia(q):
+    """Comentário sob demanda (a importação não gasta tempo comentando todas as questões)."""
+    client = get_ia_client()
+    if not client:
+        raise RuntimeError("IA não conectada")
+    alts = "\n".join(f"{L}) {t}" for L, t in (q.get("alternativas") or {}).items())
+    prompt = (PROMPT_TUTOR + "\n\nExplique esta questão de prova em até 6 frases, em português: por que a alternativa "
+              f"{q.get('correta')} é a correta e o erro principal das outras. Se discordar do gabarito, diga isso com cuidado.\n\n"
+              f"QUESTÃO:\n{q.get('enunciado', '')}\n\nALTERNATIVAS:\n{alts}\n\nGABARITO: {q.get('correta')}")
+    r = chamar_ia(client, modelo=MODELO_TEXTO, messages=[{"role": "user", "content": prompt}], temperature=0.2, max_tokens=700)
+    return (r.choices[0].message.content or "").strip()
 
 
 def sim_imagem_b64(doc_id):
@@ -2964,7 +3272,7 @@ def sim_mostrar_imagem(q, chave, altura=380):
 
 
 def sim_iniciar(prova, modo="Prova", apenas_idx=None, dur_min=0):
-    todas = list(prova.get("questoes") or [])
+    todas = list(sim_questoes(prova))
     idx = [i for i in (apenas_idx if apenas_idx is not None else range(len(todas))) if 0 <= safe_int(i) < len(todas)]
     if not idx:
         st.warning("Este simulado não tem questões para resolver.")
@@ -3180,7 +3488,7 @@ def sim_tela_execucao():
         if meta or i in marcadas:
             st.markdown(f"<div class='sim-meta'>{'<em>' + html.escape(meta) + '</em>' if meta else ''}{'<b>Marcada para revisar</b>' if i in marcadas else ''}</div>",
                         unsafe_allow_html=True)
-        st.markdown(str(q.get("enunciado", "")).replace("$", "\\$"))
+        st.markdown(sim_md_enunciado(q))
         if run.get("ver_img", True):
             sim_mostrar_imagem(q, chave=f"{run.get('prova_id') or 'x'}_{run['idx_orig'][i] if i < len(run.get('idx_orig', [])) else i}")
         if run.get("riscar"):
@@ -3206,7 +3514,9 @@ def sim_tela_execucao():
             fonte_txt = {"oficial": "gabarito oficial", "manual": "seu gabarito", "anulada": "gabarito oficial"}.get(q.get("fonte_gabarito"), "indicada pela IA" if q.get("fonte_gabarito") == "ia" else "")
             titulo_fb = ("Questão anulada: conta como acerto" if q.get("anulada") else ("Você acertou" if ok else "Resposta: " + q["correta"])) + (f" · {fonte_txt}" if fonte_txt else "")
             st.markdown(f"<div class='rp9-alert {'boa' if ok else 'alta'}'><i></i><div><b>{titulo_fb}</b>"
-                        f"<small>{html.escape(q.get('comentario') or 'Sem comentário para esta questão.')}</small></div></div>", unsafe_allow_html=True)
+                        f"<small>{html.escape(q.get('comentario') or 'Sem comentário ainda. Toque em “Explicar com IA”.')}</small></div></div>", unsafe_allow_html=True)
+            if not q.get("comentario"):
+                _sim_botao_explicar(run, i, "run")
     st.markdown("<style>" + "".join(css) + "</style>", unsafe_allow_html=True)
 
     # ---------- Barra inferior: 1 de 30 · ‹ · Responder · › ----------
@@ -3221,6 +3531,27 @@ def sim_tela_execucao():
             b1.button("Anterior", key="sim_prev", icon=":material/chevron_left:", on_click=_sim_ir, args=(i - 1,), disabled=i == 0, use_container_width=True)
             b2.button(rot_resp, key="sim_responder", type="primary", on_click=_sim_confirmar, args=(i,), use_container_width=True)
             b3.button("Próxima", key="sim_next", icon=":material/chevron_right:", on_click=_sim_ir, args=(i + 1,), disabled=i == n - 1, use_container_width=True)
+
+
+def _sim_botao_explicar(run, i, onde):
+    """Comentário da IA só quando o aluno pede (deixa a importação rápida)."""
+    if st.button("Explicar com IA", key=f"sim_expl_{onde}_{i}", icon=":material/auto_awesome:"):
+        q = run["questoes"][i]
+        try:
+            with st.spinner("Escrevendo a explicação…"):
+                txt = sim_explicar_ia(q)
+        except Exception as e_x:
+            mostrar_erro("Explicação", e_x)
+            return
+        if txt:
+            q["comentario"] = txt
+            orig = list(run.get("idx_orig") or [])
+            if run.get("prova_id") and i < len(orig):
+                try:
+                    sim_salvar_questao(run["prova_id"], safe_int(orig[i]), {"comentario": txt})
+                except Exception as e_s:
+                    print(f"[sim] comentário não salvo: {e_s}")
+            st.rerun()
 
 
 def _sim_lancar_desempenho(run, destino):
@@ -3342,7 +3673,7 @@ def sim_tela_resultado(run):
             continue
         rot = "⊘" if q.get("anulada") else ("✓" if certo else ("—" if r_i is None else "✗"))
         with st.expander(f"{rot}  Questão {i + 1}" + (f" (nº {q['num']})" if q.get("num") else "") + (f" · {q.get('tema')}" if q.get("tema") else "") + (" · anulada" if q.get("anulada") else "")):
-            st.markdown(str(q.get("enunciado", "")).replace("$", "\\$"))
+            st.markdown(sim_md_enunciado(q))
             sim_mostrar_imagem(q, chave=f"res_{run.get('prova_id') or 'x'}_{i}", altura=320)
             linhas = []
             for L, t in q["alternativas"].items():
@@ -3352,6 +3683,8 @@ def sim_tela_resultado(run):
             st.markdown("".join(linhas), unsafe_allow_html=True)
             if q.get("comentario"):
                 st.info(q["comentario"])
+            else:
+                _sim_botao_explicar(run, i, "res")
     if filtro == "Erradas e em branco" and acertos == n:
         st.success("Gabaritou! Nenhuma questão errada.")
 
@@ -3839,6 +4172,29 @@ def _cor_valida(cor, reserva="#7B7B86"):
     """Só aceita cor em hexadecimal; registros antigos com valor estranho caem na cor de reserva."""
     cor = str(cor or "").strip()
     return cor if _RE_COR_HEX.match(cor) else reserva
+
+
+def nav_linha(titulo_html, k_prev, k_next, ao_voltar, ao_avancar, dica=("Anterior", "Próximo")):
+    """Linha ‹ título › que não empilha no celular (setas fixas nas laterais)."""
+    with _caixa(f"rprow_nav_{k_prev}"):
+        c1, c2, c3 = st.columns([1, 4, 1], vertical_alignment="center")
+        c1.button("", key=k_prev, icon=":material/chevron_left:", on_click=ao_voltar, help=dica[0], use_container_width=True)
+        c2.markdown(titulo_html, unsafe_allow_html=True)
+        c3.button("", key=k_next, icon=":material/chevron_right:", on_click=ao_avancar, help=dica[1], use_container_width=True)
+
+
+def nav_mes(k_mes, k_ano, k_prev, k_next):
+    """Navegação de mês para os calendários (estado em session_state[k_mes]/[k_ano])."""
+    def _mover(delta):
+        m = st.session_state[k_mes] + delta
+        a = st.session_state[k_ano]
+        if m < 1:
+            m, a = 12, a - 1
+        elif m > 12:
+            m, a = 1, a + 1
+        st.session_state[k_mes], st.session_state[k_ano] = m, a
+    nav_linha(f"<div class='rp8-month'>{MESES_PT[st.session_state[k_mes]]} {st.session_state[k_ano]}</div>",
+              k_prev, k_next, lambda: _mover(-1), lambda: _mover(1), ("Mês anterior", "Próximo mês"))
 
 
 def _calendario_grade_html(eventos_por_dia, ano, mes, max_por_dia=4):
@@ -5489,23 +5845,7 @@ else:
             if "rf_cal_ano" not in st.session_state:
                 st.session_state.rf_cal_ano = hoje.year
 
-            nav_rf1, nav_rf2, nav_rf3 = st.columns([1, 2, 1])
-            with nav_rf1:
-                if st.button("Mês anterior", key="rf_prev_mes_principal", use_container_width=True):
-                    if st.session_state.rf_cal_mes == 1:
-                        st.session_state.rf_cal_mes, st.session_state.rf_cal_ano = 12, st.session_state.rf_cal_ano - 1
-                    else:
-                        st.session_state.rf_cal_mes -= 1
-                    st.rerun()
-            with nav_rf2:
-                st.markdown(f"<div class='rp8-month'>{MESES_PT[st.session_state.rf_cal_mes]} {st.session_state.rf_cal_ano}</div>", unsafe_allow_html=True)
-            with nav_rf3:
-                if st.button("Próximo mês ➡️", key="rf_next_mes_principal", use_container_width=True):
-                    if st.session_state.rf_cal_mes == 12:
-                        st.session_state.rf_cal_mes, st.session_state.rf_cal_ano = 1, st.session_state.rf_cal_ano + 1
-                    else:
-                        st.session_state.rf_cal_mes += 1
-                    st.rerun()
+            nav_mes("rf_cal_mes", "rf_cal_ano", "rf_prev_mes_principal", "rf_next_mes_principal")
 
             # Resumo visual do mês selecionado.
             cal_mes_itens = [r for r in agenda_rf if r["data"].year == st.session_state.rf_cal_ano and r["data"].month == st.session_state.rf_cal_mes]
@@ -5540,30 +5880,19 @@ else:
                 inicio_sem = st.session_state.rf_semana_inicio
                 fim_sem = inicio_sem + timedelta(days=6)
 
-                nav_s1, nav_s2, nav_s3 = st.columns([1, 2, 1])
-                with nav_s1:
-                    if st.button("Semana anterior", key="rf_sem_prev", use_container_width=True):
-                        st.session_state.rf_semana_inicio = inicio_sem - timedelta(days=7)
-                        st.rerun()
-                with nav_s2:
-                    st.markdown(
-                        f"<div style='text-align:center;padding:7px 0'><strong>📅 {inicio_sem.strftime('%d/%m/%Y')} — {fim_sem.strftime('%d/%m/%Y')}</strong><br><small style='color:var(--rp-muted)'>Semana de revisões da Revisão Final</small></div>",
-                        unsafe_allow_html=True
-                    )
-                with nav_s3:
-                    if st.button("Próxima semana ➡️", key="rf_sem_next", use_container_width=True):
-                        st.session_state.rf_semana_inicio = inicio_sem + timedelta(days=7)
-                        st.rerun()
+                def _rf_sem_mover(dias):
+                    st.session_state.rf_semana_inicio = st.session_state.rf_semana_inicio + timedelta(days=dias)
+                nav_linha(f"<div class='rp-navtit'><b>{inicio_sem.strftime('%d/%m')} – {fim_sem.strftime('%d/%m/%Y')}</b><small>Semana da Revisão Final</small></div>",
+                          "rf_sem_prev", "rf_sem_next", lambda: _rf_sem_mover(-7), lambda: _rf_sem_mover(7), ("Semana anterior", "Próxima semana"))
 
                 # Atalho para a semana atual e para a primeira semana com conteúdo.
-                at1, at2 = st.columns(2)
-                with at1:
-                    if st.button("Ir para semana atual", key="rf_sem_hoje", use_container_width=True):
+                with _caixa("rprow_rfatalhos"):
+                    at1, at2 = st.columns(2)
+                    if at1.button("Semana atual", key="rf_sem_hoje", use_container_width=True):
                         st.session_state.rf_semana_inicio = hoje_rf - timedelta(days=hoje_rf.weekday())
                         st.rerun()
-                with at2:
                     primeira_semana = primeira_data - timedelta(days=primeira_data.weekday())
-                    if st.button("Ir para primeira revisão", key="rf_sem_primeira", use_container_width=True):
+                    if at2.button("Primeira revisão", key="rf_sem_primeira", use_container_width=True):
                         st.session_state.rf_semana_inicio = primeira_semana
                         st.rerun()
 
@@ -5598,7 +5927,7 @@ else:
                             concluida_dia = rev_dia["status"] in ("concluida", "concluída", "concluido", "concluído")
                             cor_dia = cor_percentual_acerto(rev_dia["percentual"])
                             situacao_dia = "✅ Concluída" if concluida_dia else ("📆 Hoje" if eh_hoje else ("⚠️ Atrasada" if data_dia < hoje_rf else "🗓️ Programada"))
-                            with st.container(border=True):
+                            with _caixa(f"rprow_chk_rf_{rev_dia['id']}_{data_dia.strftime('%Y%m%d')}", border=True):
                                 d1, d2, d3 = st.columns([0.08, 3.5, 0.9])
                                 with d1:
                                     if not concluida_dia:
@@ -6779,18 +7108,7 @@ else:
 
             if 'cal_mes_hiit' not in st.session_state: st.session_state.cal_mes_hiit = hoje.month
             if 'cal_ano_hiit' not in st.session_state: st.session_state.cal_ano_hiit = hoje.year
-            nav_r1, nav_r2, nav_r3 = st.columns([1,2,1])
-            with nav_r1:
-                if st.button("Mês Anterior", key="prev_hiit"):
-                    if st.session_state.cal_mes_hiit == 1: st.session_state.cal_mes_hiit, st.session_state.cal_ano_hiit = 12, st.session_state.cal_ano_hiit - 1
-                    else: st.session_state.cal_mes_hiit -= 1
-                    st.rerun()
-            with nav_r2: st.markdown(f"<div class='rp8-month'>{MESES_PT[st.session_state.cal_mes_hiit]} {st.session_state.cal_ano_hiit}</div>", unsafe_allow_html=True)
-            with nav_r3:
-                if st.button("Próximo Mês ➡️", key="next_hiit"):
-                    if st.session_state.cal_mes_hiit == 12: st.session_state.cal_mes_hiit, st.session_state.cal_ano_hiit = 1, st.session_state.cal_ano_hiit + 1
-                    else: st.session_state.cal_mes_hiit += 1
-                    st.rerun()
+            nav_mes("cal_mes_hiit", "cal_ano_hiit", "prev_hiit", "next_hiit")
 
             st.markdown(gerar_calendario_revisoes_html(todas_pendentes_hiit, st.session_state.cal_ano_hiit, st.session_state.cal_mes_hiit), unsafe_allow_html=True)
             st.divider()
@@ -7572,18 +7890,7 @@ else:
         with col_lista:
             if 'cal_mes_aulas' not in st.session_state: st.session_state.cal_mes_aulas = hoje.month
             if 'cal_ano_aulas' not in st.session_state: st.session_state.cal_ano_aulas = hoje.year
-            nav_a1, nav_a2, nav_a3 = st.columns([1,2,1])
-            with nav_a1:
-                if st.button("Mês Anterior", key="prev_aula"):
-                    if st.session_state.cal_mes_aulas == 1: st.session_state.cal_mes_aulas, st.session_state.cal_ano_aulas = 12, st.session_state.cal_ano_aulas - 1
-                    else: st.session_state.cal_mes_aulas -= 1
-                    st.rerun()
-            with nav_a2: st.markdown(f"<div class='rp8-month'>{MESES_PT[st.session_state.cal_mes_aulas]} {st.session_state.cal_ano_aulas}</div>", unsafe_allow_html=True)
-            with nav_a3:
-                if st.button("Próximo Mês ➡️", key="next_aula"):
-                    if st.session_state.cal_mes_aulas == 12: st.session_state.cal_mes_aulas, st.session_state.cal_ano_aulas = 1, st.session_state.cal_ano_aulas + 1
-                    else: st.session_state.cal_mes_aulas += 1
-                    st.rerun()
+            nav_mes("cal_mes_aulas", "cal_ano_aulas", "prev_aula", "next_aula")
             
             st.markdown(gerar_calendario_html(list(dados_aulas), st.session_state.cal_ano_aulas, st.session_state.cal_mes_aulas), unsafe_allow_html=True)
             
@@ -7734,7 +8041,7 @@ else:
                 return modo_, crono_, minq_
 
             def _comecar(prova_, modo_, crono_, minq_):
-                if sim_iniciar(prova_, modo_, dur_min=(len(prova_.get("questoes") or []) * int(minq_)) if crono_ else 0):
+                if sim_iniciar(prova_, modo_, dur_min=(len(sim_questoes(prova_)) * int(minq_)) if crono_ else 0):
                     st.rerun()
 
             # ---------------------------- MEUS SIMULADOS ----------------------------
@@ -7753,7 +8060,7 @@ else:
                         if busca_s and busca_s.casefold() not in str(p_s.get("titulo", "")).casefold():
                             continue
                         pid = str(p_s.get("id", ""))
-                        n_s = len(p_s.get("questoes") or [])
+                        n_s = safe_int(p_s.get("n")) or len(sim_questoes(p_s))
                         nota_s = p_s.get("ultima_nota")
                         nota_html = (f"<span class='rp9-pill' style='--c:{_cor_valida(cor_percentual_acerto(nota_s))}'>{safe_float(nota_s):.0f}%</span>"
                                      if nota_s is not None else "<span class='rp9-pill'>novo</span>")
@@ -7766,8 +8073,13 @@ else:
                                         f"{' · feito ' + str(safe_int(p_s.get('tentativas'))) + 'x' if safe_int(p_s.get('tentativas')) else ''}</small></div>{nota_html}</div>",
                                         unsafe_allow_html=True)
                             if p_s.get("origem") == "prova":
-                                rs_p = sim_resumo_gabarito(p_s)
-                                st.caption(f"Gabarito: {rs_p['oficial'] + rs_p['manual']} oficial/informado · {rs_p['anuladas']} anulada(s) · {rs_p['ia']} pela IA")
+                                if "gab_oficial" in p_s:
+                                    rs_p = {"of": safe_int(p_s.get("gab_oficial")), "an": safe_int(p_s.get("gab_anuladas")), "ia": safe_int(p_s.get("gab_ia")), "pe": safe_int(p_s.get("gab_pendentes"))}
+                                else:
+                                    r_ = sim_resumo_gabarito(p_s)
+                                    rs_p = {"of": r_["oficial"] + r_["manual"], "an": r_["anuladas"], "ia": r_["ia"], "pe": r_["pendentes"]}
+                                pend_txt = f" · {rs_p['pe']} sem gabarito" if rs_p["pe"] else ""
+                                st.caption(f"Gabarito: {rs_p['of']} oficial/informado · {rs_p['an']} anulada(s) · {rs_p['ia']} pela IA{pend_txt}")
                                 if st.toggle("Ver e corrigir gabarito", key=f"simgab_{pid}"):
                                     sim_painel_gabarito(p_s, f"simgab_{pid}")
                             with _rp_box(f"rprow_simbtn_{pid}"):
@@ -8023,156 +8335,176 @@ else:
                     max_pg = int(pg2.number_input("Ler até quantas páginas do PDF", 1, 200, 80, key="simp_maxpg"))
                 modo_p, crono_p, minq_p = _opcoes_resolucao("simimp")
 
+                usar_ia_rev = st.toggle("Usar IA para revisar todas as questões e indicar área/tema (mais lento)", value=False, key="simp_ia_todas",
+                                        help="Desligado: o texto vem direto do PDF e a IA só entra nas questões que o PDF não deixou ler bem ou que ficaram sem gabarito.")
+
                 if (pdf_p or imgs_p or fila_p) and st.button("Importar prova", type="primary", use_container_width=True, key="simp_go"):
                     client_p = get_ia_client()
-                    if not client_p:
-                        st.error("IA não conectada. Configure a GROQ_KEY nos Secrets.")
-                    else:
-                        prog_p = st.progress(0.0, text="Lendo o gabarito…")
-                        avisos_imp = []
-                        # 1) Gabarito enviado à parte (tem prioridade sobre o do PDF)
-                        gab_sep = gabarito_de_texto(gab_txt, exigir_titulo=False) if gab_txt.strip() else {}
-                        if gab_arq is not None:
+                    t0_imp = time.time()
+                    prog_p = st.progress(0.0, text="Lendo o gabarito…")
+                    avisos_imp = []
+                    # 1) Gabarito enviado à parte (tem prioridade sobre o do PDF)
+                    gab_sep = gabarito_de_texto(gab_txt, exigir_titulo=False) if gab_txt.strip() else {}
+                    if gab_arq is not None:
+                        try:
+                            achado = {}
+                            if gab_arq.name.lower().endswith(".pdf") and fitz is not None:
+                                dgab = fitz.open(stream=gab_arq.getvalue(), filetype="pdf")
+                                achado = gabarito_de_texto("\n".join((pg.get_text("text") or "") for pg in dgab), exigir_titulo=False)
+                                if len(achado) < 3 and client_p:
+                                    for pg in list(dgab)[:4]:
+                                        achado.update(gabarito_por_imagem(client_p, otimizar_imagem_para_api(pg.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).tobytes("png"), max_size=1600)))
+                                dgab.close()
+                            elif client_p:
+                                achado = gabarito_por_imagem(client_p, otimizar_imagem_para_api(gab_arq.getvalue(), max_size=1600))
+                            gab_sep = {**achado, **gab_sep}
+                        except Exception as e_g:
+                            mostrar_erro("Leitura do gabarito", e_g)
+                    # 2) PDF: mapa das questões (texto nativo + recorte de cada questão)
+                    mapa = {"questoes": [], "texto": "", "paginas_imagem": [], "paginas_sem_questao": [], "total": 0, "pagina_de": {}}
+                    if pdf_p:
+                        prog_p.progress(0.05, text="Lendo o PDF e recortando as questões…")
+                        if fitz is None:
+                            st.error("O leitor de PDF (PyMuPDF) não está instalado no servidor. Adicione 'pymupdf' ao requirements.txt.")
+                        else:
                             try:
-                                if gab_arq.name.lower().endswith(".pdf") and fitz is not None:
-                                    dgab = fitz.open(stream=gab_arq.getvalue(), filetype="pdf")
-                                    txt_gab = "\n".join((pg.get_text("text") or "") for pg in dgab)
-                                    achado = gabarito_de_texto(txt_gab, exigir_titulo=False)
-                                    if len(achado) < 3:
-                                        for pg in list(dgab)[:4]:
-                                            achado.update(gabarito_por_imagem(client_p, otimizar_imagem_para_api(pg.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).tobytes("png"), max_size=1600)))
-                                    dgab.close()
-                                else:
-                                    achado = gabarito_por_imagem(client_p, otimizar_imagem_para_api(gab_arq.getvalue(), max_size=1600))
-                                gab_sep = {**achado, **gab_sep}
-                            except Exception as e_g:
-                                mostrar_erro("Leitura do gabarito", e_g)
-                        # 2) PDF: mapa das questões com texto nativo e recortes
-                        brutas, texto_pdf, pags_scan, paginas_img = [], "", [], []
-                        if pdf_p:
-                            prog_p.progress(0.05, text="Lendo o PDF e recortando as questões…")
-                            if fitz is None:
-                                st.error("O leitor de PDF (PyMuPDF) não está instalado no servidor. Adicione 'pymupdf' ao requirements.txt.")
-                            else:
-                                try:
-                                    brutas, texto_pdf, pags_scan, total_pg = pdf_mapear_prova(pdf_p.getvalue(), max_pg)
-                                    if total_pg > max_pg:
-                                        avisos_imp.append(f"O PDF tem {total_pg} páginas e foram lidas {max_pg}. Aumente o limite para ler tudo.")
-                                    if pags_scan:
-                                        dsc = fitz.open(stream=pdf_p.getvalue(), filetype="pdf")
-                                        for n_pg in pags_scan:
-                                            paginas_img.append(dsc.load_page(n_pg).get_pixmap(matrix=fitz.Matrix(1.8, 1.8), alpha=False).tobytes("png"))
-                                        dsc.close()
-                                except Exception as e_pdf:
-                                    mostrar_erro("Leitura do PDF", e_pdf)
-                        gab_pdf = gabarito_de_texto(texto_pdf) if texto_pdf else {}
-                        gab = {**gab_pdf, **gab_sep}
-                        paginas_img += [u.getvalue() for u in (imgs_p or [])] + [x["bytes"] for x in fila_p]
+                                mapa = pdf_mapear_prova(pdf_p.getvalue(), max_pg)
+                                if mapa["total"] > max_pg:
+                                    avisos_imp.append(f"O PDF tem {mapa['total']} páginas e foram lidas {max_pg}. Aumente o limite para ler tudo.")
+                            except Exception as e_pdf:
+                                mostrar_erro("Leitura do PDF", e_pdf)
+                    brutas = mapa["questoes"]
+                    gab = {**(gabarito_de_texto(mapa["texto"]) if mapa["texto"] else {}), **gab_sep}
+                    prog_p.progress(0.25, text=f"{len(brutas)} questões encontradas no texto do PDF.")
 
-                        # 3) Questões com texto: a IA organiza, o texto do PDF garante que nada falte
-                        imagens_p, questoes_p = [], []
+                    # 3) A IA só entra onde precisa: questão que o PDF não deixou separar, sem gabarito, ou se o aluno pediu
+                    estruturadas = {}
+                    precisa = []
+                    for qb in brutas:
+                        enun_l, alts_l = _parse_questao_local(qb["texto"])
+                        if usar_ia_rev or len(alts_l) < 4 or not enun_l or qb["num"] not in gab:
+                            precisa.append(qb)
+                    if precisa and client_p:
                         lote = 4 if _sim_lote_maximo() > 1 else 1
-                        estruturadas = {}
-                        lotes = [brutas[i:i + lote] for i in range(0, len(brutas), lote)]
-                        for i_l, lt in enumerate(lotes):
-                            for tentativa in range(3):
-                                try:
-                                    estruturadas.update(sim_estruturar_textos(client_p, lt))
-                                    break
-                                except Exception as e_l:
-                                    if ("429" in str(e_l) or "rate" in str(e_l).lower()) and tentativa < 2:
-                                        prog_p.progress(min(.9, .1 + .7 * i_l / max(1, len(lotes))), text="Limite da IA por minuto: aguardando para continuar…")
-                                        time.sleep(20)
-                                        continue
-                                    print(f"[importar] lote {i_l}: {type(e_l).__name__}: {e_l}")
-                                    break
-                            prog_p.progress(min(.9, .1 + .7 * (i_l + 1) / max(1, len(lotes))), text=f"Organizando questões… {min(len(brutas), (i_l + 1) * lote)} de {len(brutas)}")
-                        for qb in brutas:
-                            q_i = sim_montar_questao_importada(qb["num"], estruturadas.get(qb["num"]), qb["texto"], gab)
-                            if not q_i:
-                                continue
-                            imagens_p.append(armazenar_imagem_nota_alta_qualidade(qb["png"]))
-                            q_i["_img_tmp"] = len(imagens_p) - 1
-                            q_i["img_inline"] = bool(qb["tem_figura"] or q_i.get("so_original"))
-                            q_i["tem_original"] = True
-                            questoes_p.append(q_i)
+                        lotes = [precisa[i:i + lote] for i in range(0, len(precisa), lote)]
+                        prog_p.progress(0.3, text=f"IA conferindo {len(precisa)} questão(ões) em paralelo…")
+                        for lt, res in rodar_em_paralelo(lambda lt: sim_estruturar_textos(client_p, lt), lotes, workers=3):
+                            if isinstance(res, dict):
+                                estruturadas.update(res)
+                            else:
+                                print(f"[importar] lote {[x['num'] for x in lt]}: {res}")
+                    elif precisa and not client_p:
+                        avisos_imp.append("IA não conectada: as questões sem gabarito ficaram aguardando o gabarito (cole abaixo).")
+                    imagens_p, questoes_p = [], []
+                    prog_p.progress(0.6, text="Montando as questões…")
+                    for qb in brutas:
+                        q_i = sim_montar_questao_importada(qb["num"], estruturadas.get(qb["num"]), qb["texto"], gab)
+                        if not q_i:
+                            continue
+                        imagens_p.append(_jpeg_b64(qb["img"]))
+                        q_i["_img_tmp"] = len(imagens_p) - 1
+                        q_i["img_inline"] = bool(qb["tem_figura"] or q_i.get("so_original"))
+                        q_i["tem_original"] = True
+                        q_i["pagina"] = safe_int(qb.get("pagina")) + 1
+                        questoes_p.append(q_i)
 
-                        # 4) Páginas escaneadas ou prints: leitura por imagem
-                        sem_questao = []
-                        for n_pg, raw_pg in enumerate(paginas_img):
-                            api_pg = otimizar_imagem_para_api(raw_pg, max_size=1400)
-                            novas_p = []
-                            for tentativa in range(3):
-                                try:
-                                    novas_p = sim_extrair_de_pagina(client_p, api_pg) if api_pg else []
-                                    break
-                                except Exception as e_p:
-                                    if "429" in str(e_p) and tentativa < 2:
-                                        time.sleep(20); continue
-                                    mostrar_erro(f"Página {n_pg + 1}", e_p)
-                                    break
-                            if novas_p:
-                                imagens_p.append(armazenar_imagem_nota_alta_qualidade(raw_pg))
-                                for q_p in novas_p:
-                                    q_p["_img_tmp"] = len(imagens_p) - 1
-                                    q_p["tem_original"] = True
-                                    questoes_p.append(q_p)
+                    # 4) Leitura por imagem: páginas escaneadas, páginas com texto mas sem questão reconhecida,
+                    #    vizinhança de números que faltaram e prints enviados
+                    nums_loc = sorted({q["num"] for q in questoes_p})
+                    faltam_loc = sorted(set(range(nums_loc[0], nums_loc[-1] + 1)) - set(nums_loc)) if nums_loc else []
+                    pags_visao = set(mapa["paginas_imagem"]) | set(mapa["paginas_sem_questao"])
+                    for n_f in faltam_loc:
+                        ant = max((n for n in nums_loc if n < n_f), default=None)
+                        if ant is not None and ant in mapa["pagina_de"]:
+                            pags_visao |= {mapa["pagina_de"][ant], mapa["pagina_de"][ant] + 1}
+                    pags_visao = sorted(p for p in pags_visao if 0 <= p < min(mapa["total"], max_pg))[:30]
+                    paginas_img = []
+                    if pdf_p and pags_visao and fitz is not None:
+                        paginas_img = list(pdf_paginas_jpeg(pdf_p.getvalue(), pags_visao).values())
+                    paginas_img += [u.getvalue() for u in (imgs_p or [])] + [x["bytes"] for x in fila_p]
+                    sem_questao = []
+                    if paginas_img and client_p:
+                        prog_p.progress(0.7, text=f"Lendo {len(paginas_img)} página(s) por imagem…")
+                        apis = [otimizar_imagem_para_api(raw, max_size=1400) for raw in paginas_img]
+                        for (raw_pg, api_pg), res in rodar_em_paralelo(lambda par: sim_extrair_de_pagina(client_p, par[1]) if par[1] else [],
+                                                                      list(zip(paginas_img, apis)), workers=3):
+                            if isinstance(res, list) and res:
+                                novas_p = [q for q in res if not (safe_int(q.get("num")) and safe_int(q.get("num")) in nums_loc)]
+                                if novas_p:
+                                    imagens_p.append(_jpeg_b64(raw_pg))
+                                    for q_p in novas_p:
+                                        q_p["_img_tmp"] = len(imagens_p) - 1
+                                        q_p["tem_original"] = True
+                                        questoes_p.append(q_p)
                             else:
                                 sem_questao.append(api_pg)
-                            prog_p.progress(min(.97, .8 + .17 * (n_pg + 1) / max(1, len(paginas_img))), text=f"Lendo imagens… página {n_pg + 1} de {len(paginas_img)}")
-                        if not gab and sem_questao:  # páginas sem questão podem ser o gabarito
-                            for api_pg in sem_questao[-3:]:
-                                try:
-                                    gab.update(gabarito_por_imagem(client_p, api_pg))
-                                except Exception:
-                                    pass
-                        # Gabarito oficial também nas questões lidas por imagem
-                        for q_p in questoes_p:
-                            if q_p.get("fonte_gabarito"):
-                                continue
-                            q_p.setdefault("correta_ia", q_p.get("correta"))
-                            ofi = gab.get(safe_int(q_p.get("num")))
-                            if ofi == "ANULADA":
-                                q_p["anulada"], q_p["fonte_gabarito"] = True, "anulada"
-                            elif ofi in _LETRAS_SIM:
-                                q_p["correta"], q_p["fonte_gabarito"] = ofi, "oficial"
-                                q_p["alternativas"].setdefault(ofi, f"Alternativa {ofi} (veja na questão original)")
-                            else:
-                                q_p["fonte_gabarito"] = "ia"
-                        # Uma questão por número, em ordem
-                        vistos_n, finais = set(), []
-                        for q_f in sorted(questoes_p, key=lambda q: (safe_int(q.get("num")) or 9999)):
-                            n_f = safe_int(q_f.get("num"))
-                            if n_f and n_f in vistos_n:
-                                continue
-                            vistos_n.add(n_f)
-                            finais.append(q_f)
-                        prog_p.empty()
-                        if not finais:
-                            st.warning("Nenhuma questão encontrada. Confira se o PDF ou as páginas estão legíveis.")
+                    elif paginas_img and not client_p:
+                        avisos_imp.append(f"{len(paginas_img)} página(s) só podem ser lidas por imagem e a IA não está conectada.")
+                    if not gab and sem_questao and client_p:  # páginas sem questão podem ser o gabarito
+                        for api_pg in sem_questao[-3:]:
+                            try:
+                                gab.update(gabarito_por_imagem(client_p, api_pg))
+                            except Exception:
+                                pass
+                        if gab:  # gabarito achado só agora: corrige as questões do texto também
+                            for q_t in questoes_p:
+                                ofi = gab.get(safe_int(q_t.get("num")))
+                                if q_t.get("fonte_gabarito") in ("ia", "pendente") and ofi:
+                                    q_t["fonte_gabarito"] = None
+                    # Gabarito oficial nas questões lidas por imagem (ou achado no fim)
+                    for q_p in questoes_p:
+                        if q_p.get("fonte_gabarito"):
+                            continue
+                        q_p.setdefault("correta_ia", q_p.get("correta"))
+                        ofi = gab.get(safe_int(q_p.get("num")))
+                        if ofi == "ANULADA":
+                            q_p["anulada"], q_p["fonte_gabarito"] = True, "anulada"
+                        elif ofi in _LETRAS_SIM:
+                            q_p["correta"], q_p["fonte_gabarito"], q_p["anulada"] = ofi, "oficial", False
+                            q_p["alternativas"] = dict(q_p.get("alternativas") or {})
+                            q_p["alternativas"].setdefault(ofi, f"Alternativa {ofi} (veja na questão original)")
                         else:
-                            nums = sorted(n for n in vistos_n if n)
-                            faltando = sorted(set(range(nums[0], nums[-1] + 1)) - set(nums)) if nums else []
-                            if faltando:
-                                avisos_imp.append(f"Não localizei as questões nº {', '.join(map(str, faltando[:20]))}{'…' if len(faltando) > 20 else ''}. "
-                                                  "Confira se essas páginas estão no arquivo.")
-                            sem_gab = [safe_int(q.get("num")) for q in finais if q.get("fonte_gabarito") == "ia"]
-                            if gab and sem_gab:
-                                avisos_imp.append(f"O gabarito não trouxe as questões nº {', '.join(map(str, sem_gab[:20]))}: a IA indicou a resposta delas.")
-                            prova_p = sim_salvar_prova(titulo_p.strip() or f"Prova importada · {hoje.strftime('%d/%m')}", "prova", finais, imagens_p)
-                            prova_p["avisos_importacao"] = avisos_imp
-                            db_update("simulados_provas", "simulados_provas", str(prova_p["id"]), {"avisos_importacao": avisos_imp})
-                            ss["simp_fila"] = []
-                            ss["simp_resumo"] = prova_p["id"]
-                            st.rerun()
+                            q_p["fonte_gabarito"] = "ia"
+                    # Uma questão por número, em ordem
+                    vistos_n, finais = set(), []
+                    for q_f in sorted(questoes_p, key=lambda q: (safe_int(q.get("num")) or 9999)):
+                        n_f = safe_int(q_f.get("num"))
+                        if n_f and n_f in vistos_n:
+                            continue
+                        vistos_n.add(n_f)
+                        finais.append(q_f)
+                    if not finais:
+                        prog_p.empty()
+                        st.warning("Nenhuma questão encontrada. Confira se o PDF ou as páginas estão legíveis (PDF escaneado precisa da IA conectada).")
+                    else:
+                        prog_p.progress(0.9, text=f"Salvando {len(finais)} questões…")
+                        nums = sorted(n for n in vistos_n if n)
+                        faltando = sorted(set(range(nums[0], nums[-1] + 1)) - set(nums)) if nums else []
+                        if faltando:
+                            avisos_imp.append(f"Não localizei as questões nº {', '.join(map(str, faltando[:20]))}{'…' if len(faltando) > 20 else ''}. "
+                                              "Confira se essas páginas estão no arquivo.")
+                        sem_gab = [safe_int(q.get("num")) for q in finais if q.get("fonte_gabarito") == "ia" and safe_int(q.get("num"))]
+                        if gab and sem_gab:
+                            avisos_imp.append(f"O gabarito não trouxe as questões nº {', '.join(map(str, sem_gab[:20]))}: a IA indicou a resposta delas.")
+                        prova_p = sim_salvar_prova(titulo_p.strip() or f"Prova importada · {hoje.strftime('%d/%m')}", "prova", finais, imagens_p)
+                        prova_p["avisos_importacao"] = avisos_imp
+                        prova_p["tempo_importacao"] = round(time.time() - t0_imp, 1)
+                        db_update("simulados_provas", "simulados_provas", str(prova_p["id"]),
+                                  {"avisos_importacao": avisos_imp, "tempo_importacao": prova_p["tempo_importacao"]})
+                        prog_p.empty()
+                        ss["simp_fila"] = []
+                        ss["simp_resumo"] = prova_p["id"]
+                        st.rerun()
 
                 prova_res = next((p for p in (dados_simulados_provas or []) if str(p.get("id")) == str(ss.get("simp_resumo"))), None)
                 if prova_res:
                     with st.container(border=True):
-                        qs_r = prova_res.get("questoes") or []
+                        qs_r = sim_questoes(prova_res)
                         n_fig = sum(1 for q in qs_r if q.get("img_inline"))
+                        t_imp = prova_res.get("tempo_importacao")
                         st.markdown(f"<div class='rp7-cardhead'><b>Prova importada: {html.escape(str(prova_res.get('titulo', '')))}</b>"
-                                    f"<span>{len(qs_r)} questões · {n_fig} com figura, tabela ou exame · todas com a questão original anexada</span></div>", unsafe_allow_html=True)
+                                    f"<span>{len(qs_r)} questões · {n_fig} com figura, tabela ou exame · todas com a questão original anexada"
+                                    f"{f' · lida em {t_imp:.0f}s' if t_imp else ''}</span></div>", unsafe_allow_html=True)
                         for av in prova_res.get("avisos_importacao") or []:
                             st.warning(av)
                         sim_painel_gabarito(prova_res, "simpres")
@@ -8666,18 +8998,7 @@ else:
             
             if 'cal_mes_revs' not in st.session_state: st.session_state.cal_mes_revs = hoje.month
             if 'cal_ano_revs' not in st.session_state: st.session_state.cal_ano_revs = hoje.year
-            nav_r1, nav_r2, nav_r3 = st.columns([1,2,1])
-            with nav_r1:
-                if st.button("Mês Anterior", key="prev_rev"):
-                    if st.session_state.cal_mes_revs == 1: st.session_state.cal_mes_revs, st.session_state.cal_ano_revs = 12, st.session_state.cal_ano_revs - 1
-                    else: st.session_state.cal_mes_revs -= 1
-                    st.rerun()
-            with nav_r2: st.markdown(f"<div class='rp8-month'>{MESES_PT[st.session_state.cal_mes_revs]} {st.session_state.cal_ano_revs}</div>", unsafe_allow_html=True)
-            with nav_r3:
-                if st.button("Próximo Mês ➡️", key="next_rev"):
-                    if st.session_state.cal_mes_revs == 12: st.session_state.cal_mes_revs, st.session_state.cal_ano_revs = 1, st.session_state.cal_ano_revs + 1
-                    else: st.session_state.cal_mes_revs += 1
-                    st.rerun()
+            nav_mes("cal_mes_revs", "cal_ano_revs", "prev_rev", "next_rev")
 
             st.markdown(gerar_calendario_revisoes_html(todas_pendentes, st.session_state.cal_ano_revs, st.session_state.cal_mes_revs), unsafe_allow_html=True)
             st.divider()
@@ -8936,7 +9257,7 @@ else:
                 if st.button("Apagar Conta", use_container_width=True, disabled=not conf_del):
                     uid = del_u.split(" | ")[0]
                     if uid != u_id:
-                        for col in ["aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "focus_sessoes", "materiais", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "anotacoes_imagens", "anotacoes_imagens_hiit", "materiais_arquivos", "questoes_extensivo", "revisoes_extensivo", "simulados_provas", "simulados_imagens"]:
+                        for col in ["aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "focus_sessoes", "materiais", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "anotacoes_imagens", "anotacoes_imagens_hiit", "materiais_arquivos", "questoes_extensivo", "revisoes_extensivo", "simulados_provas", "simulados_imagens", "simulados_partes"]:
                             for doc in db.collection(col).where(filter=FieldFilter("usuario_id", "==", uid)).get(): db.collection(col).document(doc.id).delete()
                         for doc in db.collection("revisoes_finais").where(filter=FieldFilter("usuario_id", "==", uid)).get(): db.collection("revisoes_finais").document(doc.id).delete()
                         try:
@@ -8952,7 +9273,7 @@ else:
             st.subheader("Exportação de Backup em Nuvem")
             if st.button("Baixar Dados (JSON)"):
                 with st.spinner("Coletando tudo..."):
-                    backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "revisoes_finais", "focus_sessoes", "materiais", "questoes_extensivo", "revisoes_extensivo", "simulados_provas"]}
+                    backup_data = {colecao: {d.id: d.to_dict() for d in db.collection(colecao).get()} for colecao in ["usuarios", "aulas", "revisoes", "flashcards", "questoes_sessoes", "simulados", "cronogramas", "anotacoes", "questoes_hiit", "revisoes_hiit", "anotacoes_hiit", "flashcards_hiit", "revisoes_finais", "focus_sessoes", "materiais", "questoes_extensivo", "revisoes_extensivo", "simulados_provas", "simulados_partes"]}
                     st.download_button(label="📥 Baixar snapshot_nuvem.json", data=json.dumps(backup_data, default=str, indent=4), file_name="snapshot_nuvem.json", mime="application/json")
         except Exception as e:
             mostrar_erro("Admin", e)
