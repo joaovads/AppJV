@@ -11,6 +11,12 @@ on:
         description: "Número da versão (aumente a cada novo APK: 1, 2, 3…)"
         required: true
         default: "1"
+  push:
+    branches:
+      - claude/app-android
+    paths:
+      - "android/**"
+      - ".github/workflows/gerar-apk.yml"
   pull_request:
     paths:
       - "android/**"
