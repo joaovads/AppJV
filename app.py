@@ -28,6 +28,23 @@ import hmac
 import secrets
 import streamlit.components.v1 as components
 
+# Cards: o Streamlit não marca no HTML quais containers têm borda. Cada st.container(border=True)
+# recebe um marcador invisível para o CSS reconhecer o card e aplicar o visual do app.
+_st_container_original = st.container
+
+
+def _container_com_marcador(*args, **kwargs):
+    caixa = _st_container_original(*args, **kwargs)
+    if kwargs.get("border") or kwargs.get("height"):
+        try:
+            caixa.markdown("<span class='rpcard-m'></span>", unsafe_allow_html=True)
+        except Exception:
+            pass
+    return caixa
+
+
+st.container = _container_com_marcador
+
 # ==========================================
 # IMPORTAÇÃO DE BIBLIOTECAS EXTERNAS E IA
 # ==========================================
@@ -123,29 +140,47 @@ ativar_pwa()
 # reservada para DADOS: % de acerto e matérias. O único gesto expressivo é o
 # papel milimetrado de ECG ao fundo e o traçado PQRST sob o título da página.
 # ==========================================
-def tokens(modo=None):
-    """Tokens de cor também usados dentro de iframes (onde variáveis CSS não chegam).
+ACENTOS = {
+    # nome: (destaque no escuro, destaque no claro, botão)
+    "Azul": ("#4C8DFF", "#2563EB", "#2F6BFF"),
+    "Vermelho": ("#FF4D5E", "#E11D2E", "#E5263A"),
+    "Roxo": ("#8B8BF0", "#5B5BD6", "#6262E0"),
+}
 
-    Design 7.0 — "Prontuário Premium": papel e tinta neutros, um acento discreto (íris)
-    para foco e navegação, e cor reservada para DADOS. As cores de desempenho têm um
-    passo próprio em cada tema (claro e escuro) para manter contraste.
+
+def _hex_rgba(cor, alfa):
+    cor = cor.lstrip("#")
+    return f"rgba({int(cor[0:2], 16)},{int(cor[2:4], 16)},{int(cor[4:6], 16)},{alfa})"
+
+
+def tokens(modo=None, acento=None):
+    """Tokens de cor (também usados dentro de iframes, onde variáveis CSS não chegam).
+
+    Design 12 — "Plataforma": fundo escuro profundo, cards separados com borda fina,
+    uma cor de destaque escolhida pelo aluno (azul, vermelho ou roxo) e cor reservada aos DADOS.
     """
+    prefs = st.session_state.get("user_settings") or {}
     if modo is None:
-        modo = (st.session_state.get("user_settings") or {}).get("tema_modo") or st.session_state.get("temp_theme", "Escuro")
-    if modo == "Escuro":  # monitor de plantão
-        return dict(dark=True, bg="#0C0C0E", surface="#141417", surface2="#1A1A1E", line="#27272C", line2="#1F1F24",
-                    text="#EDEDF0", muted="#9A9AA3", ink="#EDEDF0", on_ink="#111114", hover="#1E1E23",
-                    grid="rgba(139,139,240,.03)", grid2="rgba(139,139,240,.06)", trace="#8B8BF0", ring="rgba(139,139,240,.42)",
-                    brand="#8B8BF0", shadow="0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px -18px rgba(0,0,0,.8)",
+        modo = prefs.get("tema_modo") or st.session_state.get("temp_theme", "Escuro")
+    acento = acento or prefs.get("cor_destaque") or "Azul"
+    a_esc, a_cla, a_btn = ACENTOS.get(acento, ACENTOS["Azul"])
+    if modo == "Escuro":
+        if acento == "Vermelho":  # base grafite, quase preta
+            base = dict(bg="#09090B", side="#0C0C0F", surface="#121215", surface2="#18181C", line="#26262C", line2="#1C1C21", hover="#1D1D22")
+        else:  # base azul-marinho profunda
+            base = dict(bg="#070B14", side="#0A0F1C", surface="#0F1624", surface2="#141C2D", line="#1F2A3F", line2="#182236", hover="#18223A")
+        return dict(dark=True, **base, text="#E8ECF5", muted="#8C96AB", ink="#E8ECF5", on_ink="#0B0F18",
+                    grid=_hex_rgba(a_esc, .03), grid2=_hex_rgba(a_esc, .06), trace=a_esc, ring=_hex_rgba(a_esc, .42),
+                    brand=a_esc, shadow="0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -20px rgba(0,0,0,.9)",
                     b_vermelho="#EB6263", b_azul="#338CED", b_amarelo="#D49B0A", b_verde="#0F9A3A", neutro="#8A8A93",
-                    brand_btn="#6262E0", on_brand="#FFFFFF", brand_soft="rgba(139,139,240,.14)",
+                    brand_btn=a_btn, on_brand="#FFFFFF", brand_soft=_hex_rgba(a_esc, .15), acento=acento,
                     serie=["#338CED", "#E76624", "#00A888", "#D28E05", "#E24D8B", "#0AAC23", "#9887EF", "#EB6263"])
-    return dict(dark=False, bg="#F7F7F5", surface="#FFFFFF", surface2="#F2F2EF", line="#E6E5E1", line2="#EFEEEA",
-                text="#17171A", muted="#6B6B73", ink="#17171A", on_ink="#FFFFFF", hover="#F0F0EC",
-                grid="rgba(91,91,214,.035)", grid2="rgba(91,91,214,.07)", trace="#5B5BD6", ring="rgba(91,91,214,.30)",
-                brand="#5B5BD6", shadow="0 1px 2px rgba(16,16,20,.04), 0 8px 24px -12px rgba(16,16,20,.12)",
+    return dict(dark=False, bg="#F4F6FA", side="#FFFFFF", surface="#FFFFFF", surface2="#F1F4F9", line="#E2E7EF", line2="#EDF0F5",
+                text="#0F172A", muted="#64748B", ink="#0F172A", on_ink="#FFFFFF", hover="#EEF2F8",
+                grid=_hex_rgba(a_cla, .035), grid2=_hex_rgba(a_cla, .07), trace=a_cla, ring=_hex_rgba(a_cla, .30),
+                brand=a_cla, shadow="0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.14)",
                 b_vermelho="#EC4647", b_azul="#257DE0", b_amarelo="#F2A600", b_verde="#008A17", neutro="#94949C",
-                brand_btn="#5B5BD6", on_brand="#FFFFFF", brand_soft="rgba(91,91,214,.10)",
+                brand_btn=a_cla, on_brand="#FFFFFF", brand_soft=_hex_rgba(a_cla, .10), acento=acento,
                 serie=["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"])
 
 
@@ -157,13 +192,13 @@ LOGO_SVG = ("<svg viewBox='0 0 28 28' width='28' height='28' aria-hidden='true'>
 def aplicar_design(modo):
     T = tokens(modo)
     css = f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap');
 :root {{
   --rp-bg:{T['bg']}; --rp-surface:{T['surface']}; --rp-surface2:{T['surface2']}; --rp-border:{T['line']}; --rp-line2:{T['line2']};
   --rp-text:{T['text']}; --rp-muted:{T['muted']}; --rp-ink:{T['ink']}; --rp-on-ink:{T['on_ink']}; --rp-hover:{T['hover']};
   --rp-accent:{T['ink']}; --rp-trace:{T['trace']}; --rp-ring:{T['ring']}; --rp-brand:{T['brand']}; --rp-shadow:{T['shadow']};
   --rp-b-vermelho:{T['b_vermelho']}; --rp-b-azul:{T['b_azul']}; --rp-b-amarelo:{T['b_amarelo']}; --rp-b-verde:{T['b_verde']};
-  --rp-btn:{T['brand_btn']}; --rp-on-btn:{T['on_brand']}; --rp-brand-soft:{T['brand_soft']};
+  --rp-btn:{T['brand_btn']}; --rp-on-btn:{T['on_brand']}; --rp-brand-soft:{T['brand_soft']}; --rp-side:{T['side']};
   --rp-s1:{T['serie'][0]}; --rp-s2:{T['serie'][1]}; --rp-s3:{T['serie'][2]}; --rp-s4:{T['serie'][3]}; --rp-s5:{T['serie'][4]}; --rp-s6:{T['serie'][5]}; --rp-s7:{T['serie'][6]};
   --rp-sans:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --rp-cond:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -172,8 +207,8 @@ def aplicar_design(modo):
 }}
 html,body {{ color-scheme:{'dark' if T['dark'] else 'light'}; }}
 html,body,.stApp,[data-testid="stAppViewContainer"],.main {{ background-color:var(--rp-bg) !important; color:var(--rp-text) !important; }}
-[data-testid="stAppViewContainer"] {{ background-image:radial-gradient(900px 380px at 12% -120px, color-mix(in srgb, var(--rp-brand) 13%, transparent), transparent 70%),
-  radial-gradient(700px 320px at 92% -140px, color-mix(in srgb, var(--rp-s3) 10%, transparent), transparent 70%) !important; background-repeat:no-repeat !important; }}
+[data-testid="stAppViewContainer"] {{ background-image:radial-gradient(760px 420px at 88% -160px, color-mix(in srgb, var(--rp-brand) {'16' if T['dark'] else '9'}%, transparent), transparent 70%),
+  radial-gradient(620px 300px at 30% -200px, color-mix(in srgb, var(--rp-brand) {'7' if T['dark'] else '4'}%, transparent), transparent 70%) !important; background-repeat:no-repeat !important; }}
 body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:var(--rp-sans) !important; -webkit-font-smoothing:antialiased; font-feature-settings:'ss01','cv11'; }}
 p,li,label,[data-testid="stMarkdownContainer"] {{ color:var(--rp-text); }}
 .stMarkdown p,.stMarkdown li {{ font-size:.94rem; line-height:1.6; }}
@@ -681,6 +716,138 @@ button,a,[role="tab"],[role="option"] {{ touch-action:manipulation; -webkit-tap-
   .st-key-rprow_extbar .rp8-month {{ font-size:1.02rem; padding-top:9px; }}
   .st-key-rpquick button p {{ white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }}
 }}
+/* ================= 12.0 — VISUAL "PLATAFORMA" (sobrepõe o anterior) ================= */
+body,button,input,textarea,select,.stMarkdown,p,li,label {{ font-family:'Inter','Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif !important; }}
+[data-testid="stMainBlockContainer"],.main .block-container {{ max-width:1320px !important; padding-top:1.6rem !important; }}
+h1,h2,h3,h4 {{ letter-spacing:-.02em !important; }}
+
+/* Barra lateral: fundo próprio, itens com ícone, item ativo preenchido com a cor de destaque */
+[data-testid="stSidebar"] {{ background:var(--rp-side) !important; border-right:1px solid var(--rp-line2) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button {{ height:40px !important; min-height:40px !important; border-radius:10px !important; padding:0 12px !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button span[data-has-shortcut] {{ display:flex !important; align-items:center !important; justify-content:flex-start !important; gap:11px !important; width:100% !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button [data-testid="stIconMaterial"] {{ font-size:1.18rem !important; color:var(--rp-muted) !important; flex:none; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button:hover [data-testid="stIconMaterial"] {{ color:var(--rp-text) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] {{ background:var(--rp-btn) !important; color:var(--rp-on-btn) !important;
+  box-shadow:0 8px 22px -10px var(--rp-btn) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] [data-testid="stIconMaterial"] {{ color:var(--rp-on-btn) !important; }}
+[data-testid="stSidebar"] :is([class*="st-key-rp5nav_"],.st-key-rp5_footer) button[kind*="rimary"] p {{ color:var(--rp-on-btn) !important; }}
+.rp6-group {{ font-size:.66rem !important; letter-spacing:.09em !important; padding:16px 12px 6px !important; }}
+.rp6-group.rp6-sep {{ border-top:0 !important; margin-top:4px !important; }}
+.rp6-brand {{ padding:2px 8px 16px !important; }}
+.rp6-brand svg rect {{ fill:var(--rp-btn) !important; }}
+.rp6-brand svg path {{ stroke:#fff !important; }}
+
+/* Cabeçalho: trilha, título enxuto e chips de contexto (ofensiva, revisões, data) */
+.rp6-head {{ display:none !important; }}
+.rp12-head {{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px 24px; flex-wrap:wrap; margin:0 0 22px; }}
+.rp12-crumb {{ font-size:.76rem; color:var(--rp-muted); font-weight:500; margin-bottom:6px; }}
+.rp12-crumb i {{ font-style:normal; margin:0 7px; opacity:.6; }}
+.rp12-title {{ font:700 1.75rem/1.15 'Inter','Geist',sans-serif; letter-spacing:-.03em; color:var(--rp-text); }}
+.rp12-sub {{ color:var(--rp-muted); font-size:.9rem; margin-top:5px; }}
+.rp12-chips {{ display:flex; flex-wrap:wrap; gap:8px; }}
+.rp12-chip {{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 13px; border-radius:99px; background:var(--rp-surface); border:1px solid var(--rp-border);
+  color:var(--rp-muted); font-size:.8rem; font-weight:500; white-space:nowrap; }}
+.rp12-chip b {{ color:var(--rp-text); font-weight:700; }}
+.rp12-chip.rp12-fire {{ background:var(--rp-btn); border-color:var(--rp-btn); color:var(--rp-on-btn); }}
+.rp12-chip.rp12-fire b {{ color:var(--rp-on-btn); }}
+.rp12-chip.rp12-rev svg {{ color:var(--rp-brand); }}
+
+/* Superfícies: cards separados, cantos maiores, borda fina */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rpcard-m),
+[data-testid="stVerticalBlock"]:has(> .element-container .rpcard-m) {{
+  background:var(--rp-surface) !important; border:1px solid var(--rp-line2) !important; border-radius:16px !important; box-shadow:var(--rp-shadow) !important; }}
+[data-testid="stElementContainer"]:has(.rpcard-m), .element-container:has(.rpcard-m) {{ display:none !important; }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ border-radius:16px !important; border-color:var(--rp-line2) !important; background:var(--rp-surface) !important; }}
+[data-testid="stExpander"] details {{ border-radius:14px !important; border-color:var(--rp-line2) !important; }}
+[data-testid="stForm"] {{ border-radius:16px !important; border-color:var(--rp-line2) !important; }}
+.rp-dash-section {{ font:700 1rem 'Inter','Geist',sans-serif !important; letter-spacing:-.01em; margin:26px 0 12px !important; }}
+.rp-dash-section::before {{ width:3px !important; height:16px !important; background:var(--rp-brand) !important; }}
+.rp7-cardhead b {{ font:700 .98rem 'Inter','Geist',sans-serif !important; }}
+
+/* Métricas: um card por número */
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) {{
+  gap:12px !important; background:transparent !important; border:0 !important; box-shadow:none !important; overflow:visible !important; }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(n) {{
+  background:var(--rp-surface) !important; border:1px solid var(--rp-line2) !important; border-radius:16px !important; box-shadow:var(--rp-shadow) !important; position:relative; overflow:hidden; }}
+[data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(n)::before {{
+  content:""; position:absolute; left:16px; top:16px; width:8px; height:8px; border-radius:50%; background:var(--mc); }}
+[data-testid="stMetric"] {{ padding:16px 18px 16px 18px !important; }}
+[data-testid="stMetricLabel"] {{ padding-left:14px !important; }}
+[data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font:700 1.75rem/1.15 'Inter','Geist',sans-serif !important; }}
+
+/* Botões e abas de seção com a cor de destaque */
+.stButton button[kind*="rimary"],[data-testid="stFormSubmitButton"] button {{ border-radius:10px !important; }}
+.stButton button,.stDownloadButton button {{ border-radius:10px !important; }}
+[class*="st-key-secbar_"] {{ background:var(--rp-surface) !important; border:1px solid var(--rp-line2) !important; border-radius:14px !important; padding:5px !important; gap:4px !important; width:fit-content !important; max-width:100% !important; }}
+[class*="st-key-secbar_"] > [data-testid="stVerticalBlock"] {{ margin:0 !important; }}
+[class*="st-key-secbar_"] button {{ border:0 !important; background:transparent !important; border-radius:10px !important; height:36px !important; min-height:36px !important; }}
+[class*="st-key-secbar_"] button[kind*="rimary"] {{ background:var(--rp-btn) !important; color:var(--rp-on-btn) !important; }}
+
+/* Opções (radio) na cor de destaque — o Streamlit usa vermelho por padrão */
+[data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {{ background-color:var(--rp-surface) !important; border:1.5px solid var(--rp-muted) !important; }}
+[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child:not([data-testid]) {{ background-color:var(--rp-btn) !important; border-color:var(--rp-btn) !important; }}
+[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child:not([data-testid]) > div {{ background-color:#fff !important; }}
+/* Alternativa marcada no simulado: destaque neutro (no tema vermelho não pode parecer "errada") */
+[class*="st-key-simalts_"] .stButton button[kind*="rimary"] {{ background:color-mix(in srgb, var(--rp-text) 9%, var(--rp-surface)) !important;
+  border:1.5px solid color-mix(in srgb, var(--rp-text) 70%, transparent) !important; box-shadow:none !important; }}
+/* Barra inferior do celular na cor da superfície */
+@media (max-width:768px) {{ .st-key-rp5_tabbar {{ background:color-mix(in srgb, var(--rp-surface) 90%, transparent) !important; border-color:var(--rp-line2) !important; }} }}
+
+/* Coluna lateral do painel */
+.rp12-card {{ background:var(--rp-surface); border:1px solid var(--rp-line2); border-radius:16px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--rp-shadow); animation:rpfade .22s ease-out both; }}
+.rp12-ch {{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }}
+.rp12-ch b {{ font:700 .95rem 'Inter','Geist',sans-serif; color:var(--rp-text); }}
+.rp12-ch span {{ font-size:.76rem; color:var(--rp-muted); }}
+.rp12-of {{ background:linear-gradient(135deg, color-mix(in srgb, var(--rp-btn) 22%, var(--rp-surface)), var(--rp-surface)); }}
+.rp12-ofl {{ display:flex; align-items:center; gap:12px; color:var(--rp-brand); }}
+.rp12-ofl svg {{ width:34px; height:34px; }}
+.rp12-ofl b {{ display:block; font:800 1.7rem/1 'Inter','Geist',sans-serif; color:var(--rp-text); }}
+.rp12-ofl span {{ font-size:.8rem; color:var(--rp-muted); }}
+.rp12-week {{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:12px; }}
+.rp12-week i {{ font-style:normal; height:28px; border-radius:8px; display:grid; place-items:center; font-size:.68rem; font-weight:700; color:var(--rp-muted); background:var(--rp-surface2); }}
+.rp12-week i.on {{ background:var(--rp-btn); color:var(--rp-on-btn); }}
+.rp12-week i.hj {{ outline:1.5px solid var(--rp-brand); outline-offset:-1.5px; }}
+.rp12-cal {{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; }}
+.rp12-cal span {{ font-size:.64rem; font-weight:700; color:var(--rp-muted); padding-bottom:4px; }}
+.rp12-cal i {{ font-style:normal; position:relative; height:30px; line-height:28px; border-radius:8px; font-size:.78rem; color:var(--rp-text); font-variant-numeric:tabular-nums; }}
+.rp12-cal i.past {{ color:var(--rp-muted); opacity:.7; }}
+.rp12-cal i.ev::after {{ content:""; position:absolute; left:50%; bottom:3px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--c); }}
+.rp12-cal i.hj {{ background:var(--rp-btn); color:var(--rp-on-btn); font-weight:700; opacity:1; }}
+.rp12-cal i.hj::after {{ background:#fff; }}
+.rp12-ev {{ display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--rp-line2); }}
+.rp12-ev:first-of-type {{ border-top:0; padding-top:0; }}
+.rp12-ev .d {{ flex:none; width:44px; text-align:center; border-radius:10px; background:var(--rp-brand-soft); padding:5px 0; }}
+.rp12-ev .d b {{ display:block; font:800 1rem/1.1 'Inter','Geist',sans-serif; color:var(--rp-brand); }}
+.rp12-ev .d small {{ font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:var(--rp-muted); }}
+.rp12-ev .t {{ min-width:0; }}
+.rp12-ev .t b {{ display:block; font-size:.86rem; font-weight:600; color:var(--rp-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+.rp12-ev .t small {{ font-size:.74rem; color:var(--rp-muted); }}
+.rp12-tag {{ display:inline-block; font-size:.66rem; font-weight:700; padding:1px 8px; border-radius:99px; background:var(--rp-brand-soft); color:var(--rp-brand); }}
+
+/* Lista do dia e atalhos no novo estilo */
+.rp7-dot {{ width:9px !important; height:9px !important; }}
+.st-key-rpquick button {{ background:var(--rp-surface) !important; border:1px solid var(--rp-line2) !important; }}
+.st-key-rpquick button:hover {{ border-color:var(--rp-brand) !important; }}
+.rp9-pill {{ border-radius:99px; }}
+
+@media (max-width:768px) {{
+  [data-testid="stMainBlockContainer"],.main .block-container {{ padding-top:.9rem !important; }}
+  .rp12-head {{ margin-bottom:14px; gap:10px; }}
+  .rp12-crumb {{ display:none; }}
+  .rp12-title {{ font-size:1.4rem; }}
+  .rp12-sub {{ font-size:.84rem; margin-top:3px; }}
+  .rp12-chips {{ gap:6px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; width:100%; }}
+  .rp12-chips::-webkit-scrollbar {{ display:none; }}
+  .rp12-chip {{ height:30px; padding:0 11px; font-size:.74rem; }}
+  .rp12-chip.rp12-data {{ display:none; }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) {{ gap:8px !important; }}
+  [data-testid="stHorizontalBlock"]:has(> :is([data-testid="stColumn"],[data-testid="column"]) [data-testid="stMetric"]) > :is([data-testid="stColumn"],[data-testid="column"]):nth-child(n) {{
+    flex:1 1 calc(50% - 8px) !important; min-width:calc(50% - 8px) !important; border:1px solid var(--rp-line2) !important; }}
+  [data-testid="stMetric"] {{ padding:12px 14px !important; }}
+  [data-testid="stMetricValue"],[data-testid="stMetricValue"] div {{ font-size:1.35rem !important; }}
+  [class*="st-key-secbar_"] {{ width:100% !important; border-radius:12px !important; }}
+  .rp12-cal i {{ height:34px; line-height:32px; }}
+}}
 @media (max-width:420px) {{
   [data-testid="stMainBlockContainer"],.main .block-container {{ padding:.8rem .7rem 108px !important; }}
   .st-key-rp5_tabbar button p {{ font-size:.62rem !important; }}
@@ -689,7 +856,7 @@ button,a,[role="tab"],[role="option"] {{ touch-action:manipulation; -webkit-tap-
     st.markdown(css, unsafe_allow_html=True)
     try:  # gráficos seguem o mesmo sistema
         import plotly.io as pio
-        nome = "rp9_dark" if T["dark"] else "rp9_light"
+        nome = f"rp12_{'dark' if T['dark'] else 'light'}_{T['acento']}"
         if nome not in pio.templates:
             pio.templates[nome] = go.layout.Template(layout=dict(
                 font=dict(family="Geist, Inter, sans-serif", color=T["muted"], size=12),
@@ -771,6 +938,11 @@ def rp_plot(fig, **kw):
     return st.plotly_chart(fig, theme=None, **kw)
 
 
+ICONE_FOGO = ("<svg viewBox='0 0 24 24' width='16' height='16' aria-hidden='true'><path fill='currentColor' d='M13.5 2.5s.9 2.9-1.2 5.6C10.6 10.3 9 11.6 9 14.2 9 16.9 11 19 13.4 19c2.6 0 4.6-2 4.6-4.9 0-3.3-2.2-5.4-2.2-5.4s.2 2-1.2 3c.3-3.6-1.1-7.2-1.1-9.2zM7.2 9.6C5.3 11.4 4 13.6 4 16.2 4 19.9 7.3 22 11.6 22 7.9 20.7 6.6 17.9 7.2 9.6z'/></svg>")
+ICONE_CAL = ("<svg viewBox='0 0 24 24' width='15' height='15' aria-hidden='true'><path fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' "
+             "d='M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'/></svg>")
+
+
 def render_shell(menu, nome, modo, rev_hoje=None, streak=0, on_nav=None):
     """Cabeçalho único de cada tela: título, uma frase útil e o contexto do dia."""
     nomes = {
@@ -803,8 +975,18 @@ def render_shell(menu, nome, modo, rev_hoje=None, streak=0, on_nav=None):
     if menu == "🏠 Dashboard":
         saud = "Bom dia" if agora.hour < 12 else "Boa tarde" if agora.hour < 18 else "Boa noite"
         titulo = f"{saud}, {html.escape(str(nome or '').split(' ')[0].title())}"
-    st.markdown(f"""<div class='rp6-head'><div><div class='rp6-title'>{titulo}</div><div class='rp6-sub'>{subtitulo}</div></div>
-        <div class='rp6-meta'>{meta}</div></div>""", unsafe_allow_html=True)
+    grupos = {"🏠 Dashboard": "Hoje", "🗓️ Cronograma IA": "Hoje", "📅 Agenda de Revisões": "Hoje", "🎯 Questões": "Praticar",
+              "📘 Extensivo Anual": "Praticar", "⚡ Revisão HIIT": "Praticar", "🧠 Revisão Final": "Praticar", "🩻 Simulados": "Praticar",
+              "✨ AI Tutor & Flashcards": "Praticar", "📚 Registro de Aulas": "Conteúdo", "📝 Anotações Rápidas": "Conteúdo",
+              "📁 Materiais e Simulados": "Conteúdo", "📍 GPS da Aprovação": "Desempenho", "⏱️ Modo Foco": "Desempenho"}
+    trilha = f"Residência PRO<i>/</i>{grupos.get(menu, 'Conta')}"
+    chips = (f"<span class='rp12-chip rp12-fire' title='Dias seguidos com questões ou foco'>{ICONE_FOGO}<b>{int(streak or 0)}</b>"
+             f"{'dia' if int(streak or 0) == 1 else 'dias'} de ofensiva</span>")
+    if rev_hoje:
+        chips += f"<span class='rp12-chip rp12-rev'>{ICONE_CAL}<b>{rev_hoje}</b>{'revisão' if rev_hoje == 1 else 'revisões'} hoje</span>"
+    chips += f"<span class='rp12-chip rp12-data'>{dias[agora.weekday()].capitalize()}, {agora.day} de {meses[agora.month - 1]}</span>"
+    st.markdown(f"<div class='rp12-head'><div class='rp12-hl'><div class='rp12-crumb'>{trilha}</div><div class='rp12-title'>{titulo}</div>"
+                f"<div class='rp12-sub'>{subtitulo}</div></div><div class='rp12-chips'>{chips}</div></div>", unsafe_allow_html=True)
 
 
 def preservar_posicao_caderno(chave="rp_caderno_scroll"):
@@ -3738,7 +3920,8 @@ else:
 
     # Contadores para badges (só usa o que já está em memória; sem leituras extras)
     rev_hoje = sum(1 for r in dados_revisoes if str(r.get('status', '')).lower() in ['pendente', 'pendentes', ''] and parse_data(r.get('data_agendada')) <= hoje) if "revisoes" in _dados_cache else None
-    dias_ativos = {parse_data(x.get('data')) for x in dados_questoes} | {parse_data(x.get('data_sessao')) for x in dados_focus}
+    dias_ativos = ({parse_data(x.get('data')) for x in list(dados_questoes) + list(dados_questoes_extensivo) + list(dados_questoes_hiit)}
+                   | {parse_data(x.get('data_sessao')) for x in dados_focus})
     streak = 0
     while (hoje - timedelta(days=streak)) in dias_ativos: streak += 1
 
@@ -3755,16 +3938,16 @@ else:
             with _rp_box(f"rp5nav_{grupo}"):
                 for interno, rotulo, ic in itens:
                     badge = ""  # a contagem do dia aparece no cabeçalho da página
-                    _rp_btn(st, rotulo, None, key=f"rp_nav_{interno}", use_container_width=True,
+                    _rp_btn(st, rotulo, ic, key=f"rp_nav_{interno}", use_container_width=True,
                             type="primary" if interno == menu else "secondary",
                             on_click=_selecionar_menu, args=(interno,))
         with _rp_box("rp5_footer"):
             st.markdown(f"<div class='rp8-user'>{avatar}<div><b>{html.escape(nome_u)}</b><small>{frase_streak}</small></div></div>", unsafe_allow_html=True)
-            _rp_btn(st, "Configurações", None, key="rp_nav_cfg", use_container_width=True,
+            _rp_btn(st, "Configurações", ":material/settings:", key="rp_nav_cfg", use_container_width=True,
                     type="primary" if menu in ("⚙️ Configurações", "📱 Instalar App") else "secondary", on_click=_selecionar_menu, args=("⚙️ Configurações",))
-            if _rp_btn(st, "Sincronizar dados", None, key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
+            if _rp_btn(st, "Sincronizar dados", ":material/sync:", key="sync_dados_nuvem", use_container_width=True, help="Recarrega seus dados do Firestore (inclui revisões concluídas pelo Telegram)."):
                 invalidar_cache(); st.rerun()
-            if _rp_btn(st, "Sair", None, key="rp_logout", use_container_width=True):
+            if _rp_btn(st, "Sair", ":material/logout:", key="rp_logout", use_container_width=True):
                 db.collection("usuarios").document(u_id).update({"token_sessao": None, "token_sessao_hash": None, "token_expira": None})
                 if cookie_controller: cookie_controller.remove('mr_token')
                 st.session_state.clear(); st.rerun()
@@ -3880,7 +4063,7 @@ else:
         d3.metric("Erros", f"{t_erros_g:,}".replace(",", "."))
         d4.metric("Aproveitamento", f"{taxa_geral:.1f}%".replace(".", ","),
                   (f"{pct_30 - pct_ant:+.1f} pts em 30 dias".replace(".", ",")) if (pct_30 is not None and pct_ant is not None) else None)
-        d5.metric("Revisões e cartões hoje", len(pend_hoje) + cards_hoje_n + cards_hiit_n)
+        d5.metric("Para revisar hoje", len(pend_hoje) + cards_hoje_n + cards_hiit_n)
 
         # Atalhos: o que mais se faz no dia, a um toque.
         with _rp_box("rpquick"):
@@ -3894,7 +4077,48 @@ else:
 
         # ---------- Hoje ----------
         st.markdown('<div class="rp-dash-section">Hoje</div>', unsafe_allow_html=True)
-        h_a, h_b = st.columns([1.15, 1])
+        h_a, h_b, h_c = st.columns([1.12, 1, 0.92])
+        with h_c:
+            # Ofensiva: últimos 7 dias
+            letras_sem = ["S", "T", "Q", "Q", "S", "S", "D"]
+            semana_of = "".join(
+                f"<i class='{'on' if (hoje - timedelta(days=6 - k)) in dias_ativos else ''}{' hj' if k == 6 else ''}'>{letras_sem[(hoje - timedelta(days=6 - k)).weekday()]}</i>"
+                for k in range(7))
+            st.markdown(f"<div class='rp12-card rp12-of'><div class='rp12-ofl'>{ICONE_FOGO}<div><b>{streak}</b><span>{'dia' if streak == 1 else 'dias'} de ofensiva</span></div></div>"
+                        f"<div class='rp12-week'>{semana_of}</div></div>", unsafe_allow_html=True)
+            # Calendário do mês com as revisões pendentes de todas as origens
+            eventos_mes = {}
+            proximos = []
+            for lista_ev, origem_ev in ((dados_revisoes, "Agenda"), (dados_revisoes_extensivo, "Extensivo"), (dados_revisoes_hiit, "HIIT")):
+                for r_ev in lista_ev:
+                    if str(r_ev.get("status", "")).lower() not in ("pendente", "pendentes"):
+                        continue
+                    d_ev = parse_data(r_ev.get("data_agendada"))
+                    if d_ev.year == hoje.year and d_ev.month == hoje.month:
+                        eventos_mes.setdefault(d_ev.day, []).append(r_ev)
+                    if d_ev > hoje:
+                        proximos.append((d_ev, limpar_texto(r_ev.get("tema")), origem_ev, r_ev.get("percentual")))
+            cel_cal = "".join(f"<span>{x}</span>" for x in ["S", "T", "Q", "Q", "S", "S", "D"])
+            for semana_c in calendar.monthcalendar(hoje.year, hoje.month):
+                for dia_c in semana_c:
+                    if not dia_c:
+                        cel_cal += "<i class='x'></i>"; continue
+                    evs_c = eventos_mes.get(dia_c, [])
+                    pcts_c = [safe_float(e.get("percentual")) for e in evs_c if e.get("percentual") not in (None, "")]
+                    cor_c = _cor_valida(cor_percentual_acerto(min(pcts_c)) if pcts_c else T_["brand"])
+                    classes_c = ("hj " if dia_c == hoje.day else "") + ("ev " if evs_c else "") + ("past" if dia_c < hoje.day else "")
+                    dica_c = f" title='{len(evs_c)} revisão(ões)'" if evs_c else ""
+                    cel_cal += f"<i class='{classes_c.strip()}' style='--c:{cor_c}'{dica_c}>{dia_c}</i>"
+            st.markdown(f"<div class='rp12-card'><div class='rp12-ch'><b>{MESES_PT[hoje.month]} {hoje.year}</b><span>{sum(len(v) for v in eventos_mes.values())} revisões</span></div>"
+                        f"<div class='rp12-cal'>{cel_cal}</div></div>", unsafe_allow_html=True)
+            proximos.sort(key=lambda x: x[0])
+            meses_curtos = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+            itens_px = "".join(
+                f"<div class='rp12-ev'><div class='d'><b>{d_p.day:02d}</b><small>{meses_curtos[d_p.month - 1]}</small></div>"
+                f"<div class='t'><b>{html.escape(t_p)}</b><small><span class='rp12-tag'>{o_p}</span>"
+                f"{f' · {safe_float(p_p):.0f}%' if p_p not in (None, '') else ''}</small></div></div>"
+                for d_p, t_p, o_p, p_p in proximos[:5]) or "<div class='rp7-empty'>Nenhuma revisão futura agendada.</div>"
+            st.markdown(f"<div class='rp12-card'><div class='rp12-ch'><b>Próximos eventos</b><span>{len(proximos)} agendados</span></div>{itens_px}</div>", unsafe_allow_html=True)
         with h_a:
             with st.container(border=True):
                 st.markdown(f"<div class='rp7-cardhead'><b>Revisões</b><span>{len(pend_hoje)} pendente{'s' if len(pend_hoje) != 1 else ''}</span></div>", unsafe_allow_html=True)
@@ -8022,10 +8246,18 @@ else:
         st.caption("Comandos do bot: /hoje, /amanha, /semana (ou /proximas), /atrasadas e /desvincular. Revisões concluídas pelo Telegram aparecem aqui após tocar em “🔄 Sincronizar dados” na barra lateral.")
 
         with st.form("tema_form"):
-            mo = st.radio("Cores do Sistema", ["Escuro", "Claro"], index=0 if user_settings.get("tema_modo", "Escuro") == "Escuro" else 1)
-            if st.form_submit_button("Aplicar Estilo Global", use_container_width=True):
-                db.collection("usuarios").document(u_id).update({"tema_modo": mo})
+            st.markdown("**Aparência**")
+            ap1, ap2 = st.columns(2)
+            mo = ap1.radio("Tema", ["Escuro", "Claro"], index=0 if user_settings.get("tema_modo", "Escuro") == "Escuro" else 1, horizontal=True)
+            acentos_opc = list(ACENTOS)
+            cor_d = ap2.radio("Cor de destaque", acentos_opc, horizontal=True,
+                              index=acentos_opc.index(user_settings.get("cor_destaque", "Azul")) if user_settings.get("cor_destaque", "Azul") in acentos_opc else 0)
+            st.markdown("".join(f"<span class='rp12-tag' style='background:{_hex_rgba(ACENTOS[a][0], .16)};color:{ACENTOS[a][0]};margin-right:6px'>● {a}</span>" for a in acentos_opc),
+                        unsafe_allow_html=True)
+            if st.form_submit_button("Aplicar aparência", use_container_width=True, type="primary"):
+                db.collection("usuarios").document(u_id).update({"tema_modo": mo, "cor_destaque": cor_d})
                 st.session_state.user_settings["tema_modo"] = mo
+                st.session_state.user_settings["cor_destaque"] = cor_d
                 st.rerun()
 
     elif is_super_admin(st.session_state.user_nome) and menu == "👑 Admin":
