@@ -11,6 +11,10 @@ on:
         description: "Número da versão (aumente a cada novo APK: 1, 2, 3…)"
         required: true
         default: "1"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/gerar-apk.yml"
 
 permissions:
   contents: read
@@ -57,7 +61,7 @@ jobs:
       - name: Compilar o APK
         env:
           APP_URL: ${{ inputs.app_url }}
-          VERSAO: ${{ inputs.versao }}
+          VERSAO: ${{ inputs.versao || '1' }}
         run: |
           case "$APP_URL" in
             ""|https://*) ;;
